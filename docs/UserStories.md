@@ -6,7 +6,7 @@ Ticked means built and verified. Anything that could not be verified stays untic
 **Who it is for:** one parent and two kids (8 and 11), playing around a table with a built-in screen running Tableslayer.
 **What matters most:** fun, and the kids steering the story.
 
-Build order: US-001 to US-005 are the first playable version, then US-007, US-010, US-011, then US-006. US-008 and US-009 apply throughout.
+Build order: US-001 to US-005 are the first playable version, then US-007, US-010, US-011, then US-012 to US-014, then US-006. US-008 and US-009 apply throughout.
 
 ## US-001: Create a campaign together
 As a family, we want to invent the campaign by chatting with the DM, so that it is our world.
@@ -83,3 +83,23 @@ As a player, I want to see our food and our stink, so that we can decide whether
 - [x] Food can be added in the turn form, and the meter changes straight away
 - [x] Delivering food at the Food Stone clears it from the sacks and adds it to the total
 - [x] Magic items can hide some or all of the stink
+
+## US-012: Live table screen
+As a family, we want a full-screen map on the table's screen, so that the game happens in front of us.
+- [ ] A `/table` page shows only the map, with a full-screen button and no menus
+- [ ] The map, heroes and creatures change within about 2 seconds, without a refresh
+- [ ] It picks up where we left off after a restart
+
+## US-013: Move around the map
+As a player, I want my cat on the map, so that I can see where everyone is.
+- [ ] Each hero has a cat token in their own colour
+- [ ] The DM can move a hero to a named square
+- [ ] Letters and numbers around the edge make squares easy to name
+- [ ] Players can move heroes themselves from the table, a phone or a tablet
+- [ ] Nobody can walk through trees, rock or water unless the story allows it
+
+## US-014: Explore in the dark
+As a player, I want the unexplored parts hidden, so that the maze is a surprise.
+- [ ] Unexplored parts are hidden, and clear as the heroes move
+- [ ] Enemies, dogs and humans appear only when a hero could see them
+- [ ] The Maps page hides unexplored parts too, and the hidden parts are not in the picture the browser gets
