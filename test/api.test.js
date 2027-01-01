@@ -141,7 +141,10 @@ test('US-010: answers stay with the DM', async () => {
     const r = table.dm(['puzzle', name], puzzle);
     assert.ok(r.ok, r.err);
   }
-  const shown = JSON.stringify(await table.state());
+  const state = await table.state();
+  // The hidden word belongs in the letter grid, and nowhere else.
+  assert.equal(timesFound(state.puzzles.find((p) => p.id === 'herbs').grid, 'HONEY'), 1);
+  const shown = JSON.stringify(state, (key, value) => (key === 'grid' ? undefined : value));
   for (const answer of ['HONEY', 'LOOK', 'UNDER', 'LEDGE', 'answer']) assert.ok(!shown.includes(answer), answer);
   assert.ok(fs.readFileSync(path.join(table.dir, 'candy/dm/puzzles/herbs.json'), 'utf8').includes('HONEY'));
   for (const url of ['/puzzles/herbs.json', '/dm/puzzles/herbs.json', '/puzzles/../dm/puzzles/herbs.json', '/puzzles/herbs.png']) assert.equal((await rawGet(url)).status, 404, url);

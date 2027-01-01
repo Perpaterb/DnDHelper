@@ -158,7 +158,14 @@ test('US-010: three kinds of puzzle show, and each prints alone on one A4 page',
   await expect(page.locator('[data-puzzle=herbs]')).toContainText('Bees make it.');
   await expect(page.locator('.tile')).toHaveCount(14);
   await expect(page.locator('.piece')).toHaveCount(8);
-  await expect(page.locator('#view-puzzles')).not.toContainText(/HONEY|UNDER|\bnull\b|\bfalse\b/);
+  // The hidden word belongs in the letter grid, and nowhere else.
+  const outsideGrid = await page.locator('#view-puzzles').evaluate((view) => {
+    const copy = view.cloneNode(true);
+    copy.querySelector('.grid').remove();
+    return copy.textContent;
+  });
+  expect(outsideGrid).toContain('CATMINT');
+  expect(outsideGrid).not.toMatch(/HONEY|UNDER|\bnull\b|\bfalse\b/);
   for (const name of ['herbs', 'message', 'picture']) {
     const card = page.locator(`[data-puzzle=${name}]`);
     await card.getByRole('button', { name: 'Print this puzzle' }).click();
