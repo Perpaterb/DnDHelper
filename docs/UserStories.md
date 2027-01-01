@@ -6,7 +6,7 @@ Ticked means built and verified. Anything that could not be verified stays untic
 **Who it is for:** one parent and two kids (8 and 11), playing around a table with a built-in screen running Tableslayer.
 **What matters most:** fun, and the kids steering the story.
 
-Build order: US-001 to US-005 are the first playable version, then US-007, US-010, US-011, then US-012 to US-014, then US-006. US-008 and US-009 apply throughout.
+Build order: US-001 to US-005 are the first playable version, then US-007, US-010, US-011, then US-012 to US-014, then US-015 to US-018, then US-006. US-008 and US-009 apply throughout.
 
 ## US-001: Create a campaign together
 As a family, we want to invent the campaign by chatting with the DM, so that it is our world.
@@ -39,7 +39,7 @@ As a family, we want to say "updated" and have the story move on.
 - [ ] Hearts, items and story facts stay consistent between sessions
   - Partial: hearts and items are tested. Story facts rely on the DM's notes, so this needs real play.
 - [x] Hearts changed by the story are already applied, and the screen says so, so nobody subtracts twice
-- [x] At zero hearts a hero is "knocked out", never killed
+- [x] At zero hearts a hero is "knocked out", never killed (cats lose one of nine lives first, see US-015)
 - [ ] Bad rolls cause funny or interesting trouble, not a dead end
   - A storytelling rule in the DM guide. Judge it by playing, not by a test.
 
@@ -103,3 +103,34 @@ As a player, I want the unexplored parts hidden, so that the maze is a surprise.
 - [x] Unexplored parts are hidden, and clear as the heroes move
 - [x] Enemies, dogs and humans appear only when a hero could see them
 - [x] The Maps page hides unexplored parts too, and the hidden parts are not in the picture the browser gets
+
+## US-015: Nine lives
+As a cat, I want nine lives, so that danger feels real but is never the end.
+- [ ] Each cat starts with nine lives and fewer hearts, shown on the sheet and the turn form
+- [ ] At zero hearts a cat loses a life, drops its food and is back with full hearts at the map's safe spot
+- [ ] On the last life a cat is knocked out instead, and a friend can rescue it
+- [ ] The screen says what happened, so nobody works it out twice
+- [ ] Heroes who are not cats keep the old rule
+
+## US-016: Boxes and cat naps
+As a cat, I want to sit in boxes and sleep a lot, so that I feel better.
+- [ ] Ending a move on a cardboard box fills all hearts, then the box is squashed for good
+- [ ] Boxes in unexplored places stay hidden
+- [ ] Each scene makes every cat one sleepier, and at 3 the screen says their rolls are 2 less
+- [ ] A nap in the turn form clears the sleepiness and gives back 2 hearts
+- [ ] A risky nap needs a friend on watch, or a roll
+  - A storytelling rule in the DM guide. Judge it by playing, not by a test.
+
+## US-017: Brainier puzzles
+As the 11 year old, I want puzzles that really make me think.
+- [ ] Secret code: a message in paw-print symbols, with at least one letter given in every word
+- [ ] Logic mystery: clues and a grid, refused unless there is exactly one answer
+- [ ] Each prints on one A4 page, and answers stay with the DM
+
+## US-018: Hairballs
+As a cat, I want hairballs to happen at any moment, because that is what cats do.
+- [ ] Sending a turn or moving on the table can set one off, at most once per scene
+- [ ] The story page and the table both announce it
+- [ ] Some are strange and some are just gross. Only the DM is told which
+- [ ] A strange one makes something odd happen in the next scene
+  - A storytelling rule in the DM guide. Judge it by playing, not by a test.
