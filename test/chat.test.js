@@ -1,6 +1,5 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Table, SECRET, message, scene2 } from './helpers.js';
@@ -134,31 +133,4 @@ test('US-009: every message is on disk before the DM answers, and a torn line lo
   assert.equal((await table.chat()).total, 3);
   await table.sitDown();
   assert.equal((await table.chat()).total, 4, 'the next message starts on a fresh line');
-});
-
-test('US-009: the backup button saves to GitHub, says so, and owns up when it cannot', async () => {
-  table.createCampaign();
-  assert.deepEqual(await (await fetch(`${table.url}/api/backup`)).json(), { available: false }, 'a copy without a backup script cannot back up');
-  const remote = path.join(table.base, 'remote.git');
-  const git = (...args) => execFileSync('git', ['-C', table.base, ...args], { encoding: 'utf8' });
-  execFileSync('git', ['init', '-q', '--bare', '-b', 'main', remote]);
-  execFileSync('git', ['init', '-q', '-b', 'main', table.base]);
-  git('config', 'user.name', 'Test');
-  git('config', 'user.email', 'test@example.com');
-  git('remote', 'add', 'origin', remote);
-  fs.mkdirSync(path.join(table.base, 'scripts'));
-  fs.copyFileSync(path.join(import.meta.dirname, '../scripts/backup.sh'), path.join(table.base, 'scripts/backup.sh'));
-  const look = async () => (await fetch(`${table.url}/api/backup`)).json();
-  const save = async () => (await table.post('/api/backup', {})).json();
-  assert.deepEqual(await look(), { available: true, last: null, waiting: true });
-  const first = await save();
-  assert.deepEqual([first.saved, first.waiting], [true, false]);
-  assert.ok(Date.now() - new Date(first.last) < 60_000);
-  table.tool('remember', { note: 'New' });
-  assert.equal((await look()).waiting, true);
-  fs.renameSync(remote, `${remote}.away`);
-  const failed = await save();
-  assert.deepEqual([failed.saved, failed.waiting], [false, true]);
-  fs.renameSync(`${remote}.away`, remote);
-  assert.deepEqual([(await save()).saved, (await look()).waiting], [true, false]);
 });

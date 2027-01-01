@@ -18,8 +18,7 @@ function campaignCard(c, running) {
   const pauses = running && running.slug !== c.slug;
   return el('article', { className: 'campaign', 'data-campaign': c.slug },
     el('div', { className: 'labels' },
-      c.running && el('span', { className: 'tag phase' }, 'Playing now'),
-      c.test && el('span', { className: 'tag test' }, 'Test: characters are not changed')),
+      c.running && el('span', { className: 'tag phase' }, 'Playing now')),
     el('h2', {}, c.title),
     el('p', { className: 'hint' }, `Story: ${c.story}`),
     people(c.heroes),
@@ -31,12 +30,12 @@ function campaignCard(c, running) {
 
 function where(c) {
   if (c.retired) return el('p', { className: 'playing' }, `Retired ${dayOf(c.retired.at)}, in ${c.retired.campaign}. ${c.retired.how}`);
-  return el('p', { className: 'playing' }, c.playing.length ? `Playing in ${c.playing.map((p) => p.title + (p.test ? ' (test)' : '')).join(' and ')}` : 'Free for an adventure');
+  return el('p', { className: 'playing' }, c.playing ? `Playing in ${c.playing}` : 'Free for an adventure');
 }
 
 function draw({ campaigns, characters }) {
   const running = campaigns.find((c) => c.running);
-  campaigns.sort((a, b) => a.test - b.test || (b.lastPlayed ?? '').localeCompare(a.lastPlayed ?? '') || a.title.localeCompare(b.title)); // tests last
+  campaigns.sort((a, b) => (b.lastPlayed ?? '').localeCompare(a.lastPlayed ?? '') || a.title.localeCompare(b.title));
   fill('view-campaigns', ...(campaigns.length ? campaigns.map((c) => campaignCard(c, running)) : [el('p', {}, 'No campaigns yet.')]));
   const active = characters.filter((c) => !c.retired);
   const retired = characters.filter((c) => c.retired);

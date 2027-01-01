@@ -1,0 +1,58 @@
+{
+  "title": "A job for Testy",
+  "blocks": [
+    {
+      "speaker": "Narrator",
+      "text": "The sun peeks over your home camp. Cats tumble out of the warriors' den. Squeaky kittens tumble out of the kittens' den. Everyone gathers under the High Ledge, where the clan leader, Thistlewhisk, is waiting."
+    },
+    {
+      "speaker": "Thistlewhisk",
+      "text": "Cats of the clan! Look at our Food Stone. One sardine. ONE! And somebody has licked it."
+    },
+    {
+      "speaker": "Crumb the kitten",
+      "text": "It wasn't me! It tasted horrible, though."
+    },
+    {
+      "speaker": "Thistlewhisk",
+      "text": "Red Paw! Bushy Beard! Sand Storm! Bring back 20 pieces of food, and we shall have the greatest feast ever."
+    },
+    {
+      "speaker": "Narrator",
+      "text": "Nettle, the medicine cat, sniffs your empty sacks."
+    },
+    {
+      "speaker": "Nettle",
+      "text": "Careful! Every piece of food you carry makes you one stink stinkier. Drop it here at the Food Stone and the stink goes away. Carry too much, and every enemy nose will find you!"
+    },
+    {
+      "speaker": "Narrator",
+      "text": "The three cats grab their sacks. Everybody cheers, and the clan scampers off to wave them goodbye. Nobody notices you, Testy McScratching, halfway up the den wall with your claws in somebody's blanket. Nobody except Thistlewhisk."
+    },
+    {
+      "speaker": "Thistlewhisk",
+      "text": "Psst. Testy. Put the blanket down and come behind the ledge. Quietly! This is for your ears only."
+    },
+    {
+      "speaker": "Thistlewhisk",
+      "text": "Those three will look for food. I need you to find out where all our food has been GOING. Somebody gets there first, every single time. Follow the clues, and tell nobody but me."
+    },
+    {
+      "speaker": "Narrator",
+      "text": "Thistlewhisk drops something small into your paw. It is half of a shell necklace, snapped down the middle."
+    },
+    {
+      "speaker": "Thistlewhisk",
+      "text": "If you ever see the other half, don't scratch first. Ask first. And please, Testy, try to be polite."
+    }
+  ],
+  "ideas": [
+    "Ask Thistlewhisk about the broken shell",
+    "Sniff around the Food Stone for clues",
+    "Climb up high and look for tracks leaving camp",
+    "Creep into the maze forest"
+  ],
+  "heroUpdates": [],
+  "deliverFood": [],
+  "at": "2027-01-01T15:35:49.165Z"
+}

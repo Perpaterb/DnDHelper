@@ -37,7 +37,7 @@ const tools = {
     obj({}), () => ({ ...store.status(), table: store.tableStatus() })],
   scene: [
     'Start a new scene on the left of the page: a new place, or a big change. Makes every cat one sleepier. Do not repeat its words in the chat.',
-    obj({ title: str('Short title'), blocks, ideas, heroUpdates: updates, deliverFood: words('Ids of heroes putting their food on the Food Stone'), stinkShield: int('How much stink magic hides. 999 for all, 0 when it wears off') }, ['title', 'blocks', 'ideas']),
+    obj({ title: str('Short title'), blocks, ideas, heroUpdates: updates, deliverFood: words('Ids of heroes putting their food on the Food Stone'), stinkShield: int('How much stink magic hides. 999 for all, 0 when it wears off'), news: str('One short line others in this world might hear about what these heroes have just done. The DMs of other campaigns pass it on, so name the heroes and give away no secrets, answers or hidden places') }, ['title', 'blocks', 'ideas', 'news']),
     (a) => `Scene ${store.publishScene(a)} is showing`],
   heroes: ['Change hearts, items, food or naps. The page tells the players what changed.', obj({ updates }, ['updates']), (a) => store.changeHeroes(a.updates)],
   phase: [

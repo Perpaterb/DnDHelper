@@ -1,0 +1,37 @@
+{
+  "id": "testy-mcscratching",
+  "name": "Testy McScratching",
+  "kind": "Cat",
+  "role": "grumpy climber",
+  "about": "Testy can climb anything and scratches everything, especially other people's favourite things. Testy has never once managed to be polite.",
+  "colour": "#c2571a",
+  "abilities": {
+    "strength": 1,
+    "dexterity": 3,
+    "constitution": 1,
+    "intelligence": 1,
+    "wisdom": 0,
+    "charisma": -1
+  },
+  "maxHearts": 6,
+  "armour": 13,
+  "moves": [
+    {
+      "name": "Scratch Everything",
+      "what": "A whirlwind of claws at an enemy right next to you. Ropes, bags and curtains are not safe either.",
+      "roll": "Roll a d20 and add 5. If it hits, roll a d6 and add 3 for damage."
+    },
+    {
+      "name": "Grumpy Stare",
+      "what": "Glare at someone until they back away or look at their own paws. Once per scene.",
+      "roll": "Roll a d20 and add 4."
+    }
+  ],
+  "items": [
+    "Empty food sack",
+    "Well-chewed scratching stick"
+  ],
+  "lives": 9,
+  "boxesSat": 0,
+  "diary": []
+}
