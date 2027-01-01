@@ -4,17 +4,26 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { Store, StoreError } from './lib/store.js';
+import { DmSession } from './lib/dm-session.js';
+import { Speech } from './lib/voice.js';
+import { Backup } from './lib/backup.js';
 
 const here = import.meta.dirname;
 const store = new Store(process.env.DND_CAMPAIGNS ?? path.join(here, 'campaigns'), {
   hairballs: process.env.DND_HAIRBALLS === undefined ? undefined : Number(process.env.DND_HAIRBALLS),
 });
+const dm = new DmSession(store, { command: process.env.DND_CLAUDE, model: process.env.DND_MODEL });
+const speech = new Speech(process.env.DND_VOICE_WORKER);
+const backup = new Backup(store.root);
 const port = Number(process.env.PORT ?? 4242);
 
 // A fixed list, so no request can reach any other file, least of all the DM's secrets.
 const pages = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+  '/ui.js': ['ui.js', 'text/javascript; charset=utf-8'],
+  '/chat.js': ['chat.js', 'text/javascript; charset=utf-8'],
+  '/speak.js': ['speak.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
   '/table': ['table.html', 'text/html; charset=utf-8'],
   '/table.js': ['table.js', 'text/javascript; charset=utf-8'],
@@ -33,19 +42,57 @@ function send(res, status, body, headers = {}) {
 }
 
 async function readJson(req) {
-  // Requiring JSON stops other websites posting turns from a family member's browser.
+  // Requiring JSON stops other websites posting messages from a family member's browser.
   if (!/^application\/json\b/.test(req.headers['content-type'] ?? '')) throw new StoreError('Send JSON');
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > 128 * 1024) throw new StoreError('That turn is too big');
+    if (size > 128 * 1024) throw new StoreError('That message is too big');
     chunks.push(chunk);
   }
   try {
     return JSON.parse(Buffer.concat(chunks).toString('utf8'));
   } catch {
     throw new StoreError('That was not valid JSON');
+  }
+}
+
+// { campaign: 'name' } carries one on, and { fresh: true } plans a new one.
+function startDm(body) {
+  const fresh = body?.fresh === true;
+  const wanted = fresh ? null : body?.campaign;
+  const same = fresh ? store.planning() : store.active() === wanted;
+  if (same && dm.running) return { started: false };
+  if (fresh) store.plan();
+  else store.use(wanted);
+  dm.start();
+  return { started: true };
+}
+
+function say(body) {
+  if (dm.status === 'thinking') throw new StoreError('The DM is still talking. Try again in a moment.', 'conflict');
+  if (!dm.running) throw new StoreError('The DM is not here. Press the button to bring them back.', 'conflict');
+  const { message, repeated } = store.playersSay(body);
+  if (!repeated) dm.answer(message);
+  return { repeated };
+}
+
+// Only characters have voices. Players voice themselves.
+async function speak(body, res) {
+  const { characters } = store.state();
+  const who = characters.find((c) => c.name === body?.speaker);
+  if (!who) throw new StoreError('Nobody by that name has a voice');
+  if (typeof body.text !== 'string' || !body.text.trim() || body.text.length > 500) throw new StoreError('Ask for 1 to 500 characters at a time');
+  const stopped = new AbortController();
+  res.on('close', () => { if (!res.writableFinished) stopped.abort(); });
+  try {
+    const sound = await speech.say(who.voice, body.text.trim(), stopped.signal);
+    return send(res, 200, sound, { 'Content-Type': 'audio/wav' });
+  } catch (e) {
+    if (stopped.signal.aborted) return undefined;
+    console.error('Could not make speech:', e.message);
+    return send(res, 503, { error: 'The voices are not working. Check the server terminal.' });
   }
 }
 
@@ -66,8 +113,21 @@ async function handle(req, res) {
     const png = store.picture(picture[1], picture[2]);
     if (png) return send(res, 200, png, { 'Content-Type': 'image/png' });
   }
-  if (req.method === 'POST' && url === '/api/turn') {
-    return send(res, 200, store.submitTurn(await readJson(req)));
+  if (req.method === 'GET' && url === '/api/chat') {
+    const after = Number(new URL(req.url, 'http://localhost').searchParams.get('after') ?? 0);
+    return send(res, 200, { ...store.chat(Number.isInteger(after) && after > 0 ? after : 0), dm: dm.view() });
+  }
+  if (req.method === 'POST' && url === '/api/dm') return send(res, 200, startDm(await readJson(req)));
+  if (req.method === 'POST' && url === '/api/say') return send(res, 200, say(await readJson(req)));
+  if (req.method === 'POST' && url === '/api/voice') {
+    store.setVoice(await readJson(req));
+    return send(res, 200, {});
+  }
+  if (req.method === 'POST' && url === '/api/speak') return speak(await readJson(req), res);
+  if (url === '/api/backup' && req.method === 'GET') return send(res, 200, await backup.view());
+  if (url === '/api/backup' && req.method === 'POST') {
+    await readJson(req);
+    return send(res, 200, await backup.save());
   }
   if (req.method === 'POST' && url === '/api/move') {
     return send(res, 200, store.moveHero(await readJson(req), { player: true }));
@@ -95,3 +155,11 @@ server.listen(port, '0.0.0.0', () => {
     }
   }
 });
+
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.on(signal, () => {
+    dm.stop();
+    speech.stop();
+    process.exit();
+  });
+}

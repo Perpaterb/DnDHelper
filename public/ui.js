@@ -1,0 +1,31 @@
+// Small helpers shared by the pages' scripts.
+export const $ = (id) => document.getElementById(id);
+
+// Builds elements with text, never HTML, so story and player text cannot inject markup.
+export function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+    else if (key === 'colour') node.style.setProperty('--hero', value);
+    else if (key in node && key !== 'list') node[key] = value;
+    else node.setAttribute(key, value);
+  }
+  node.append(...shown(children));
+  return node;
+}
+// Lets callers write `condition && element`.
+const shown = (children) => children.filter((c) => c !== null && c !== undefined && c !== false && c !== '');
+export const fill = (id, ...children) => $(id).replaceChildren(...shown(children));
+
+export const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+
+export async function post(url, body = {}) {
+  let res;
+  try {
+    res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  } catch {
+    return { ok: false, error: 'Could not reach the story computer. What you typed is safe, so try again.' };
+  }
+  const answer = await res.json().catch(() => ({}));
+  return { ...answer, ok: res.ok };
+}

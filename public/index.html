@@ -16,19 +16,30 @@
       <button type="button" data-view="maps" aria-pressed="false">Maps</button>
       <button type="button" data-view="puzzles" aria-pressed="false">Puzzles</button>
       <button type="button" data-view="heroes" aria-pressed="false">Heroes</button>
+      <button type="button" data-view="characters" aria-pressed="false">Characters</button>
       <a href="/table" target="_blank">Table</a>
     </nav>
   </header>
   <p id="offline" role="status" hidden>Lost touch with the story computer. Trying again. What you typed is safe.</p>
+  <p id="speech-trouble" role="alert" hidden></p>
   <main>
     <div id="view-story">
-      <section id="meter" aria-label="Food and stink"></section>
-      <article id="scene" aria-live="polite"></article>
-      <section id="turn" aria-label="Our turn"></section>
+      <div id="now">
+        <div id="tags" role="status" aria-label="What is happening"></div>
+        <section id="party" aria-label="How everyone is"></section>
+        <section id="meter" aria-label="Food and stink"></section>
+        <article id="scene" aria-live="polite"></article>
+      </div>
+      <section id="chat" aria-label="Chat with the DM">
+        <div id="log" role="log" tabindex="0" aria-label="What has been said"><div id="so-far" aria-live="off"></div></div>
+        <div id="controls"></div>
+        <div id="backup"></div>
+      </section>
     </div>
     <div id="view-maps" hidden></div>
     <div id="view-puzzles" hidden></div>
     <div id="view-heroes" hidden></div>
+    <div id="view-characters" hidden></div>
   </main>
 </body>
 </html>

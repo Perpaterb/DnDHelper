@@ -9,19 +9,24 @@ checks() {
   out=$(mktemp)
   expect() { # name, wanted status, wanted text, curl arguments
     local name=$1 status=$2 words=$3 got; shift 3
-    got=$(curl -s -m 10 -o "$out" -w '%{http_code}' "$@")
+    got=$(curl -s -m 30 -o "$out" -w '%{http_code}' "$@")
     if [[ $got == "$status" ]] && grep -qF -- "$words" "$out"; then echo "ok    $name"; else echo "FAIL  $name (got $got)"; failed=$((failed + 1)); fi
   }
   expect 'page loads' 200 'id="campaign-title"' "$target/"
-  expect 'script loads' 200 '/api/turn' "$target/app.js"
+  expect 'script loads' 200 '/api/state' "$target/app.js"
+  expect 'chat script loads' 200 '/api/say' "$target/chat.js"
+  expect 'speaker script loads' 200 '/api/speak' "$target/speak.js"
   expect 'styles load' 200 '.sheet' "$target/style.css"
   expect 'story state loads' 200 '{"campaign":' "$target/api/state"
+  expect 'chat loads' 200 '"dm":{"status":' "$target/api/chat"
+  expect 'backup state loads' 200 '"available":' "$target/api/backup"
+  expect 'the narrator has a voice' 200 'RIFF' -X POST -H 'Content-Type: application/json' -d '{"speaker":"Narrator","text":"Hello!"}' "$target/api/speak"
   expect 'table screen loads' 200 'id="board"' "$target/table"
   expect 'table script loads' 200 '/api/move' "$target/table.js"
   expect 'table state loads' 200 '"map":' "$target/api/table"
   expect 'campaign files are not served' 404 'Not found' "$target/campaigns/active.json"
   expect 'parent folders are not served' 404 'Not found' --path-as-is "$target/../campaigns/active.json"
-  expect 'a turn that is not JSON is refused' 400 'Send JSON' -X POST -H 'Content-Type: text/plain' -d 'x' "$target/api/turn"
+  expect 'a message that is not JSON is refused' 400 'Send JSON' -X POST -H 'Content-Type: text/plain' -d 'x' "$target/api/say"
   rm -f "$out"
   echo "$failed failed"
   return $((failed > 0))

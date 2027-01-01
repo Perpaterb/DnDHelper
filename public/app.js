@@ -1,43 +1,12 @@
-const DICE = [20, 12, 10, 8, 6, 4, 100];
-const SIGNS = new Intl.NumberFormat('en-AU', { signDisplay: 'always' });
-const $ = (id) => document.getElementById(id);
+import { $, el, fill, post } from './ui.js';
+import { chat, dayOf, drawControls, phaseTags, playersBubble, refreshChat, spoken, startChat, timeOf } from './chat.js';
+import { speak, speakButton } from './speak.js';
 
-// Builds elements with text, never HTML, so story and player text cannot inject markup.
-function el(tag, props = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(props)) {
-    if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
-    else if (key === 'colour') node.style.setProperty('--hero', value);
-    else if (key in node && key !== 'list') node[key] = value;
-    else node.setAttribute(key, value);
-  }
-  node.append(...shown(children));
-  return node;
-}
-// Lets callers write `condition && element`.
-const shown = (children) => children.filter((c) => c !== null && c !== undefined && c !== false && c !== '');
-const fill = (id, ...children) => $(id).replaceChildren(...shown(children));
+const SIGNS = new Intl.NumberFormat('en-AU', { signDisplay: 'always' });
 
 let state = null;
 let etag = null;
 let viewing = null; // a past scene number, or null for the latest
-let sending = false;
-let message = '';
-
-// Draft: kept in this browser until the turn is sent.
-const draftKey = () => `draft:${state.campaign.slug}:${state.scenes.length}`;
-const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
-
-function loadDraft() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(draftKey()));
-    if (saved) return saved;
-  } catch { /* unreadable draft, start again */ }
-  return { submissionId: newId(), note: '', heroes: {} };
-}
-let draft = null;
-const saveDraft = () => localStorage.setItem(draftKey(), JSON.stringify(draft));
-const heroDraft = (id) => (draft.heroes[id] ??= { did: '', rolls: [] });
 
 function hearts(hero) {
   return hero.hearts === 0
@@ -56,19 +25,12 @@ function livesRow(hero) {
     ` ${livesLeft(hero.lives)}`);
 }
 
-const lostLifeLines = (lost) => lost.map(({ id, lives, food }) => {
-  const name = state.heroes.find((h) => h.id === id)?.name ?? id;
-  return `${name} lost a life and popped up somewhere safe with full hearts. ${livesLeft(lives)}${lives === 1 ? '' : ' left.'}${food ? ` Dropped ${food} food.` : ''}`;
-});
-
 const isFood = (item) => /^food:/i.test(item);
 
-// Counts the sacks as they are in the turn being typed, so the meter moves straight away.
 function renderMeter() {
   const food = state.food;
   if (!food) return fill('meter');
-  const typing = !viewing && !state.scenes.at(-1).turn;
-  const carried = state.heroes.flatMap((h) => (typing && draft?.heroes[h.id]?.items) || h.items).filter(isFood).length;
+  const carried = state.heroes.flatMap((h) => h.items).filter(isFood).length;
   const stink = Math.max(0, carried - food.stinkShield);
   const advice = stink === 0 ? 'Fresh as a daisy! No stink roll needed.'
     : stink >= 10 ? 'Too stinky to hide! Something will sniff you out.'
@@ -84,41 +46,22 @@ function renderMeter() {
       el('span', {}, advice)));
 }
 
-function changeLines(scene) {
-  const lines = [...heroChanges(scene), ...lostLifeLines(scene.lostLives)];
-  if (scene.delivered) lines.push(`You put ${scene.delivered} ${scene.delivered === 1 ? 'piece' : 'pieces'} of food on the Food Stone`);
-  return lines;
+const narrate = (...lines) => lines.filter(Boolean).map((text) => ({ speaker: 'Narrator', text }));
+
+// Hearts, lives and sleepiness, always in sight.
+function renderParty() {
+  fill('party', ...state.heroes.map((h) => el('div', { className: 'vital', colour: h.colour, 'data-hero': h.id, 'data-sleepy': h.sleepy ?? 0 },
+    el('strong', { className: 'hero-name' }, h.name), hearts(h), isCat(h) && livesRow(h), isCat(h) && el('span', {}, SLEEPY[h.sleepy]))));
 }
 
-function heroChanges(scene) {
-  return scene.heroUpdates.flatMap((u) => {
-    const name = state.heroes.find((h) => h.id === u.id)?.name ?? u.id;
-    const lines = [];
-    if (u.hearts) lines.push(`${name} ${u.hearts < 0 ? 'lost' : 'got back'} ${Math.abs(u.hearts)} ${Math.abs(u.hearts) === 1 ? 'heart' : 'hearts'}`);
-    if (u.lives) lines.push(`${name} ${u.lives < 0 ? 'lost' : 'got'} ${Math.abs(u.lives)} ${Math.abs(u.lives) === 1 ? 'life' : 'lives'}`);
-    if (u.sleepy) lines.push(`${name} is ${u.sleepy < 0 ? 'less' : 'more'} sleepy`);
-    if (u.addItems.length) lines.push(`${name} got: ${u.addItems.join(', ')}`);
-    if (u.removeItems.length) lines.push(`${name} no longer has: ${u.removeItems.join(', ')}`);
-    return lines;
-  });
-}
-
-function turnSummary(scene) {
-  return el('section', { className: 'what-we-did' },
-    el('h3', {}, 'What we did'),
-    ...scene.turn.heroes.filter((h) => h.did || h.rolls.length || h.nap).map((h) => {
-      const hero = state.heroes.find((x) => x.id === h.id);
-      const rolls = h.rolls.map((r) => `d${r.die}: ${r.result}`).join(', ');
-      return el('p', { colour: hero?.colour ?? '#888888' }, el('strong', { className: 'hero-name' }, hero?.name ?? h.id), ` ${h.did}`, h.nap && ' Took a cat nap.', rolls && el('span', { className: 'rolls' }, ` (rolled ${rolls})`));
-    }),
-    scene.turn.note && el('p', {}, scene.turn.note),
-    ...lostLifeLines(scene.turn.lostLives).map((line) => el('p', { className: 'lost-life' }, line)));
+function renderTags() {
+  fill('tags', el('span', { className: 'tag' }, viewing ? 'Looking back' : 'Happening now'), ...(viewing ? [] : phaseTags()));
 }
 
 function renderScene() {
   const latest = state.scenes.length;
   const scene = state.scenes[(viewing ?? latest) - 1];
-  const changes = changeLines(scene);
+  const { changes } = scene;
   const picker = el('select', { id: 'scene-picker', onchange: (e) => { viewing = Number(e.target.value) === state.scenes.length ? null : Number(e.target.value); render(); } },
     ...state.scenes.map((s) => el('option', { value: String(s.number), selected: s.number === scene.number }, `${s.number}. ${s.title}`)));
   fill('scene',
@@ -126,139 +69,19 @@ function renderScene() {
       el('label', { htmlFor: 'scene-picker' }, 'Scene'), picker,
       viewing && el('button', { type: 'button', onclick: () => { viewing = null; render(); } }, 'Back to now')),
     scene.number === 1 && el('p', { className: 'overview' }, state.campaign.overview),
-    el('h2', {}, scene.title),
-    ...scene.blocks.map((b) => b.speaker === 'Narrator'
+    el('div', { className: 'title-line' }, el('h2', {}, scene.title), speakButton([...narrate(`${scene.title}.`), ...scene.blocks], 'Read the whole scene aloud')),
+    ...scene.blocks.map((b) => el('div', { className: 'with-speaker' }, b.speaker === 'Narrator'
       ? el('p', { className: 'narration' }, b.text)
-      : el('blockquote', {}, el('cite', {}, b.speaker), el('p', {}, b.text))),
+      : el('blockquote', {}, el('cite', {}, b.speaker), el('p', {}, b.text)), speakButton([b]))),
     changes.length > 0 && el('section', { className: 'changes' },
-      el('h3', {}, 'Already done for you'),
+      el('div', { className: 'title-line' }, el('h3', {}, 'Already done for you'), speakButton(narrate(...changes.map((c) => `${c}.`)))),
       el('ul', {}, ...changes.map((c) => el('li', {}, c)))),
-    !scene.turn && el('section', { className: 'ideas' },
-      el('h3', {}, 'What do you do?'),
+    !viewing && el('section', { className: 'ideas' },
+      el('div', { className: 'title-line' }, el('h3', {}, 'What do you do?'), speakButton(narrate('What do you do?', ...scene.ideas.map((i) => `${i}?`), 'Or anything you can think of!'))),
       el('ul', {}, ...scene.ideas.map((i) => el('li', {}, i)), el('li', { className: 'anything' }, 'or anything you can think of!'))),
-    scene.turn && turnSummary(scene),
     scene.hairball && el('p', { className: 'hairball' },
       el('strong', {}, 'Hack! Hack! HAIRBALL! '),
       `${state.heroes.find((h) => h.id === scene.hairball)?.name ?? 'Somebody'} coughed one up. Eww! Something strange might happen...`));
-}
-
-// Hearts typed in before sitting in a box no longer count, because the box filled them up.
-function typedHearts(hero) {
-  const d = heroDraft(hero.id);
-  return d.hearts === undefined || d.boxesSat !== hero.boxesSat ? hero.hearts : Math.min(d.hearts, hero.maxHearts);
-}
-
-function stepper(hero) {
-  const d = heroDraft(hero.id);
-  const value = () => typedHearts(hero);
-  const out = el('output', {}, String(value()));
-  const warning = el('p', { className: 'hint', hidden: true }, `At zero, ${hero.name} loses a life when you send this turn.`);
-  const warn = () => { warning.hidden = !isCat(hero) || hero.lives === 1 || value() > 0; };
-  warn();
-  const step = (by) => () => {
-    d.hearts = Math.max(0, Math.min(hero.maxHearts, value() + by));
-    d.boxesSat = hero.boxesSat;
-    out.textContent = String(d.hearts);
-    warn();
-    saveDraft();
-  };
-  return el('div', { className: 'stepper', role: 'group', 'aria-label': `${hero.name}'s hearts` },
-    el('span', {}, 'Hearts'),
-    el('button', { type: 'button', 'aria-label': 'One heart less', onclick: step(-1) }, '−'),
-    out,
-    el('button', { type: 'button', 'aria-label': 'One heart more', onclick: step(1) }, '+'),
-    warning);
-}
-
-function heroTurn(hero) {
-  const d = heroDraft(hero.id);
-  const redraw = (focus) => {
-    saveDraft();
-    const fresh = heroTurn(hero);
-    box.replaceWith(fresh);
-    renderMeter();
-    fresh.querySelector(focus)?.focus();
-  };
-  const items = () => d.items ?? [...hero.items];
-  const newItem = el('input', { type: 'text', maxLength: 90, className: 'new-item', 'aria-label': `New item for ${hero.name}`, placeholder: 'Found something?' });
-  const addItem = (prefix = '') => {
-    const name = newItem.value.trim();
-    if (!name) return newItem.focus();
-    d.items = [...items(), isFood(name) ? name : prefix + name];
-    redraw('.new-item');
-  };
-  newItem.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addItem(); } });
-
-  const box = el('fieldset', { colour: hero.colour, 'data-hero': hero.id },
-    el('legend', { className: 'hero-name' }, hero.name),
-    el('label', {}, `What did ${hero.name} do?`,
-      el('textarea', { rows: 2, maxLength: 2000, value: d.did, oninput: (e) => { d.did = e.target.value; saveDraft(); } })),
-    ...d.rolls.map((roll, i) => el('div', { className: 'roll' },
-      el('select', { 'aria-label': 'Dice', onchange: (e) => { roll.die = Number(e.target.value); saveDraft(); } },
-        ...DICE.map((n) => el('option', { value: String(n), selected: n === roll.die }, `d${n}`))),
-      el('input', { type: 'number', inputMode: 'numeric', min: '1', max: '100', value: roll.result ?? '', 'aria-label': 'Number on the dice', placeholder: 'Number on the dice', oninput: (e) => { roll.result = e.target.value === '' ? null : Number(e.target.value); saveDraft(); } }),
-      el('button', { type: 'button', 'aria-label': 'Remove this roll', onclick: () => { d.rolls.splice(i, 1); redraw('.add-roll'); } }, '×'))),
-    el('button', { type: 'button', className: 'add-roll', onclick: () => { d.rolls.push({ die: 20, result: null }); redraw('.roll:has(+ .add-roll) input'); } }, 'Add a dice roll'),
-    isCat(hero) && el('p', { className: 'cat-line', 'data-sleepy': hero.sleepy }, livesRow(hero), el('span', {}, SLEEPY[hero.sleepy])),
-    stepper(hero),
-    isCat(hero) && el('label', { className: 'nap' },
-      el('input', { type: 'checkbox', checked: d.nap === true, onchange: (e) => { d.nap = e.target.checked; saveDraft(); } }),
-      el('span', {}, 'Take a cat nap: wake up fresh, with 2 hearts back')),
-    el('div', { className: 'items' },
-      ...items().map((item, i) => el('span', { className: 'item' }, item,
-        el('button', { type: 'button', 'aria-label': `Remove ${item}`, onclick: () => { d.items = items().filter((_, x) => x !== i); redraw('.new-item'); } }, '×'))),
-      newItem,
-      el('button', { type: 'button', onclick: () => addItem() }, 'Add item'),
-      state.food && el('button', { type: 'button', onclick: () => addItem('Food: ') }, 'Add food')));
-  return box;
-}
-
-async function submit(event) {
-  event.preventDefault();
-  if (sending) return;
-  const body = {
-    campaign: state.campaign.slug,
-    scene: state.scenes.length,
-    submissionId: draft.submissionId,
-    note: draft.note,
-    heroes: state.heroes.map((h) => {
-      const d = heroDraft(h.id);
-      return { id: h.id, did: d.did, rolls: d.rolls.filter((r) => r.result !== null), hearts: typedHearts(h), items: d.items ?? h.items, ...(d.nap && { nap: true }) };
-    }),
-  };
-  sending = true;
-  event.submitter.disabled = true;
-  const key = draftKey();
-  try {
-    const res = await fetch('/api/turn', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    const answer = await res.json();
-    message = res.ok ? '' : answer.error;
-    if (res.ok) localStorage.removeItem(key);
-  } catch {
-    message = 'Could not reach the story computer. What you typed is safe, so try again.';
-  }
-  sending = false;
-  event.submitter.disabled = false;
-  $('turn-message').textContent = message;
-  await poll();
-}
-
-function renderTurn() {
-  const scene = state.scenes.at(-1);
-  if (viewing) return fill('turn');
-  if (scene.turn) {
-    return fill('turn', el('div', { className: 'sent' },
-      el('h2', {}, 'Turn sent!'),
-      el('p', {}, 'Tell the DM "updated". The next part of the story will appear here.')));
-  }
-  draft = loadDraft();
-  fill('turn', el('form', { onsubmit: submit },
-    el('h2', {}, 'Our turn'),
-    ...state.heroes.map(heroTurn),
-    el('label', {}, 'Anything else the DM should know?',
-      el('textarea', { rows: 2, maxLength: 2000, value: draft.note, oninput: (e) => { draft.note = e.target.value; saveDraft(); } })),
-    el('p', { id: 'turn-message', role: 'alert' }, message),
-    el('button', { type: 'submit', className: 'send' }, 'Send our turn')));
 }
 
 function renderMaps() {
@@ -314,18 +137,18 @@ const PUZZLES = {
   wordsearch: (p) => [
     el('table', { className: 'grid' }, el('tbody', {}, ...p.grid.map((row) => el('tr', {}, ...[...row].map((c) => el('td', {}, c)))))),
     el('ul', { className: 'words' }, ...p.words.map((w) => el('li', {}, w))),
-    p.secretClue && el('p', { className: 'secret-clue' }, el('strong', {}, 'One more word is hiding! '), p.secretClue),
+    p.secretClue && el('p', { className: 'secret-clue' }, el('strong', {}, 'One more word is hiding! '), p.secretClue, speakButton(narrate('One more word is hiding!', p.secretClue))),
   ],
   tiles: (p) => [
     el('ol', { className: 'tiles' }, ...p.words.map((w) => el('li', {},
-      el('p', {}, w.clue),
+      el('div', { className: 'with-speaker' }, el('p', {}, w.clue), speakButton(narrate(w.clue))),
       el('div', { className: 'row' }, ...[...w.letters].map((c) => el('span', { className: 'tile' }, c))),
       el('div', { className: 'row' }, ...[...w.letters].map(() => el('span', { className: 'slot' })))))),
     el('p', { className: 'hint' }, 'Cut out the tiles and slide them into the boxes, or just write the letters in.'),
   ],
   jigsaw: (p) => [jigsaw(p), el('p', { className: 'hint' }, 'Cut out the pieces and put the picture together.')],
   code: (p) => [
-    el('p', {}, el('strong', {}, 'Clue: '), p.clue),
+    el('div', { className: 'with-speaker' }, el('p', {}, el('strong', {}, 'Clue: '), p.clue), speakButton(narrate(p.clue))),
     el('div', { className: 'code' }, ...p.words.map((word) => el('div', { className: 'code-word' },
       ...word.map((n) => el('span', { className: 'code-letter' }, pawPrint(n), el('span', { className: 'slot' }, p.given[n] ?? '')))))),
     el('h3', {}, 'Your code book'),
@@ -333,8 +156,8 @@ const PUZZLES = {
     el('p', { className: 'hint' }, 'Each paw print is always the same letter. Look closely at which toes are filled in. When you work one out, write it everywhere it appears.'),
   ],
   logic: (p) => [
-    el('p', { className: 'question' }, p.question),
-    el('ol', {}, ...p.clues.map((c) => el('li', {}, c))),
+    el('div', { className: 'with-speaker' }, el('p', { className: 'question' }, p.question), speakButton(narrate(p.question))),
+    el('ol', {}, ...p.clues.map((c) => el('li', {}, c, speakButton(narrate(c))))),
     logicGrid(p.groups),
     el('p', { className: 'hint' }, 'Put a cross where two things cannot go together, and a tick where they must. A tick means everything else in that row and column of the box gets a cross.'),
     el('table', { className: 'logic-answer' },
@@ -367,7 +190,7 @@ function renderPuzzles() {
     const card = el('article', { className: 'puzzle', 'data-puzzle': p.id },
       el('h2', {}, p.title),
       el('button', { type: 'button', className: 'print', onclick: () => printOne(card) }, 'Print this puzzle'),
-      el('p', {}, p.intro),
+      el('div', { className: 'with-speaker' }, el('p', {}, p.intro), speakButton(narrate(p.intro))),
       ...PUZZLES[p.type](p));
     return card;
   }) : [el('p', {}, 'No puzzles yet. They turn up during the story.')]));
@@ -400,14 +223,79 @@ function renderHeroes() {
       el('ul', { className: 'bag' }, ...(h.items.length ? h.items.map((i) => el('li', {}, i)) : [el('li', {}, 'Nothing yet')])))));
 }
 
-// Moving a hero changes the maps but not the story, and must not disturb someone who is typing.
-const storyOnly = (s) => JSON.stringify({ ...s, maps: null });
+// Every time somebody was part of things: in a scene, in the chat, or talked about by either side.
+// Each entry has what the players said, if anything, then what was said back.
+function timeline(who) {
+  const about = (words) => words.toLowerCase().includes(who.name.toLowerCase());
+  // Their own words, and the telling just before and after, which is usually about them.
+  const theirs = (parts) => parts.filter((p, i) => p.speaker === who.name
+    || (p.speaker === 'Narrator' && (about(p.text) || parts[i - 1]?.speaker === who.name || parts[i + 1]?.speaker === who.name)));
+  const heroesIn = (m) => (m.who.length ? m.who : state.heroes.filter((h) => m.text.toLowerCase().includes(h.name.toLowerCase())).map((h) => h.id));
+  const withNames = (ids) => (ids.length ? ids.map((id) => state.heroes.find((h) => h.id === id)?.name ?? id).join(' and ') : 'everyone');
+  const entries = [];
+  const sceneEntry = (s) => {
+    const parts = theirs(s.blocks);
+    if (parts.length) entries.push({ at: s.at, place: s.title, parts });
+  };
+  const shownInChat = new Set(chat.messages.filter((m) => m.scene).map((m) => m.scene));
+  (state.scenes ?? []).filter((s) => !shownInChat.has(s.number)).forEach(sceneEntry);
+  let asked = null;
+  let open = null;
+  for (const m of chat.messages) {
+    if (m.from === 'players') {
+      asked = m;
+      open = null;
+      if (about(m.text)) entries.push(open = { at: m.at, withWho: withNames(heroesIn(m)), players: m, parts: [] });
+    } else if (m.scene) {
+      const scene = state.scenes?.[m.scene - 1];
+      if (scene) sceneEntry({ ...scene, at: m.at });
+    } else if (m.from === 'dm') {
+      const parts = theirs(m.parts);
+      if (!parts.length) continue;
+      if (open) open.parts.push(...parts);
+      else entries.push(open = { at: m.at, withWho: asked && withNames(heroesIn(asked)), players: asked, parts: [...parts] });
+    }
+  }
+  return entries;
+}
+
+const openTimelines = new Set();
+
+function renderCharacters() {
+  const redrawn = (state.characters ?? []).map((c) => {
+    const narrator = c.id === 'narrator';
+    const picker = el('select', { 'aria-label': `Voice for ${c.name}`, onchange: async (e) => {
+      const answer = await post('/api/voice', { id: c.id, voice: e.target.value });
+      if (answer.ok) speak([{ speaker: c.name, text: 'Hello!' }]);
+      await poll();
+    } }, ...state.voices.map((v) => el('option', { value: v.id, selected: v.id === c.voice }, v.name)));
+    const entries = narrator ? [] : timeline(c);
+    const fold = !narrator && el('details', { open: openTimelines.has(c.id), ontoggle: (e) => openTimelines[e.target.open ? 'add' : 'delete'](c.id) },
+      el('summary', {}, `Everything that happened with ${c.name} (${entries.length})`),
+      el('ol', { className: 'timeline' }, ...entries.map((entry) => el('li', {},
+        el('p', { className: 'when' }, [entry.at ? `${dayOf(entry.at)}, ${timeOf(entry.at)}` : 'At the beginning', entry.place && `Scene: ${entry.place}`, entry.withWho && `With ${entry.withWho}`].filter(Boolean).join(' · ')),
+        entry.players && playersBubble(entry.players),
+        ...entry.parts.map((p) => el('div', { className: 'with-speaker' },
+          p.speaker === 'Narrator' ? el('p', {}, p.text) : el('blockquote', {}, el('cite', {}, p.speaker), el('p', {}, p.text)),
+          speakButton(spoken([p]))))))));
+    return el('article', { className: 'character', 'data-character': c.id },
+      el('div', { className: 'title-line' }, el('h2', {}, c.name), speakButton(narrate(c.about || `You have met ${c.name}.`, ...c.knows), `Read about ${c.name}`)),
+      (c.about || !c.knows.length) && el('p', {}, c.about || 'You have met, but you do not know much yet.'),
+      c.knows.length > 0 && el('div', {}, el('h3', {}, 'What we know'), el('ul', {}, ...c.knows.map((k) => el('li', {}, k)))),
+      el('label', { className: 'voice' }, 'Voice', picker),
+      fold);
+  });
+  fill('view-characters', ...redrawn);
+}
 
 function render() {
   if (!state.campaign) {
-    fill('scene', el('h2', {}, 'No story yet'), el('p', {}, 'Ask the DM to start a new campaign. It will appear here.'));
-    fill('turn');
+    $('campaign-title').textContent = state.planning ? 'A new campaign' : 'Story Table';
+    fill('scene', el('h2', {}, state.planning ? 'Planning a new story' : 'No story yet'), el('p', {}, state.planning ? 'Tell the DM your ideas in the chat. Your story will appear here when it is ready.' : 'Start a new campaign with the button. It will appear here.'));
+    fill('tags');
+    fill('party');
     fill('meter');
+    renderCharacters();
     fill('view-maps', el('p', {}, 'Maps will appear here.'));
     fill('view-puzzles', el('p', {}, 'Puzzles will appear here.'));
     fill('view-heroes', el('p', {}, 'Your heroes will appear here.'));
@@ -415,27 +303,13 @@ function render() {
   }
   $('campaign-title').textContent = state.campaign.title;
   renderScene();
-  renderTurn();
+  renderTags();
+  renderParty();
   renderMeter();
   renderMaps();
   renderPuzzles();
   renderHeroes();
-}
-
-// Redraws without throwing anyone out of the box they are typing in. Cats sit in boxes and
-// cough up hairballs at any moment.
-function keepTyping(redraw) {
-  const controls = () => [...$('turn').querySelectorAll('textarea, input, select, button')];
-  const active = document.activeElement;
-  const at = controls().indexOf(active);
-  const cursor = at >= 0 && active.matches('textarea, input[type=text]') ? [active.selectionStart, active.selectionEnd] : null;
-  const half = [...document.querySelectorAll('.new-item')].map((i) => i.value);
-  redraw();
-  document.querySelectorAll('.new-item').forEach((input, i) => { input.value = half[i] ?? ''; });
-  if (at < 0) return;
-  const again = controls()[at];
-  again?.focus({ preventScroll: true });
-  if (cursor && again) again.setSelectionRange(...cursor);
+  renderCharacters();
 }
 
 async function poll() {
@@ -446,12 +320,13 @@ async function poll() {
       const next = await res.json();
       etag = res.headers.get('ETag');
       const moved = next.scenes?.length !== state?.scenes?.length || next.campaign?.slug !== state?.campaign?.slug;
-      const mapsOnly = state?.campaign && storyOnly(state) === storyOnly(next);
+      const names = (s) => JSON.stringify(s?.heroes?.map((h) => [h.id, h.name, h.colour]));
+      const otherHeroes = names(state) !== names(next);
       state = next;
-      if (moved) { viewing = null; message = ''; }
-      if (mapsOnly) renderMaps();
-      else if (moved) render();
-      else keepTyping(render);
+      if (moved) viewing = null;
+      render();
+      if (otherHeroes) refreshChat();
+      drawControls();
     }
     $('offline').hidden = true;
   } catch {
@@ -469,7 +344,12 @@ for (const button of document.querySelectorAll('nav button')) {
 }
 
 async function keepPolling() {
-  if (!sending) await poll();
+  await poll();
   setTimeout(keepPolling, 1500);
 }
-keepPolling();
+await keepPolling();
+startChat(() => state, () => {
+  if (!state) return;
+  if (state.campaign) renderTags();
+  renderCharacters();
+});
