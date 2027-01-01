@@ -11,35 +11,39 @@ Build order: US-001 to US-005 are the first playable version, then US-006, then 
 ## US-001: Create a campaign together
 As a family, we want to invent the campaign by chatting with the DM, so that it is our world.
 - [ ] The DM asks the kids short, fun questions about the world, heroes, villain and silly stuff
+  - Not ticked yet: the questions are in the DM guide, and it needs a real session with the kids.
 - [ ] The DM produces a spoiler-free overview and opening scene
-- [ ] We can stop and resume in a later session
+  - Not ticked yet: the screen shows both, but no real campaign has been written.
+- [x] We can stop and resume in a later session
 
 ## US-002: Kid-friendly character sheets
 As a player, I want a simple character sheet, so that I know what I can do and what to roll.
-- [ ] Simplified D&D 5e: six abilities, hearts (HP), armour, 2 to 4 special moves, and items
-- [ ] Each move says in plain words which dice to roll
-- [ ] Sheets can be viewed on screen and printed on one A4 page each
+- [x] Simplified D&D 5e: six abilities, hearts (HP), armour, 2 to 4 special moves, and items
+- [x] Each move says in plain words which dice to roll
+- [x] Sheets can be viewed on screen and printed on one A4 page each
 
 ## US-003: Story screen
 As a player, I want to see what is happening, so that I can decide what to do.
-- [ ] Shows the current scene, who is speaking, and 2 to 4 ideas, plus "or anything you can think of!"
-- [ ] Updates without a manual refresh
-- [ ] Past scenes can be reread
+- [x] Shows the current scene, who is speaking, and 2 to 4 ideas, plus "or anything you can think of!"
+- [x] Updates without a manual refresh
+- [x] Past scenes can be reread
 
 ## US-004: Submit a turn
 As a player, I want to enter what we did and rolled, so that the DM can continue the story.
-- [ ] Each hero has a box for what they did, dice rolled and the result
-- [ ] Hearts and items can be adjusted
-- [ ] Submitting twice does not create two turns
-- [ ] A half-typed turn survives a refresh
+- [x] Each hero has a box for what they did, dice rolled and the result
+- [x] Hearts and items can be adjusted
+- [x] Submitting twice does not create two turns
+- [x] A half-typed turn survives a refresh
 
 ## US-005: Continue the story
 As a family, we want to say "updated" and have the story move on.
-- [ ] The DM uses the submitted actions and rolls
+- [x] The DM uses the submitted actions and rolls
 - [ ] Hearts, items and story facts stay consistent between sessions
-- [ ] Hearts changed by the story are already applied, and the screen says so, so nobody subtracts twice
-- [ ] At zero hearts a hero is "knocked out", never killed
+  - Partial: hearts and items are tested. Story facts rely on the DM's notes, so this needs real play.
+- [x] Hearts changed by the story are already applied, and the screen says so, so nobody subtracts twice
+- [x] At zero hearts a hero is "knocked out", never killed
 - [ ] Bad rolls cause funny or interesting trouble, not a dead end
+  - A storytelling rule in the DM guide. Judge it by playing, not by a test.
 
 ## US-006: Read aloud
 As the parent, I want the computer to read the story, so that I can share the DM job and still play.
@@ -55,5 +59,13 @@ As a family, we want our map ideas turned into images for the table.
 
 ## US-008: The parent gets to play too
 As the parent, I want the secrets kept from me, so that I can be surprised as well.
-- [ ] Villain plans, traps and twists never appear in the web UI
+- [x] Villain plans, traps and twists never appear in the web UI
 - [ ] The DM keeps spoilers out of chat replies
+  - A rule in the DM guide. Judge it by playing. Terminal file edits and the public repo can still show secrets to anyone who looks.
+
+## US-009: Everything backed up
+As a family, we want the app, campaigns and progress always saved on GitHub, so that we never lose our story.
+- [x] One command saves all campaign files, including the DM's notes, to GitHub
+- [x] A failed backup is reported, and the next one catches up
+- [ ] It happens on every "updated" and after every scene
+  - A step in the DM guide. Needs real play to confirm.

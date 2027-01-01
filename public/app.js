@@ -11,9 +11,12 @@ function el(tag, props = {}, ...children) {
     else if (key in node && key !== 'list') node[key] = value;
     else node.setAttribute(key, value);
   }
-  node.append(...children.filter((c) => c !== null && c !== undefined && c !== false));
+  node.append(...shown(children));
   return node;
 }
+// Lets callers write `condition && element`.
+const shown = (children) => children.filter((c) => c !== null && c !== undefined && c !== false && c !== '');
+const fill = (id, ...children) => $(id).replaceChildren(...shown(children));
 
 let state = null;
 let etag = null;
@@ -70,7 +73,7 @@ function renderScene() {
   const changes = changeLines(scene);
   const picker = el('select', { id: 'scene-picker', onchange: (e) => { viewing = Number(e.target.value) === state.scenes.length ? null : Number(e.target.value); render(); } },
     ...state.scenes.map((s) => el('option', { value: String(s.number), selected: s.number === scene.number }, `${s.number}. ${s.title}`)));
-  $('scene').replaceChildren(
+  fill('scene',
     el('div', { className: 'scene-bar' },
       el('label', { htmlFor: 'scene-picker' }, 'Scene'), picker,
       viewing && el('button', { type: 'button', onclick: () => { viewing = null; render(); } }, 'Back to now')),
@@ -130,7 +133,7 @@ function heroTurn(hero) {
         ...DICE.map((n) => el('option', { value: String(n), selected: n === roll.die }, `d${n}`))),
       el('input', { type: 'number', inputMode: 'numeric', min: '1', max: '100', value: roll.result ?? '', 'aria-label': 'Number on the dice', placeholder: 'Number on the dice', oninput: (e) => { roll.result = e.target.value === '' ? null : Number(e.target.value); saveDraft(); } }),
       el('button', { type: 'button', 'aria-label': 'Remove this roll', onclick: () => { d.rolls.splice(i, 1); redraw('.add-roll'); } }, '×'))),
-    el('button', { type: 'button', className: 'add-roll', onclick: () => { d.rolls.push({ die: 20, result: null }); redraw('.roll:last-of-type input'); } }, 'Add a dice roll'),
+    el('button', { type: 'button', className: 'add-roll', onclick: () => { d.rolls.push({ die: 20, result: null }); redraw('.roll:has(+ .add-roll) input'); } }, 'Add a dice roll'),
     stepper(hero),
     el('div', { className: 'items' },
       ...items().map((item, i) => el('span', { className: 'item' }, item,
@@ -172,14 +175,14 @@ async function submit(event) {
 
 function renderTurn() {
   const scene = state.scenes.at(-1);
-  if (viewing) return $('turn').replaceChildren();
+  if (viewing) return fill('turn');
   if (scene.turn) {
-    return $('turn').replaceChildren(el('div', { className: 'sent' },
+    return fill('turn', el('div', { className: 'sent' },
       el('h2', {}, 'Turn sent!'),
       el('p', {}, 'Tell the DM "updated". The next part of the story will appear here.')));
   }
   draft = loadDraft();
-  $('turn').replaceChildren(el('form', { onsubmit: submit },
+  fill('turn', el('form', { onsubmit: submit },
     el('h2', {}, 'Our turn'),
     ...state.heroes.map(heroTurn),
     el('label', {}, 'Anything else the DM should know?',
@@ -189,7 +192,7 @@ function renderTurn() {
 }
 
 function renderHeroes() {
-  $('view-heroes').replaceChildren(
+  fill('view-heroes',
     el('button', { type: 'button', className: 'print', onclick: () => print() }, 'Print the sheets'),
     ...state.heroes.map((h) => el('article', { className: 'sheet', colour: h.colour },
       el('h2', { className: 'hero-name' }, h.name),
@@ -207,9 +210,9 @@ function renderHeroes() {
 
 function render() {
   if (!state.campaign) {
-    $('scene').replaceChildren(el('h2', {}, 'No story yet'), el('p', {}, 'Ask the DM to start a new campaign. It will appear here.'));
-    $('turn').replaceChildren();
-    $('view-heroes').replaceChildren(el('p', {}, 'Your heroes will appear here.'));
+    fill('scene', el('h2', {}, 'No story yet'), el('p', {}, 'Ask the DM to start a new campaign. It will appear here.'));
+    fill('turn');
+    fill('view-heroes', el('p', {}, 'Your heroes will appear here.'));
     return;
   }
   $('campaign-title').textContent = state.campaign.title;

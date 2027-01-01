@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Checks a running copy without changing its story.
+#   scripts/smoke.sh --target http://localhost:4242
+#   scripts/smoke.sh --verify-fails     proves the checks go red against a broken server
+set -u
+
+checks() {
+  local target=${1%/} failed=0 out
+  out=$(mktemp)
+  expect() { # name, wanted status, wanted text, curl arguments
+    local name=$1 status=$2 words=$3 got; shift 3
+    got=$(curl -s -m 10 -o "$out" -w '%{http_code}' "$@")
+    if [[ $got == "$status" ]] && grep -qF -- "$words" "$out"; then echo "ok    $name"; else echo "FAIL  $name (got $got)"; failed=$((failed + 1)); fi
+  }
+  expect 'page loads' 200 'id="campaign-title"' "$target/"
+  expect 'script loads' 200 '/api/turn' "$target/app.js"
+  expect 'styles load' 200 '.sheet' "$target/style.css"
+  expect 'story state loads' 200 '{"campaign":' "$target/api/state"
+  expect 'campaign files are not served' 404 'Not found' "$target/campaigns/active.json"
+  expect 'parent folders are not served' 404 'Not found' --path-as-is "$target/../campaigns/active.json"
+  expect 'a turn that is not JSON is refused' 400 'Send JSON' -X POST -H 'Content-Type: text/plain' -d 'x' "$target/api/turn"
+  rm -f "$out"
+  echo "$failed failed"
+  return $((failed > 0))
+}
+
+case ${1:-} in
+  --target) checks "${2:?give a url}" ;;
+  --verify-fails)
+    log=$(mktemp)
+    node -e 'const s=require("http").createServer((q,r)=>r.end("hello"));s.listen(0,()=>console.log(s.address().port))' > "$log" &
+    stub=$!
+    until [[ -s $log ]]; do sleep 0.1; done
+    result=$(checks "http://localhost:$(cat "$log")"); code=$?
+    kill "$stub"; rm -f "$log"
+    echo "$result"
+    if [[ $code -ne 0 ]] && ! grep -q '^ok' <<< "$result"; then echo 'Good: every check goes red against a broken server'; else echo 'BAD: a check passed against a broken server'; exit 1; fi ;;
+  *) echo 'usage: smoke.sh --target <url> | --verify-fails'; exit 2 ;;
+esac

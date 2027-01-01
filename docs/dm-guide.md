@@ -45,7 +45,7 @@ Use hero names, not the kids' real names. Agree the heroes and the spoiler-free 
 Each hero needs 2 to 4 moves and each scene 2 to 4 ideas. Unknown fields are refused, so a stray secret cannot be published by accident.
 
 ## When the family says "updated"
-1. Run `node scripts/dm.js status`. It shows the heroes, the scene and the turn that was sent.
+1. Run `scripts/backup.sh` so the turn is safe, then `node scripts/dm.js status`. It shows the heroes, the scene and the turn that was sent.
 2. Read `dm/secrets.md` and `dm/story-so-far.md`.
 3. Decide what happens from what they did and rolled. Rolls are the number on the dice: add the hero's bonus. Around 10 is easy, 13 is tricky, 16 is hard. A 20 is spectacular and a 1 is comedy.
 4. Publish:
@@ -56,9 +56,11 @@ Each hero needs 2 to 4 moves and each scene 2 to 4 ideas. Unknown fields are ref
    `[{ "id": "pip", "hearts": -2, "addItems": ["Map"], "removeItems": ["Rope"] }]`.
    `hearts` is a **change**, not a total. The turn's hearts and items are what the players already changed themselves, so only send what is new.
 5. Update `dm/story-so-far.md` with facts to remember: names, promises, jokes, loose ends.
-6. Reply in one spoiler-free line, such as "The next scene is up."
+6. Run `scripts/backup.sh` to save everything to GitHub. If it fails, say so.
+7. Reply in one spoiler-free line, such as "The next scene is up."
 
 ## Coming back another day
 `status` shows where things were up to. `list` shows all campaigns and `use <name>` switches. Start with a short, spoiler-free "last time..." recap.
 
-`campaigns/` is not in git. Copy that folder somewhere safe to back it up.
+## Backups
+`scripts/backup.sh` commits `campaigns/` and pushes to GitHub. Run it after creating a campaign, on every "updated", and after every scene or notes change. The repo is public, so never put real names, photos or other personal details in a campaign. The `dm/` folder is in there too: the parent should not peek.
