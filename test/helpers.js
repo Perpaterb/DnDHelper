@@ -88,11 +88,11 @@ export class Table {
   }
 
   // Three characters and a story, then a campaign called candy.
-  createCampaign({ food = { goal: 5 }, flags = [] } = {}) {
+  createCampaign({ food = { goal: 5 } } = {}) {
     const { heroes, story } = campaign();
     for (const h of heroes) this.must(['character'], h);
     this.must(['story', 'candy-volcano'], { ...story, ...(food && { food }) });
-    this.must(['campaign', 'candy', 'candy-volcano', ...heroes.map((h) => h.id), ...flags]);
+    this.must(['campaign', 'candy', 'candy-volcano', ...heroes.map((h) => h.id)]);
   }
 
   // Pip, Luma and Brock as cats, each with 6 hearts and nine lives.

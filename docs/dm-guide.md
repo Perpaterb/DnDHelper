@@ -3,12 +3,12 @@ The game itself is played in the browser, with a live DM who follows `docs/dm-li
 
 The no-spoilers rule applies here too. The parent plays, so secrets go only in the campaign's `dm/` folder, never in chat replies or commit messages.
 
-The live DM reads `dm/secrets.md`, `dm/story-so-far.md`, the maps and the puzzles when it starts. After changing any of them during a game, ask the family to stop and start `npm start`, then press Continue, so the DM reads them again.
+The live DM reads `dm/secrets.md`, `dm/story-so-far.md`, the maps and the puzzles when it starts. After changing any of them during a game, ask the family to stop and start `npm start`. The DM then sits down again by themselves and reads them.
 
 ## Three separate things
 - **Characters** (`characters/<id>.json`) belong to the players. Everything but hearts, sleepiness and food goes with them from campaign to campaign.
 - **Stories** (`stories/<name>/`) hold an opening scene, maps, puzzles and secrets, and no heroes. Write them for any heroes: "Warriors!", not a list of names.
-- **Campaigns** (`campaigns/<name>/`) are a copy of a story, being played by some characters. The copy can change as they play. `--test` campaigns never change the characters.
+- **Campaigns** (`campaigns/<name>/`) are a copy of a story, being played by some characters. The copy can change as they play. Everything that happens to a hero happens to the character. Campaigns of the same story share a world: each DM is told who the others' heroes are and the `news` line from their scenes, but they never meet.
 
 `node scripts/dm.js list` shows all three.
 
@@ -49,9 +49,11 @@ Ask where it happens, who or what is causing trouble, what silly thing must be i
 
 ### A new campaign
 
-    node scripts/dm.js campaign rainy-sunday candy-volcano pip luma --title="Rainy Sunday" [--test]
+    node scripts/dm.js campaign rainy-sunday candy-volcano pip luma --title="Rainy Sunday"
 
-A character can be in one real campaign at a time. Any number of tests is fine. To try something out, use a test.
+A character can be in one campaign at a time. To try something out, make a character for it.
+
+If others are already playing the story, give the newcomers their own way in with `--opening < opening.json`: `{ "scene": {...}, "secrets": "..." }`. Use the story's own first scene, have the other heroes mentioned by name, then give the new ones their own job. `secrets` is added to the story's for this campaign only. Everyone must be able to play it alone.
 
 ### Coming and going
 `dm.js join pip` and `dm.js leave pip` change who is in the open campaign. A cat that loses its last life goes to the Hall of Heroes by itself. If that was a mistake, `dm.js revive pip` brings it back on its last life, then `join`.
@@ -112,6 +114,6 @@ Aim for 8 and 11: one the younger can do alone, one that needs both, and one tha
 ## Backups
 `scripts/backup.sh` commits `campaigns/` and `characters/` and pushes to GitHub.
 - **Building work** (code, characters, stories, campaigns, maps, puzzles and notes made from the terminal) is backed up every time.
-- **The live game's progress** is saved on this computer as it happens, and goes to GitHub only when the family presses "Back up now" or asks for it.
+- **The live game's progress** is saved on this computer as it happens, and goes to GitHub only when the family asks for it.
 
 The repo is public, so never put real names, photos or other personal details in a campaign. The `dm/` folder is in there too: the parent should not peek.

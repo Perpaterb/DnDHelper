@@ -6,7 +6,7 @@ Ticked means built and verified. Anything that could not be verified stays untic
 **Who it is for:** one parent and two kids (8 and 11), playing around a table with a built-in screen running Tableslayer.
 **What matters most:** fun, and the kids steering the story.
 
-Build order: US-001 to US-005 are the first playable version, then US-007, US-010, US-011, then US-012 to US-014, then US-015 to US-018, then US-019, US-020, US-021 and US-006, then US-022 to US-025. US-008 and US-009 apply throughout.
+Build order: US-001 to US-005 are the first playable version, then US-007, US-010, US-011, then US-012 to US-014, then US-015 to US-018, then US-019, US-020, US-021 and US-006, then US-022 to US-025, then US-026. US-008 and US-009 apply throughout.
 
 ## US-001: Create a campaign together
 As a family, we want to invent the campaign by chatting with the DM, so that it is our world.
@@ -71,7 +71,7 @@ Building work is always backed up. Game progress made by the live DM is backed u
 - [x] One command saves all campaign files, including the DM's notes, to GitHub
 - [x] A failed backup is reported, and the next one catches up
 - [x] Everything said and changed in a game is saved on this computer straight away
-- [x] A "Back up now" button, showing when it was last done and whether anything is waiting
+There was a "Back up now" button on the page. It was removed, as asking in the terminal is enough.
 
 ## US-010: Printable puzzles
 As the kids, we want real puzzles that belong to the story, so that we can solve them at the table.
@@ -144,7 +144,7 @@ As a cat, I want hairballs to happen at any moment, because that is what cats do
 
 ## US-019: Chat with the DM
 As a family, we want to talk with the DM in the browser, so that the game feels like a conversation.
-- [x] Continue a campaign with a button in the browser (new ones are made in the terminal, see US-022)
+- [x] Opening a campaign goes straight into the live game, and the DM sits down by themselves (new ones are made in the terminal, see US-022)
 - [x] The DM knows the story so far, its secret notes, the heroes and the map before it speaks
 - [x] The scene is on the left and the chat on the right
 - [x] Replies appear as they are written, and the scene, heroes and table update by themselves
@@ -176,8 +176,9 @@ As a player, I want to look up everyone we have met, so that I remember who they
 ## US-022: Home screen
 As the parent, I want one place to see every campaign and character, so that I can run many different games.
 - [x] Opens with two tabs, Campaigns and Characters
-- [x] Each campaign shows its story and its characters, with a label if it is a test
-- [x] Opening a campaign shows the game, and there is a way back home
+- [x] Each campaign shows its story and its characters
+- [x] Opening a campaign shows the game, with a button back to home at the top right
+- [x] The table and every other open screen change to the campaign being played
 - [x] Opening another campaign pauses the one being played and keeps its place
 - [x] A note says Andrew needs to talk to Claude in the terminal to create new campaigns, stories or characters
 
@@ -185,9 +186,9 @@ As the parent, I want one place to see every campaign and character, so that I c
 As a player, I want my character to be mine, so that they grow over many adventures.
 - [x] The home screen lists every character, with their sheet, treasures and diary, and where they are playing
 - [x] They can gain moves, better abilities and more hearts, and keep treasures
-- [x] What happens in a real campaign stays with the character. What happens in a test campaign does not
+- [x] Everything that happens in a campaign stays with the character
 - [x] A character can join a campaign for a day, and leave with what they earned
-- [x] A character is in one real campaign at a time
+- [x] A character is in one campaign at a time
 - [x] Inside a campaign, the Characters tab shows only those involved: our heroes first, then the people we have met
 
 ## US-024: Replayable stories
@@ -197,6 +198,16 @@ As the parent, I want stories kept apart from campaigns, so that they can be pla
 - [x] Playing it never changes the original
 
 ## US-025: Our first two campaigns
-As the parent, I want a place to try things and a real game for all of us.
-- [x] "Andrew's test" has just Bushy Beard, and is a test
+As the parent, I want a campaign to try things in and a real game for all of us.
 - [x] "The Great Food Quest" has all three cats, starting fresh
+- [x] "Testy's Secret Mission" has Testy McScratching, and works like any other campaign
+- [x] Testy hears the same speech as the three cats, then gets a private mission
+
+## US-026: One world, many campaigns
+As a player, I want the world to move around us, so that other heroes playing the same story feel real.
+- [x] The DM knows which campaign it is running, which others are playing the same story, and who their heroes are
+- [x] Each new scene leaves a line of news, which the DMs of the other campaigns hear
+- [x] Campaigns never change each other's hearts, food, maps, puzzles or people
+- [x] Newcomers to a story can have an opening and a mission of their own
+- [ ] The heroes of different campaigns never meet, and news never spoils anything
+  - A storytelling rule in the DM guide. It held in a trial with the real DM, but judge it by playing.

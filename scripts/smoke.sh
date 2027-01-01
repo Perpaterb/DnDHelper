@@ -22,7 +22,6 @@ checks() {
   expect 'styles load' 200 '.sheet' "$target/style.css"
   expect 'story state loads' 200 '{"campaign":' "$target/api/state"
   expect 'chat loads' 200 '"dm":{"status":' "$target/api/chat"
-  expect 'backup state loads' 200 '"available":' "$target/api/backup"
   expect 'the narrator has a voice' 200 'RIFF' -X POST -H 'Content-Type: application/json' -d '{"speaker":"Narrator","text":"Hello!"}' "$target/api/speak"
   expect 'table screen loads' 200 'id="board"' "$target/table"
   expect 'table script loads' 200 '/api/move' "$target/table.js"

@@ -120,9 +120,9 @@ test('US-008: secrets are never served, and stray secret fields are refused', as
 test('names cannot escape their folders', async () => {
   table.createCampaign();
   assert.equal(table.dm(['story', '../oops'], campaign().story).ok, false);
-  assert.equal(table.dm(['campaign', '../oops', 'candy-volcano', 'pip', '--test']).ok, false);
-  assert.equal(table.dm(['campaign', 'oops', '../campaigns/candy', 'pip', '--test']).ok, false);
-  assert.equal(table.dm(['campaign', 'oops', 'candy-volcano', '../campaigns/active', '--test']).ok, false);
+  assert.equal(table.dm(['campaign', '../oops', 'candy-volcano', 'pip']).ok, false);
+  assert.equal(table.dm(['campaign', 'oops', '../campaigns/candy', 'pip']).ok, false);
+  assert.equal(table.dm(['campaign', 'oops', 'candy-volcano', '../campaigns/active']).ok, false);
   assert.equal(table.dm(['character'], { ...campaign().heroes[0], id: '../oops' }).ok, false);
   assert.equal((await table.post('/api/open', { campaign: '../oops' })).status, 400);
 });
@@ -392,7 +392,7 @@ test('US-015: a last life is never taken without a farewell, and then it is the 
   const kept = table.character('pip');
   assert.deepEqual([kept.lives, kept.retired.how, kept.retired.campaign], [0, 'Pip held the bridge.', 'The Candy Volcano']);
   assert.match(table.dm(['join', 'pip']).err, /Hall of Heroes/);
-  assert.equal(table.dm(['campaign', 'two', 'candy-volcano', 'pip', '--test']).ok, false);
+  assert.equal(table.dm(['campaign', 'two', 'candy-volcano', 'pip']).ok, false);
   // Unless it was a mistake.
   assert.equal(table.dm(['revive', 'luma']).ok, false);
   assert.ok(table.dm(['revive', 'pip']).ok);

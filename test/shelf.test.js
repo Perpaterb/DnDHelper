@@ -11,42 +11,49 @@ afterEach(() => table.close());
 const ok = (r) => assert.ok(r.ok, r.err ?? r.text);
 // Every file and what is in it, to prove nothing changed.
 const everything = (...at) => execFileSync('bash', ['-c', 'find . -type f | sort | xargs md5sum'], { cwd: path.join(table.base, ...at), encoding: 'utf8' });
+// Another campaign of the same story, with Mika.
+const second = (...more) => {
+  ok(table.dm(['character'], hero('mika', 'Mika', '#225588')));
+  ok(table.dm(['campaign', 'try', 'candy-volcano', 'mika', ...more]));
+};
 const change = (over) => table.tool('heroes', { updates: [{ id: 'pip', ...over }] });
 
 test('US-022: home lists campaigns and characters, and gives no secrets away', async () => {
   table.createCampaign();
-  ok(table.dm(['campaign', 'try', 'candy-volcano', 'luma', '--test', '--title=Just trying']));
+  second('--title=Just trying');
   const home = await table.home();
-  assert.deepEqual(home.campaigns.map((c) => [c.slug, c.title, c.story, c.test, c.open, c.running, c.heroes.map((h) => h.name)]), [
-    ['candy', 'The Candy Volcano', 'The Candy Volcano', false, true, false, ['Pip', 'Luma', 'Brock']],
-    ['try', 'Just trying', 'The Candy Volcano', true, false, false, ['Luma']],
+  assert.deepEqual(home.campaigns.map((c) => [c.slug, c.title, c.story, c.open, c.running, c.heroes.map((h) => h.name)]), [
+    ['candy', 'The Candy Volcano', 'The Candy Volcano', true, false, ['Pip', 'Luma', 'Brock']],
+    ['try', 'Just trying', 'The Candy Volcano', false, false, ['Mika']],
   ]);
-  const luma = home.characters.find((c) => c.id === 'luma');
-  assert.deepEqual(luma.playing.map((p) => [p.slug, p.test]), [['candy', false], ['try', true]]);
+  assert.deepEqual(home.characters.map((c) => [c.name, c.playing]), [['Brock', 'The Candy Volcano'], ['Luma', 'The Candy Volcano'], ['Mika', 'Just trying'], ['Pip', 'The Candy Volcano']]);
   assert.ok(!JSON.stringify(home).includes(SECRET));
 });
 
 test('US-022: opening another campaign stops one DM and keeps both places', async () => {
   table.createCampaign();
-  ok(table.dm(['campaign', 'try', 'candy-volcano', 'luma', '--test']));
+  second();
   table.script(['[Narrator] Hello candy'], [{ wait: 300 }, { tool: ['heroes', { updates: [{ id: 'luma', hearts: -1 }] }] }, '[Narrator] Too late']);
   await table.sitDown();
   assert.equal((await table.home()).campaigns[0].running, true);
   await table.send(message());
   assert.equal((await table.post('/api/open', { campaign: 'try' })).status, 200);
   await new Promise((r) => setTimeout(r, 500));
-  const now = await table.chat();
-  assert.deepEqual([now.talking, now.total, now.dm.status], ['try', 0, 'off']);
+  const now = await table.quiet();
+  assert.deepEqual([now.talking, now.messages.map((m) => m.parts[0].text), now.dm.status], ['try', ['What do you do?'], 'ready'], 'the new DM sits down by itself');
   assert.equal((await table.state()).heroes[0].hearts, 10, 'the old DM cannot touch the new campaign');
   assert.equal((await table.post('/api/dm', { campaign: 'candy' })).status, 409, 'an out of date page cannot start the wrong one');
   assert.equal((await table.post('/api/open', { campaign: 'nope' })).status, 400);
   await table.post('/api/open', { campaign: 'candy' });
-  assert.deepEqual((await table.chat()).messages.map((m) => m.text ?? m.parts[0].text), ['Hello candy', 'We climb the hill']);
+  assert.deepEqual((await table.quiet()).messages.map((m) => m.text ?? m.parts[0].text), ['Hello candy', 'We climb the hill', 'What do you do?']);
+  const { length } = table.heard();
+  await table.post('/api/open', { campaign: 'candy' });
+  assert.equal(table.heard().length, length, 'going back in does not start the DM again');
 });
 
 test('US-022: a late change from a DM who was stopped goes to its own campaign', () => {
   table.createCampaign();
-  ok(table.dm(['campaign', 'try', 'candy-volcano', 'luma', '--test']));
+  second();
   ok(table.dm(['use', 'try']));
   table.env.DND_ACTIVE = 'candy';
   ok(change({ hearts: -2 }));
@@ -54,7 +61,7 @@ test('US-022: a late change from a DM who was stopped goes to its own campaign',
   assert.deepEqual([hearts('candy'), hearts('try')], [[8, 10, 10], [10]]);
 });
 
-test('US-023: a real campaign changes the character, but hearts, sleepiness and food stay behind', () => {
+test('US-023: a campaign changes the character, but hearts, sleepiness and food stay behind', () => {
   table.createCats();
   ok(change({ hearts: -2, addItems: ['Golden bell', 'Food: mouse'] }));
   ok(table.tool('scene', { ...scene2(), heroUpdates: [] }));
@@ -62,18 +69,6 @@ test('US-023: a real campaign changes the character, but hearts, sleepiness and 
   const pip = table.character('pip');
   assert.deepEqual([pip.items, pip.lives, pip.maxHearts], [['Rope', 'Jam sandwich', 'Golden bell'], 6, 6]);
   assert.ok(!('hearts' in pip) && !('sleepy' in pip));
-});
-
-test('US-023: a test campaign changes nothing about the character, not even at the very end', () => {
-  table.createCats();
-  ok(table.dm(['campaign', 'try', 'candy-volcano', 'pip', '--test']));
-  ok(table.dm(['use', 'try']));
-  const before = everything('characters');
-  ok(change({ addItems: ['Golden bell'], lives: -9 }));
-  ok(table.tool('grow', { id: 'pip', heart: true, why: 'Testing' }));
-  ok(table.tool('diary', { id: 'pip', entry: 'Tested' }));
-  ok(change({ hearts: -99, farewell: 'Bye' }));
-  assert.equal(everything('characters'), before);
 });
 
 test('US-023: characters grow, one thing at a time and within limits, and it goes in the diary', async () => {
@@ -117,7 +112,7 @@ test('US-023: a character joins for a day, and leaves with what they earned', as
   assert.deepEqual((await table.chat()).messages.filter((m) => m.lines).map((m) => m.lines[0]), ['Mika has joined the adventure', 'Mika got: Silver whistle, Food: fish', 'Mika has gone home']);
 });
 
-test('US-023: one real campaign at a time, and changes from the terminal reach it', async () => {
+test('US-023: one campaign at a time, and changes from the terminal reach it', async () => {
   table.createCampaign();
   const again = table.dm(['campaign', 'two', 'candy-volcano', 'pip']);
   assert.match(again.err, /already playing in The Candy Volcano/);
@@ -160,7 +155,7 @@ test('US-024: a story plays again and again, and playing never changes it', asyn
   const board = await table.board();
   assert.deepEqual([second.scenes.length, second.heroes.map((h) => h.id), second.characters.map((c) => c.name)], [1, ['brock'], ['Narrator', 'Old Tam']]);
   assert.deepEqual([board.boxes, board.map.version], [freshBoard.boxes, freshBoard.map.version], 'the box is not squashed and the dark is back');
-  assert.equal(table.dm(['campaign', 'two', 'volcano', 'brock', '--test']).ok, false, 'an existing campaign is never written over');
+  assert.equal(table.dm(['campaign', 'two', 'volcano', 'brock']).ok, false, 'an existing campaign is never written over');
 });
 
 test('US-024: a campaign starts fresh even if the story was tried out while it was made', async () => {
@@ -174,20 +169,76 @@ test('US-024: a campaign starts fresh even if the story was tried out while it w
   tried.boards.forest.boxes[0].squashed = true;
   tried.boards.forest.explored = tried.boards.forest.explored.map((r) => '1'.repeat(r.length));
   fs.writeFileSync(file, JSON.stringify(tried));
-  ok(table.dm(['campaign', 'two', 'candy-volcano', 'pip', '--test']));
+  ok(table.dm(['leave', 'pip']));
+  ok(table.dm(['campaign', 'two', 'candy-volcano', 'pip']));
   const fresh = JSON.parse(fs.readFileSync(path.join(table.dir, 'two', 'dm', 'table.json'), 'utf8')).boards.forest;
   assert.equal(fresh.boxes[0].squashed, false);
   assert.ok(fresh.explored.join('').includes('0'), 'the dark is back');
 });
 
-test('US-025: the two real campaigns are set up as asked', () => {
+test('US-025: our own campaigns are set up as asked', () => {
   const root = path.join(import.meta.dirname, '..');
   const read = (...at) => JSON.parse(fs.readFileSync(path.join(root, ...at), 'utf8'));
-  // The test one may be deleted one day, and characters come and go, so only what must stay true.
-  const real = read('campaigns', 'great-food-quest', 'campaign.json');
-  assert.ok(!real.test);
-  const story = read('stories', 'great-food-quest', 'heroes.json');
-  assert.deepEqual(story, [], 'a story has no characters');
+  assert.deepEqual(read('stories', 'great-food-quest', 'heroes.json'), [], 'a story has no characters');
   const opening = JSON.stringify(read('stories', 'great-food-quest', 'scenes', '001.json'));
-  for (const f of fs.readdirSync(path.join(root, 'characters'))) assert.ok(!opening.includes(read('characters', f).name), 'the opening names nobody');
+  for (const f of fs.readdirSync(path.join(root, 'characters'))) assert.ok(!opening.includes(read('characters', f).name), 'the story names nobody');
+  const scene = (slug) => read('campaigns', slug, 'scenes', '001.json').blocks;
+  const [quest, testy] = [scene('great-food-quest'), scene('testys-secret-mission')];
+  assert.match(JSON.stringify(quest), /Red Paw! Bushy Beard! Sand Storm!/);
+  assert.deepEqual(testy.slice(0, 6), quest.slice(0, 6), 'Testy hears exactly what the three cats hear');
+  assert.match(JSON.stringify(testy.slice(6)), /Testy/);
+});
+
+test('US-026: each DM knows its own campaign, who else is in the world, and the news of them', async () => {
+  table.createCampaign();
+  second('--title=Just trying');
+  ok(table.dm(['story', 'other'], { ...campaign().story, title: 'Another Story' }));
+  ok(table.dm(['character'], hero('zed', 'Zed', '#225588')));
+  ok(table.dm(['campaign', 'far', 'other', 'zed']));
+  for (let n = 1; n <= 9; n++) ok(table.tool('scene', { ...scene2(), heroUpdates: [], news: `Pip was seen with goose ${n}` }));
+  ok(table.tool('scene', { ...scene2(), heroUpdates: [] }));
+  ok(table.tool('remember', { note: 'PRIVATE-NOTE' }));
+  ok(table.tool('scene', { ...scene2(), heroUpdates: [], news: 'Luma found a boat' }));
+  assert.ok(!JSON.stringify(await table.state()).includes('found a boat'), 'news is only for DMs');
+  await table.post('/api/open', { campaign: 'try' });
+  await table.quiet();
+  const world = (n) => /# Other campaigns in this world[^#]*/.exec(table.heard().filter((h) => h.briefing).at(n).briefing)[0];
+  const heard = world(-1);
+  assert.match(heard, /You are running "Just trying", which plays the story "The Candy Volcano"/);
+  for (const name of ['Pip', 'Luma', 'Brock', 'Luma found a boat', 'goose 9']) assert.ok(heard.includes(name), name);
+  for (const not of ['goose 1"', 'goose 2', 'PRIVATE-NOTE', 'Zed', 'Mika', SECRET, 'undefined']) assert.ok(!heard.includes(not), not);
+  await table.post('/api/open', { campaign: 'candy' });
+  await table.quiet();
+  assert.ok(world(-1).includes('Mika'), 'it works both ways');
+  await table.post('/api/open', { campaign: 'far' });
+  await table.quiet();
+  assert.match(world(-1), /Nobody else is playing it/);
+});
+
+test('US-026: campaigns of one story never touch each other', async () => {
+  table.createCampaign();
+  second();
+  const [candy, pip] = [everything('campaigns', 'candy'), table.character('pip')];
+  ok(table.dm(['use', 'try']));
+  assert.match(table.tool('character', { name: 'Pip', about: 'A goblin' }).text, /another campaign/);
+  assert.equal(change({ hearts: -1 }).ok, false);
+  ok(table.tool('scene', { ...scene2(), heroUpdates: [{ id: 'mika', hearts: -2, addItems: ['Food: pie'] }], deliverFood: ['mika'], news: 'Mika baked' }));
+  assert.equal((await table.state()).food.delivered, 1);
+  assert.deepEqual([everything('campaigns', 'candy'), table.character('pip')], [candy, pip]);
+});
+
+test('US-026: newcomers can have an opening and secrets of their own', async () => {
+  table.createCampaign();
+  ok(table.dm(['character'], hero('mika', 'Mika', '#225588')));
+  const start = (opening) => table.dm(['campaign', 'try', 'candy-volcano', 'mika', '--opening'], opening);
+  const scene = { ...campaign().story.scene, blocks: [{ speaker: 'Old Tam', text: 'Pip! Luma! Brock! And you, Mika, come here.' }] };
+  for (const bad of [{ scene, oops: 1 }, { scene: { ...scene, heroUpdates: [{ id: 'mika', hearts: -1 }] } }, { scene: { ...scene, blocks: [{ speaker: 'Mika', text: 'Hi' }] } }]) assert.equal(start(bad).ok, false);
+  ok(start({ scene, secrets: 'MIKA-IS-A-SPY' }));
+  ok(table.dm(['use', 'try']));
+  const state = await table.state();
+  assert.match(state.scenes[0].blocks[0].text, /And you, Mika/);
+  assert.ok(!JSON.stringify(state).includes('MIKA-IS-A-SPY'));
+  const secrets = fs.readFileSync(path.join(table.dir, 'try/dm/secrets.md'), 'utf8');
+  assert.ok(secrets.includes(SECRET) && secrets.includes('MIKA-IS-A-SPY'));
+  assert.ok(!fs.readFileSync(path.join(table.base, 'stories/candy-volcano/dm/secrets.md'), 'utf8').includes('SPY'));
 });

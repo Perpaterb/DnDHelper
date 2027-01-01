@@ -1,5 +1,4 @@
 import { test as base, expect } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Table, SECRET, code, forest, hero, jigsaw, logic, map, scene2, tiles, wordSearch } from '../helpers.js';
@@ -13,10 +12,9 @@ const test = base.extend({
 });
 const pip = (page) => page.locator('[data-hero=pip]');
 const words = (page) => page.getByLabel('What do you do?');
-// Opens the page and brings the stand-in DM to the table.
+// Opens the page. The stand-in DM sits down by itself.
 const sitDown = async (page, table) => {
   await page.goto(`${table.url}/play`);
-  await page.getByRole('button', { name: 'Continue The Candy Volcano' }).click();
   await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled();
 };
 const say = async (page, text) => {
@@ -425,11 +423,10 @@ test('US-018: a hairball is announced on the story page and the table', async ({
   await expect(page.locator('.hairball')).toContainText('Pip coughed one up');
 });
 
-test('US-019: bring the DM to the table, and see the reply as it is written', async ({ page, table }) => {
+test('US-019: the DM sits down by themselves, and see the reply as it is written', async ({ page, table }) => {
   table.createCampaign();
   table.script([{ slow: '[Narrator] The volcano goes burp, and then it goes burp again, much louder.\n[Old Tam] Run for it! Run as fast as your little legs can go!' }]);
   await page.goto(`${table.url}/play`);
-  await page.getByRole('button', { name: 'Continue The Candy Volcano' }).click();
   await expect(page.locator('.writing')).toContainText('The volcano goes');
   await expect(page.locator('.bubble.dm:not(.writing)')).toHaveCount(0);
   await expect(page.locator('#log .bubble.dm')).toContainText('little legs can go!');
@@ -439,7 +436,9 @@ test('US-019: bring the DM to the table, and see the reply as it is written', as
   await page.reload();
   await expect(page.locator('#log')).toContainText('Run for it!');
   await table.restart({});
-  await expect(page.getByRole('button', { name: 'Continue The Candy Volcano' })).toBeVisible();
+  await expect(page.locator('.bubble.dm:not(.writing)')).toHaveCount(2); // back again after a restart, with no button
+  await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /Continue|Back up/ })).toHaveCount(0);
   await expect(page.locator('#log')).toContainText('Run for it!');
 });
 
@@ -577,56 +576,69 @@ test('US-006: speaker buttons start and stop, and players have none', async ({ p
   await expect.poll(() => table.spoken().at(-1).text).toBe('Dot cannot stand fish or cheese.');
 });
 
-test('US-009: a backup button that says when it was last done', async ({ page, table }) => {
-  table.createCampaign();
-  await page.goto(`${table.url}/play`);
-  await expect(page.getByRole('button', { name: 'Back up now' })).toHaveCount(0);
-  const git = (...args) => execFileSync('git', ['-C', table.base, ...args]);
-  const remote = path.join(table.base, 'remote.git');
-  execFileSync('git', ['init', '-q', '--bare', '-b', 'main', remote]);
-  execFileSync('git', ['init', '-q', '-b', 'main', table.base]);
-  git('config', 'user.name', 'Test');
-  git('config', 'user.email', 'test@example.com');
-  git('remote', 'add', 'origin', remote);
-  fs.mkdirSync(path.join(table.base, 'scripts'));
-  fs.copyFileSync(path.join(import.meta.dirname, '../../scripts/backup.sh'), path.join(table.base, 'scripts/backup.sh'));
-  await page.reload();
-  await expect(page.locator('#backup')).toContainText('There is new progress to back up.');
-  await page.getByRole('button', { name: 'Back up now' }).click();
-  await expect(page.locator('#backup')).toContainText(/Last backed up \d{2} [A-Z][a-z]{2} \d{4}.*Everything is backed up\./);
-  expect(String(execFileSync('git', ['-C', remote, 'ls-tree', '-r', '--name-only', 'main']))).toContain('campaigns/candy/heroes.json');
-  fs.renameSync(remote, `${remote}.away`);
-  await page.getByRole('button', { name: 'Back up now' }).click();
-  await expect(page.locator('#backup')).toContainText('The backup did not work.');
-});
+const second = (table, title) => {
+  table.must(['character'], hero('mika', 'Mika', '#225588'));
+  table.must(['campaign', 'again', 'candy-volcano', 'mika', `--title=${title}`]);
+};
 
 test('US-022: the home screen has two tabs, opens a campaign, and finds its way back', async ({ page, table }) => {
   table.createCats();
-  table.must(['campaign', 'try', 'candy-volcano', 'luma', '--test', '--title=Just trying']);
+  second(table, 'Round two');
   await page.goto(table.url);
   await expect(page.getByText('Andrew needs to talk to Claude in the terminal')).toBeVisible();
   await expect(page.locator('nav button')).toHaveText(['Campaigns', 'Characters']);
   const card = (slug) => page.locator(`[data-campaign=${slug}]`);
-  await expect(page.locator('.campaign h2')).toHaveText(['The Candy Volcano', 'Just trying']);
+  await expect(page.locator('.campaign h2')).toHaveText(['Round two', 'The Candy Volcano']);
   await expect(card('candy')).toContainText('Story: The Candy Volcano');
   await expect(card('candy').locator('.people li')).toHaveText(['Pip', 'Luma', 'Brock']);
-  await expect(card('candy')).not.toContainText('Test:');
-  await expect(card('try')).toContainText('Test: characters are not changed');
-  if (shots) await page.screenshot({ path: `${shots}/home.png`, fullPage: true });
   await page.getByRole('button', { name: 'Open The Candy Volcano' }).click();
-  await page.getByRole('button', { name: 'Continue The Candy Volcano' }).click();
-  await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled();
-  await page.getByRole('link', { name: 'Home' }).click();
+  await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled(); // straight into the game
+  if (shots) await page.screenshot({ path: `${shots}/play.png` });
+  const back = page.getByRole('link', { name: 'Back to home' });
+  const box = await back.boundingBox();
+  const others = await page.locator('nav > :not(.home)').evaluateAll((all) => Math.max(...all.map((a) => a.getBoundingClientRect().right)));
+  expect(box.x, 'top right, after everything else').toBeGreaterThanOrEqual(others);
+  expect(box.y).toBeLessThan(80);
+  await back.click();
   await expect(card('candy')).toContainText('Playing now');
-  await expect(card('try')).toContainText('This pauses The Candy Volcano and keeps its place.');
-  await page.getByRole('button', { name: 'Open Just trying' }).click();
-  await expect(page.getByRole('heading', { name: 'Just trying (test)' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Continue Just trying' })).toBeVisible();
+  await expect(card('again')).toContainText('This pauses The Candy Volcano and keeps its place.');
+  if (shots) await page.screenshot({ path: `${shots}/home.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Open Round two' }).click();
+  await expect(page.getByRole('heading', { name: 'Round two' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled();
   await expect(page.locator('[data-hero]')).toHaveCount(1);
   await page.setViewportSize({ width: 375, height: 800 });
-  await page.getByRole('link', { name: 'Home' }).click();
-  await expect(card('try')).toBeVisible();
+  await back.click();
+  await expect(card('again')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+test('US-022: every open screen follows the campaign being played', async ({ page, table, context }) => {
+  table.createCampaign();
+  second(table, 'Round two');
+  table.must(['map', 'forest'], forest());
+  table.must(['table', 'show', 'forest', 'B2']);
+  table.must(['map', 'camp', '--campaign=again'], map());
+  table.must(['table', 'show', 'camp', 'B2', '--campaign=again']);
+  const [screen, phone] = [await context.newPage(), await context.newPage()];
+  await screen.goto(`${table.url}/table`);
+  await phone.goto(`${table.url}/play`);
+  const cats = screen.locator('[data-token]');
+  await expect(cats).toHaveCount(3);
+  await expect(phone.getByRole('button', { name: 'Send' })).toBeEnabled();
+  await words(phone).fill('Half a message');
+  await page.goto(table.url);
+  await page.getByRole('button', { name: 'Open Round two' }).click();
+  await expect(cats).toHaveCount(1);
+  await expect(cats).toHaveAttribute('data-token', 'hero-mika');
+  await expect(phone.getByRole('heading', { name: 'Round two' })).toBeVisible();
+  await expect(phone.locator('#party')).toHaveText(/^Mika/);
+  await expect(words(phone)).toHaveValue('');
+  await expect(phone.locator('#who')).toContainText('Mika');
+  await page.getByRole('link', { name: 'Back to home' }).click();
+  await page.getByRole('button', { name: 'Open The Candy Volcano' }).click();
+  await expect(cats).toHaveCount(3);
+  await expect(words(phone)).toHaveValue('Half a message');
 });
 
 test('US-023: characters at home and in a campaign, with treasures, diaries and the Hall of Heroes', async ({ page, table }) => {
@@ -666,8 +678,7 @@ test('US-023: characters at home and in a campaign, with treasures, diaries and 
 
 test('US-024: two campaigns play the same story with different characters', async ({ page, table }) => {
   table.createCampaign();
-  table.must(['character'], hero('mika', 'Mika', '#225588'));
-  table.must(['campaign', 'again', 'candy-volcano', 'mika', '--title=Round two']);
+  second(table, 'Round two');
   table.tool('scene', scene2());
   await page.goto(table.url);
   await expect(page.locator('[data-campaign=candy]')).toContainText('Up to: The toffee river');
@@ -682,10 +693,27 @@ test('US-025: our own two campaigns open, from a copy', async ({ page, table }) 
   for (const folder of ['campaigns', 'characters', 'stories']) fs.cpSync(path.join(root, folder), path.join(table.base, folder), { recursive: true });
   await page.goto(table.url);
   await page.getByRole('button', { name: 'Open The Great Food Quest' }).click();
-  await expect(page.getByRole('button', { name: 'Continue The Great Food Quest' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled();
   for (const name of ['Red Paw', 'Bushy Beard', 'Sand Storm']) await expect(page.locator('#party')).toContainText(name);
-  if (!fs.existsSync(path.join(root, 'campaigns/andrews-test'))) return; // it will be deleted one day
-  await page.getByRole('link', { name: 'Home' }).click();
-  await page.getByRole('button', { name: "Open Andrew's test" }).click();
-  await expect(page.locator('#party .hero-name')).toHaveText(['Bushy Beard']);
+  await page.getByRole('link', { name: 'Back to home' }).click();
+  await page.getByRole('button', { name: "Open Testy's Secret Mission" }).click();
+  await expect(page.locator('#party .hero-name')).toHaveText(['Testy McScratching']);
+  await expect(page.locator('#log')).toContainText('What do you do?');
+});
+
+test('US-026: two campaigns share a world, and the DM of each hears about the other', async ({ page, table }) => {
+  table.createCampaign();
+  second(table, 'Round two');
+  await sitDown(page, table);
+  table.script([{ tool: ['scene', { ...scene2(), news: 'Pip fell in the toffee river' }] }, '[Narrator] Splat.']);
+  await say(page, 'I jump');
+  await expect(page.locator('#log')).toContainText('Splat.');
+  await expect(page.locator('body')).not.toContainText('Pip fell in the toffee river');
+  await page.getByRole('link', { name: 'Back to home' }).click();
+  await page.getByRole('button', { name: 'Open Round two' }).click();
+  await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled();
+  const { briefing } = table.heard().filter((h) => h.briefing).at(-1);
+  expect(briefing).toContain('You are running "Round two"');
+  expect(briefing).toContain('Pip fell in the toffee river');
+  await expect(page.getByRole('heading', { name: 'Smoke on the hill' })).toBeVisible(); // their own place in the story
 });

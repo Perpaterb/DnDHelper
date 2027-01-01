@@ -275,7 +275,7 @@ function render() {
     fill('view-puzzles', el('p', {}, 'Puzzles will appear here.'));
     return;
   }
-  $('campaign-title').textContent = state.campaign.title + (state.campaign.test ? ' (test)' : '');
+  $('campaign-title').textContent = state.campaign.title;
   renderScene();
   renderTags();
   renderParty();

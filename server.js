@@ -6,7 +6,6 @@ import { createHash } from 'node:crypto';
 import { Store, StoreError } from './lib/store.js';
 import { DmSession } from './lib/dm-session.js';
 import { Speech } from './lib/voice.js';
-import { Backup } from './lib/backup.js';
 
 const here = import.meta.dirname;
 const store = new Store(process.env.DND_CAMPAIGNS ?? path.join(here, 'campaigns'), {
@@ -14,7 +13,6 @@ const store = new Store(process.env.DND_CAMPAIGNS ?? path.join(here, 'campaigns'
 });
 const dm = new DmSession(store, { command: process.env.DND_CLAUDE, model: process.env.DND_MODEL });
 const speech = new Speech(process.env.DND_VOICE_WORKER);
-const backup = new Backup(store.root);
 const port = Number(process.env.PORT ?? 4242);
 
 // A fixed list, so no request can reach any other file, least of all the DM's secrets.
@@ -61,13 +59,14 @@ async function readJson(req) {
   }
 }
 
-// Opens a campaign for everyone. Only one is played at a time, so the other DM stops, and its
-// place is kept.
+// Opens a campaign for everyone, on every screen. Only one is played at a time, so another
+// campaign's DM stops, and its place is kept.
 function open(body) {
-  if (store.active() === body?.campaign) return {};
-  store.use(body?.campaign);
-  dm.stop();
-  return {};
+  if (store.active() !== body?.campaign) {
+    store.use(body?.campaign);
+    dm.stop();
+  }
+  return startDm(body);
 }
 
 function startDm(body) {
@@ -79,7 +78,7 @@ function startDm(body) {
 
 function say(body) {
   if (dm.status === 'thinking') throw new StoreError('The DM is still talking. Try again in a moment.', 'conflict');
-  if (!dm.running) throw new StoreError('The DM is not here. Press the button to bring them back.', 'conflict');
+  if (!dm.running) throw new StoreError('The DM is not here. Bring them back first.', 'conflict');
   const { message, repeated } = store.playersSay(body);
   if (!repeated) dm.answer(message);
   return { repeated };
@@ -136,11 +135,6 @@ async function handle(req, res) {
     return send(res, 200, {});
   }
   if (req.method === 'POST' && url === '/api/speak') return speak(await readJson(req), res);
-  if (url === '/api/backup' && req.method === 'GET') return send(res, 200, await backup.view());
-  if (url === '/api/backup' && req.method === 'POST') {
-    await readJson(req);
-    return send(res, 200, await backup.save());
-  }
   if (req.method === 'POST' && url === '/api/move') {
     return send(res, 200, store.moveHero(await readJson(req), { player: true }));
   }

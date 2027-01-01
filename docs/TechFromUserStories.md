@@ -39,7 +39,7 @@ The DM's `heroes` tool (`changeHeroes` in `lib/store.js`) changes hearts, items 
 The server can only serve a fixed list of files, and scenes with unknown fields are refused. Secrets live in `campaigns/<name>/dm/`.
 
 ## US-009: Everything backed up
-`scripts/backup.sh` commits only `campaigns/` and pushes. `lib/backup.js` runs it for the "Back up now" button and works out from git when it was last sent and whether anything is waiting. It uses the script beside the campaigns folder, so test copies cannot touch the real repo. The live DM has no way to back up.
+`scripts/backup.sh` commits only `campaigns/` and `characters/` and pushes. The live DM has no way to back up.
 
 ## US-010: Printable puzzles
 `lib/puzzles.js` makes each puzzle in two halves. The shown half goes to `puzzles/`, the answer to `dm/puzzles/`. Drawn and printed by `public/app.js` and `public/style.css`. A jigsaw's whole picture can be opened by typing its address, as the page needs it to draw the pieces. Command: `puzzle` in `scripts/dm.js`. `jigsaw` in `public/app.js` picks 3 to 5 pieces across, whichever prints biggest, so 25 pieces are still easy to cut out.
@@ -105,12 +105,23 @@ Files: `public/home.html`, `public/home.js`, `public/ui.js`, `public/index.html`
 
 ## US-023: Characters of our own (and the last life in US-015)
 `characters/<id>.json` holds everything but hearts, sleepiness and food. A campaign keeps working copies in `heroes.json`, and real campaigns write changes through to the character. Where someone is playing is worked out from the campaigns, not stored. New DM tools `grow` and `diary`; new terminal commands `character`, `join`, `leave` and `revive`. Losing a last life is refused without a `farewell`, then the cat leaves the campaign and is marked retired. One lock covers all campaigns, as they share characters. Sheets print moves in two columns and items in three, to stay on one page.
-Files: `lib/library.js`, `lib/store.js`, `lib/cats.js`, `lib/talk.js`, `lib/backup.js`, `scripts/backup.sh`, `scripts/dm.js`, `scripts/dm-tools.js`, `public/sheet.js`, `docs/dm-live.md`, `docs/dm-guide.md`.
+Files: `lib/library.js`, `lib/store.js`, `lib/cats.js`, `lib/talk.js`, `scripts/backup.sh`, `scripts/dm.js`, `scripts/dm-tools.js`, `public/sheet.js`, `docs/dm-live.md`, `docs/dm-guide.md`.
 
 ## US-024: Replayable stories
 `stories/<name>/` is laid out like a campaign with no heroes. `dm.js story` makes one, `--story=<name>` points map, puzzle and table commands at it, and `dm.js campaign` copies it with boards, boxes and darkness reset.
 Files: `lib/store.js`, `scripts/dm.js`, `stories/great-food-quest/`, `test/shelf.test.js`.
 
 ## US-025: Our first two campaigns
-The Great Food Quest was split into a story, three characters and a fresh campaign. Its opening no longer names anyone. `andrews-test` is a test campaign with Bushy Beard.
-Files: `campaigns/`, `characters/`, `stories/`, `test/e2e/game.spec.js`.
+The Great Food Quest was split into a story, characters and a campaign. The story's opening names nobody, and each campaign's own copy does. `testys-secret-mission` replaced an earlier test campaign, and the whole idea of test campaigns was removed from the engine.
+Files: `campaigns/`, `characters/`, `stories/`, `test/shelf.test.js`, `test/e2e/game.spec.js`.
+
+## Review of US-026 before building
+- US-022, US-023 and US-025 described test campaigns, and US-009 and US-019 described buttons that are gone. All were reworded.
+- Only one campaign runs at a time, so news cannot change during a game. The DM needs it only when it sits down.
+- News could spoil a puzzle for whoever is behind. A program cannot judge that, so it is a rule for the DM, and the news is a line written for the purpose, never private notes.
+- With no Continue button, a DM who cannot start must not be asked again and again. The page tries once, then says why and offers a button.
+
+## US-026: One world, many campaigns
+`neighbours()` in `lib/store.js` finds other campaigns of the same story, with their heroes and the last 8 lines of news. `lib/dm-brief.js` puts that in the DM's briefing, and `docs/dm-live.md` says how to use it. `scene` takes `news`, which the page is never sent. The `character` tool refuses heroes from other campaigns. `dm.js campaign ... --opening` gives a campaign its own first scene and extra secrets.
+`POST /api/open` now starts the DM, and `public/chat.js` starts one if the page finds none, such as after a restart. `lib/backup.js` and its button were removed.
+Files: `lib/store.js`, `lib/dm-brief.js`, `server.js`, `scripts/dm.js`, `scripts/dm-tools.js`, `scripts/smoke.sh`, `public/index.html`, `public/chat.js`, `public/home.js`, `public/app.js`, `public/style.css`, `docs/dm-live.md`, `docs/dm-guide.md`, `test/shelf.test.js`, `test/e2e/game.spec.js`.

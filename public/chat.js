@@ -12,7 +12,7 @@ let getState = () => null;
 let changed = () => {};
 let busy = false;
 let note = '';
-let backup = null;
+let refused = null; // a campaign whose DM would not start, so it is not asked for over and over
 
 const heroes = () => getState()?.heroes ?? [];
 // Someone who came along for a day is still in the chat after going home.
@@ -95,28 +95,28 @@ export function phaseTags() {
   ];
 }
 
-async function start(body) {
+async function start() {
   if (busy) return;
   busy = true;
   note = '';
   drawControls();
-  const answer = await post('/api/dm', body);
+  const campaign = chat.talking;
+  const answer = await post('/api/dm', { campaign });
   busy = false;
+  refused = answer.ok ? null : campaign;
   note = answer.ok ? '' : answer.error;
   drawControls();
   hurry();
 }
 
-// The button that brings the DM to the table.
+// The DM sits down by themselves when a campaign is opened. A button is needed only after trouble.
 function startPanel() {
-  const state = getState();
+  if (!getState()?.campaign) return el('div', { className: 'start' }, el('a', { className: 'button', href: '/' }, 'Choose a campaign'));
   const { status, problem } = chat.dm;
-  const current = state?.campaign;
-  const go = (label, body, className = '') => el('button', { type: 'button', className, disabled: busy, onclick: () => start(body) }, label);
-  return el('div', { className: 'start' },
-    status === 'stopped' && el('p', { role: 'alert', className: 'problem' }, `The DM had to stop: ${problem} Nothing you said is lost.`),
-    current && go(status === 'stopped' ? 'Bring the DM back' : `Continue ${current.title}`, { campaign: current.slug }, 'send'),
-    !current && el('a', { className: 'button', href: '/' }, 'Choose a campaign'));
+  const trouble = status === 'stopped' ? `The DM had to stop: ${problem} Nothing you said is lost.` : refused === chat.talking && note;
+  return el('div', { className: 'start' }, ...(trouble
+    ? [el('p', { role: 'alert', className: 'problem' }, trouble), el('button', { type: 'button', className: 'send', disabled: busy, onclick: start }, 'Bring the DM back')]
+    : [el('p', { className: 'thinking', role: 'status' }, 'The DM is sitting down...')]));
 }
 
 function rollBoxes() {
@@ -175,7 +175,7 @@ let drawn = '';
 
 // The bottom of the chat. Redrawn only when it has to be, so nobody is thrown out of a box.
 export function drawControls() {
-  const now = JSON.stringify([running(), chat.dm.problem, chat.talking, chat.play.rolls, heroes().map((h) => [h.id, h.name]), busy && !running(), getState()?.campaign]);
+  const now = JSON.stringify([running(), chat.dm.problem, chat.talking, chat.play.rolls, heroes().map((h) => [h.id, h.name]), busy && !running(), refused, getState()?.campaign]);
   if (now !== drawn || !$('controls').childElementCount) {
     drawn = now;
     const focused = document.activeElement?.id === 'words' ? [$('words').selectionStart, $('words').selectionEnd] : null;
@@ -198,32 +198,6 @@ export function drawControls() {
   say(note);
 }
 
-function drawBackup() {
-  if (!backup?.available) return fill('backup');
-  const { last, waiting, problem, saving } = backup;
-  fill('backup',
-    el('button', { type: 'button', disabled: saving === true, onclick: saveBackup }, saving ? 'Backing up...' : 'Back up now'),
-    el('span', { role: 'status' }, problem ?? `${last ? `Last backed up ${dayOf(last)}, ${timeOf(last)}.` : 'Never backed up.'} ${waiting ? 'There is new progress to back up.' : 'Everything is backed up.'}`));
-}
-
-async function saveBackup() {
-  backup = { ...backup, saving: true };
-  drawBackup();
-  const { ok, saved, ...rest } = await post('/api/backup');
-  backup = { ...backup, ...rest, saving: false, problem: ok && saved ? undefined : 'The backup did not work. Your game is still safe on this computer. Check the internet and try again.' };
-  drawBackup();
-}
-
-async function lookAtBackup() {
-  if (!backup?.saving && !backup?.problem) {
-    try {
-      const answer = await (await fetch('/api/backup')).json();
-      if (!backup?.saving) { backup = answer; drawBackup(); }
-    } catch { /* offline, which the page already says */ }
-  }
-  setTimeout(lookAtBackup, 20_000);
-}
-
 let polling = Promise.resolve();
 const poll = () => (polling = polling.catch(() => {}).then(fetchChat));
 
@@ -243,6 +217,7 @@ async function fetchChat() {
   }
   drawSoFar();
   drawControls();
+  if (chat.dm.status === 'off' && chat.talking && refused !== chat.talking) start();
   if (before !== JSON.stringify([chat.play, chat.talking, chat.total])) changed();
 }
 
@@ -266,5 +241,4 @@ export function startChat(stateNow, onChange) {
   getState = stateNow;
   changed = onChange;
   hurry();
-  lookAtBackup();
 }

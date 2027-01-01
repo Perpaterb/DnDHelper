@@ -32,7 +32,7 @@ const commands = {
     const { campaigns, characters } = shelf.home();
     console.log(JSON.stringify({
       stories: shelf.stories().list(),
-      campaigns: campaigns.map((c) => `${c.slug}: ${c.title}${c.test ? ' (test)' : ''}${c.open ? ' (open)' : ''}, with ${c.heroes.map((h) => h.id).join(', ') || 'nobody'}`),
+      campaigns: campaigns.map((c) => `${c.slug}: ${c.title}${c.open ? ' (open)' : ''}, with ${c.heroes.map((h) => h.id).join(', ') || 'nobody'}`),
       characters: characters.map((c) => `${c.id}${c.retired ? ' (Hall of Heroes)' : ''}`),
     }, null, 2));
   },
@@ -55,7 +55,7 @@ const commands = {
   },
   campaign: () => {
     const [id, story, ...heroes] = args.filter((a) => !a.startsWith('--'));
-    shelf.startCampaign(id, { story, heroes, title: option('title'), test: args.includes('--test') });
+    shelf.startCampaign(id, { story, heroes, title: option('title'), ...(args.includes('--opening') && { opening: stdin() }) });
     console.log(`Started ${id}`);
   },
   join: () => {
@@ -124,7 +124,7 @@ const commands = {
 };
 
 try {
-  if (!Object.hasOwn(commands, command ?? '')) throw new StoreError('usage: dm.js status | list | use <campaign> | character [--force] < character.json | revive <character> | story <name> < story.json | campaign <name> <story> <character>... [--title=] [--test] | join <character> | leave <character> | scene < scene.json | heroes < changes.json | food < food.json | cats < hearts.json | hairball <hero> | maze <cols> <rows> [seed] | map <name> [--force] < map.json | puzzle <name> [--force] < puzzle.json | table <action>. Add --campaign=<name> or --story=<name> to work on one that is not open');
+  if (!Object.hasOwn(commands, command ?? '')) throw new StoreError('usage: dm.js status | list | use <campaign> | character [--force] < character.json | revive <character> | story <name> < story.json | campaign <name> <story> <character>... [--title=] [--opening < opening.json] | join <character> | leave <character> | scene < scene.json | heroes < changes.json | food < food.json | cats < hearts.json | hairball <hero> | maze <cols> <rows> [seed] | map <name> [--force] < map.json | puzzle <name> [--force] < puzzle.json | table <action>. Add --campaign=<name> or --story=<name> to work on one that is not open');
   await commands[command]();
 } catch (e) {
   if (!(e instanceof StoreError)) throw e;
