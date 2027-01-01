@@ -1,0 +1,195 @@
+{
+  "title": "Home camp",
+  "rows": [
+    "TTTTTTTTTTTTT######TTTTTTTTTTTTT",
+    "TTTT.....TT##kkkk###T.....TTTTTT",
+    "TTT.......T##kkkk##.........TTTT",
+    "TT.........##,,,##...........TTT",
+    "TT............,..............TTT",
+    "TT......,,....,....,,.........TT",
+    "TTT......,,...,...,,..........TT",
+    "TT........,,.,,,.,,............T",
+    "T..........,,,,,,,.............s",
+    ",,,,,,,,,,,,,,,,,,,,,,,,......ss",
+    ",,,,,,,,,,,,,,,,,,,,,,,,ss...sss",
+    "T..........,,,,,,,.....,ssssssss",
+    "TT........,,.,,,.,,.....sssssss~",
+    "TT......,,,...,...,,.....ssss~~~",
+    "TTT....,,..........,,...sss~~~~~",
+    "TTT.....................ss~~~~~~",
+    "TTTT..................Tss~~~~~~~",
+    "TTTTTTT....TTTTTTTTTTTTs~~~~~~~~"
+  ],
+  "objects": [
+    {
+      "type": "cave",
+      "x": 15,
+      "y": 1.9,
+      "size": 3
+    },
+    {
+      "type": "ledge",
+      "x": 14.6,
+      "y": 5.9,
+      "size": 3.4
+    },
+    {
+      "type": "foodstone",
+      "x": 14.5,
+      "y": 9.9,
+      "size": 2.4
+    },
+    {
+      "type": "den",
+      "x": 6.6,
+      "y": 4,
+      "size": 3
+    },
+    {
+      "type": "den",
+      "x": 22.4,
+      "y": 4,
+      "size": 2.6
+    },
+    {
+      "type": "den",
+      "x": 5.8,
+      "y": 13.9,
+      "size": 2.6
+    },
+    {
+      "type": "den",
+      "x": 20.6,
+      "y": 14.2,
+      "size": 2.4
+    },
+    {
+      "type": "runestone",
+      "x": 1.9,
+      "y": 7.9,
+      "size": 1.5
+    },
+    {
+      "type": "fire",
+      "x": 10.2,
+      "y": 7.3,
+      "size": 1.1
+    },
+    {
+      "type": "berries",
+      "x": 27.3,
+      "y": 3.2
+    },
+    {
+      "type": "mushrooms",
+      "x": 3.4,
+      "y": 11.9,
+      "size": 0.8
+    },
+    {
+      "type": "yarn",
+      "x": 8.2,
+      "y": 14.6,
+      "size": 0.7
+    },
+    {
+      "type": "log",
+      "x": 11,
+      "y": 12.9,
+      "size": 1.1,
+      "turn": 24
+    },
+    {
+      "type": "mushrooms",
+      "x": 22.8,
+      "y": 15.4,
+      "size": 0.9
+    },
+    {
+      "type": "pond",
+      "x": 26.4,
+      "y": 7,
+      "size": 1.9
+    },
+    {
+      "type": "dock",
+      "x": 28.3,
+      "y": 13.9,
+      "size": 2.6
+    },
+    {
+      "type": "boat",
+      "x": 29.6,
+      "y": 15.7,
+      "size": 2
+    },
+    {
+      "type": "crate",
+      "x": 25.6,
+      "y": 12.7,
+      "size": 0.8
+    },
+    {
+      "type": "crate",
+      "x": 26.4,
+      "y": 12.5,
+      "size": 0.7,
+      "turn": 18
+    }
+  ],
+  "labels": [
+    {
+      "text": "Adventure Ledge",
+      "x": 15,
+      "y": 3.8
+    },
+    {
+      "text": "High Ledge",
+      "x": 14.6,
+      "y": 7.6
+    },
+    {
+      "text": "Food Stone",
+      "x": 14.5,
+      "y": 11.5
+    },
+    {
+      "text": "Warriors' Den",
+      "x": 6.6,
+      "y": 5.9
+    },
+    {
+      "text": "Leader's Den",
+      "x": 22.4,
+      "y": 5.8
+    },
+    {
+      "text": "Kittens' Den",
+      "x": 5.8,
+      "y": 15.7
+    },
+    {
+      "text": "Medicine Cat's Den",
+      "x": 20.2,
+      "y": 15.9
+    },
+    {
+      "text": "To the forest",
+      "x": 2.3,
+      "y": 9.95,
+      "size": 0.8
+    },
+    {
+      "text": "Sea Port",
+      "x": 28.3,
+      "y": 12.2
+    }
+  ],
+  "secrets": [
+    {
+      "text": "Sardine scales lead to the medicine den: Crumb hides spare food for the other kittens under the yarn.",
+      "x": 8.2,
+      "y": 14.6
+    }
+  ]
+}

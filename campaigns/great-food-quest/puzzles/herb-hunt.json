@@ -1,0 +1,31 @@
+{
+  "type": "wordsearch",
+  "title": "Nettle's herb hunt",
+  "intro": "Nettle the medicine cat needs herbs for her potions, but her list is all in a jumble. Find every word. They go across, down and diagonally.",
+  "grid": [
+    "RGWFENNELWS",
+    "CHNSCSNCTMR",
+    "PLRVAPBDYSR",
+    "AVYGTYMDNBD",
+    "RTHYMERAMHC",
+    "SLTBIBGIOOT",
+    "LWYHNRMSSNN",
+    "ELSHTDVYSEY",
+    "YGGVCRSCMYN",
+    "YCLOVERNYVL",
+    "WYBERRYSGRW"
+  ],
+  "words": [
+    "CATMINT",
+    "THYME",
+    "MOSS",
+    "FENNEL",
+    "DAISY",
+    "CLOVER",
+    "PARSLEY",
+    "BERRY"
+  ],
+  "secretClue": "It is golden and sticky, and bees make it. Tell Nettle and she will be very pleased.",
+  "version": 1,
+  "addedAt": "2027-01-01T08:07:05.258Z"
+}

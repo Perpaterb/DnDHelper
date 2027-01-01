@@ -1,4 +1,9 @@
 {
   "title": "The Great Food Quest",
-  "overview": "You are warrior cats with a big job: fill the Food Stone so the whole clan can eat. Food is out there in the maze forest, the caves and across the sea, but so are enemy patrols, wild dogs and humans with carry bags. And remember: the more food you carry, the stinkier you get!"
+  "overview": "You are warrior cats with a big job: fill the Food Stone so the whole clan can eat. Food is out there in the maze forest, the caves and across the sea, but so are enemy patrols, wild dogs and humans with carry bags. And remember: the more food you carry, the stinkier you get!",
+  "food": {
+    "goal": 20,
+    "delivered": 0,
+    "stinkShield": 0
+  }
 }

@@ -16,3 +16,9 @@ Tone: funny, cosy, a little adventurous. Not super scary. Nobody dies. The plan 
 
 ## Side quest rewards
 Stink-Be-Gone potion (stink is 0 for one trip), Never-Smell Sack (holds 3 food with no stink), Yarn of Returning (always finds home), Whisker Compass.
+
+## Maps and puzzles (answers are in dm/maps and dm/puzzles)
+- **Maze forest:** pine trees stand beside the right way at each junction. Patrol, sleeping dog and the Bagger are placed in dm/maps/maze-forest.json.
+- **Nettle's herb hunt:** hidden word HONEY. Reward: a honey cough drop that gives back 4 hearts, once.
+- **Crumb's muddled message:** LOOK UNDER LEDGE. Under the High Ledge is a shiny shell button, good for one purchase at any wisdom tent.
+- **The torn-up picture:** an island with a wisdom tent and buried Stink-Be-Gone. Reach it from the sea port.

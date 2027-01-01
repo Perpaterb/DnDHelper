@@ -14,3 +14,5 @@
 - The clan has no name yet. Ask the kids to pick one.
 - Crumb the kitten says someone else licked the last sardine.
 - The rune stone riddle has been asked, not answered.
+- Maps shown: home camp, maze forest. Puzzles handed out: herb hunt, muddled message, torn picture. None solved yet.
+- The food meter in the app now tracks delivered food and stink, so use deliverFood and stinkShield in scenes.
