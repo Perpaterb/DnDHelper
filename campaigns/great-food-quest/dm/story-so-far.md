@@ -16,3 +16,4 @@
 - The rune stone riddle has been asked, not answered.
 - Maps shown: home camp, maze forest. Puzzles handed out: herb hunt, muddled message, torn picture. None solved yet.
 - The food meter in the app now tracks delivered food and stink, so use deliverFood and stinkShield in scenes.
+- The live table is in use. Home camp is out with the heroes by the High Ledge. The maze starts dark, with the patrol, dog and human already placed. Its home entrance is A10, so start with: table show maze-forest B10
