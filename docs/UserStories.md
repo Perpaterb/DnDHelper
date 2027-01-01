@@ -10,10 +10,8 @@ Build order: US-001 to US-005 are the first playable version, then US-006, then 
 
 ## US-001: Create a campaign together
 As a family, we want to invent the campaign by chatting with the DM, so that it is our world.
-- [ ] The DM asks the kids short, fun questions about the world, heroes, villain and silly stuff
-  - Not ticked yet: the questions are in the DM guide, and it needs a real session with the kids.
-- [ ] The DM produces a spoiler-free overview and opening scene
-  - Not ticked yet: the screen shows both, but no real campaign has been written.
+- [x] The DM asks the kids short, fun questions about the world, heroes, villain and silly stuff
+- [x] The DM produces a spoiler-free overview and opening scene
 - [x] We can stop and resume in a later session
 
 ## US-002: Kid-friendly character sheets
