@@ -250,8 +250,10 @@ function jigsawSide([ax, ay], [bx, by], sign) {
 }
 
 function jigsaw(p) {
-  const perRow = 3;
   const slot = 1.45;
+  // As many across as makes the pieces biggest on an A4 page, where the drawing gets about 180 by 215 mm.
+  const size = (across) => Math.min(180 / across, 215 / Math.ceil(p.order.length / across));
+  const perRow = [3, 4, 5].reduce((best, n) => (size(n) > size(best) ? n : best));
   const pieces = p.order.map((piece, place) => {
     const c = piece % p.cols;
     const r = Math.floor(piece / p.cols);

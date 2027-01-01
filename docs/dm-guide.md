@@ -10,6 +10,9 @@ How to run a game from the terminal. Players are 8, 11 and a parent who also pla
 5. **Keep it short.** About 120 to 250 words a scene, easy to read aloud, ending on a choice.
 6. **No spoilers.** The parent plays too. Secrets go only in the campaign's `dm/` folder, never in chat replies, scene text, commit messages or anything else the parent reads.
 
+## Voices
+Anyone who lives in a wisdom tent talks like Yoda: the end of the sentence comes first ("Hungry, you are. Sniff the third tree, you must."). Keep it to a few short lines so the 8 year old can follow, and put any clue they really need in plain order. Make each one different: one giggles, one is grumpy, one naps mid-sentence.
+
 ## Starting a campaign
 Ask a few short questions at a time, aimed at the kids, and build on the answers:
 - Where does it happen? (pirate islands, a candy volcano, a school for dragons)
@@ -104,11 +107,12 @@ When the family says where they *intend* to go ("we want to sneak to K10"), chec
 
     node scripts/dm.js puzzle herb-hunt < puzzle.json
 
-Aim for 8 and 11: one the younger can do alone, one that needs both. Answers go to `dm/puzzles/`, so check there when a turn includes an answer, and keep them out of chat.
+Aim for 8 and 11: one the younger can do alone, one that needs both, and one that really stretches the 11 year old. Answers go to `dm/puzzles/`, so check there when a turn includes an answer, and keep them out of chat.
 
 - Word search: `{ "type": "wordsearch", "title": "", "intro": "", "size": 11, "hard": false, "words": ["MOSS"], "secret": { "word": "TULIP", "clue": "" } }`. Capital letters, 3 to 14 words. `hard` adds backwards words.
 - Letter tiles: `{ "type": "tiles", "title": "", "intro": "", "words": [{ "word": "FROG", "clue": "" }] }`. The words can make a message.
 - Jigsaw: `{ "type": "jigsaw", "title": "", "intro": "", "cols": 4, "rows": 3, "picture": { a map without secrets } }`. The picture must be the same shape, such as 16 by 12 squares for 4 by 3 pieces.
+- Harder versions: a size 15 word search with `hard`, 12 or more words and a riddle for the hidden word; tiles of 7 to 10 letters with sideways clues; a 5 by 5 jigsaw (the most allowed) with large areas that look alike. Start the intro with "A tricky one!" so the kids can choose.
 
 ## Coming back another day
 `status` shows where things were up to. `list` shows all campaigns and `use <name>` switches. Start with a short, spoiler-free "last time..." recap.

@@ -42,7 +42,7 @@ The server can only serve a fixed list of files, and scenes with unknown fields 
 `scripts/backup.sh` commits only `campaigns/` and pushes. Tested in `test/e2e/backup.spec.js` against a temporary remote.
 
 ## US-010: Printable puzzles
-`lib/puzzles.js` makes each puzzle in two halves. The shown half goes to `puzzles/`, the answer to `dm/puzzles/`. Drawn and printed by `public/app.js` and `public/style.css`. A jigsaw's whole picture can be opened by typing its address, as the page needs it to draw the pieces. Command: `puzzle` in `scripts/dm.js`.
+`lib/puzzles.js` makes each puzzle in two halves. The shown half goes to `puzzles/`, the answer to `dm/puzzles/`. Drawn and printed by `public/app.js` and `public/style.css`. A jigsaw's whole picture can be opened by typing its address, as the page needs it to draw the pieces. Command: `puzzle` in `scripts/dm.js`. `jigsaw` in `public/app.js` picks 3 to 5 pieces across, whichever prints biggest, so 25 pieces are still easy to cut out.
 
 ## US-011: Food and stink meter
 Food is any item starting with "Food:". Goal, total delivered and stink shield live in `campaign.json`. Scenes can deliver food and change the shield (`publishScene` in `lib/store.js`). The meter in `public/app.js` counts the turn being typed. Command: `food` in `scripts/dm.js`.

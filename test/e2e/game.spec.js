@@ -203,6 +203,22 @@ test('US-010: the jigsaw pieces fit together with no gaps or overlaps', async ({
   expect(covers[1]).toBeGreaterThan(5000);
 });
 
+test('US-010: a 25-piece jigsaw prints on one page with pieces big enough to cut out', async ({ page, table }) => {
+  table.createCampaign();
+  const picture = { title: 'Meadow', rows: Array(10).fill('.'.repeat(10)) };
+  publish(table, 'puzzle', 'big', { type: 'jigsaw', title: 'Big one', intro: 'Tricky!', cols: 5, rows: 5, picture });
+  await page.goto(table.url);
+  await page.getByRole('button', { name: 'Puzzles' }).click();
+  await expect(page.locator('.piece')).toHaveCount(25);
+  const pdf = (await page.pdf({ format: 'A4' })).toString('latin1');
+  expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+  // A4 inside its 14 mm margins is just over 680 pixels wide, at 96 pixels to 25.4 mm.
+  await page.setViewportSize({ width: 680, height: 1000 });
+  await page.emulateMedia({ media: 'print' });
+  const millimetres = await page.locator('.jigsaw').evaluate((svg) => (svg.getScreenCTM().a * 25.4) / 96);
+  expect(millimetres).toBeGreaterThan(20);
+});
+
 test('US-011: the meter moves as food is typed in, and after a delivery', async ({ page, table }) => {
   table.createCampaign();
   await page.goto(table.url);
