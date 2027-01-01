@@ -7,10 +7,10 @@ import path from 'node:path';
 const root = path.join(import.meta.dirname, '..');
 export const SECRET = 'THE-BAKER-IS-THE-DRAGON';
 
-const hero = (id, name, colour) => ({
+export const hero = (id, name, colour) => ({
   id, name, colour, kind: 'Goblin', role: 'inventor', about: `${name} is brave, mostly.`,
   abilities: { strength: 0, dexterity: 2, constitution: 1, intelligence: 3, wisdom: 0, charisma: -1 },
-  hearts: 10, maxHearts: 10, armour: 13,
+  maxHearts: 10, armour: 13,
   moves: [
     { name: 'Spark Wrench', what: 'Bonk a baddie.', roll: 'Roll a d20 and add 4.' },
     { name: 'Smoke Bomb', what: 'Poof, hidden.', roll: 'Roll a d20 and add 2.' },
@@ -19,14 +19,16 @@ const hero = (id, name, colour) => ({
 });
 
 export const campaign = () => ({
-  title: 'The Candy Volcano',
-  overview: 'Something is making the volcano burp toffee.',
-  food: { goal: 5 },
   heroes: [hero('pip', 'Pip', '#b3541e'), hero('luma', 'Luma', '#6a4fb3'), hero('brock', 'Brock', '#1f7a5c')],
-  scene: {
-    title: 'Smoke on the hill',
-    blocks: [{ speaker: 'Narrator', text: 'The ground wobbles.' }, { speaker: 'Old Tam', text: 'Not again!' }],
-    ideas: ['Climb the hill', 'Ask Old Tam'],
+  story: {
+    title: 'The Candy Volcano',
+    overview: 'Something is making the volcano burp toffee.',
+    secrets: SECRET,
+    scene: {
+      title: 'Smoke on the hill',
+      blocks: [{ speaker: 'Narrator', text: 'The ground wobbles.' }, { speaker: 'Old Tam', text: 'Not again!' }],
+      ideas: ['Climb the hill', 'Ask Old Tam'],
+    },
   },
 });
 
@@ -80,10 +82,17 @@ export class Table {
     return { ok: r.status === 0, out: r.stdout, err: r.stderr };
   }
 
-  createCampaign() {
-    const r = this.dm(['new', 'candy'], campaign());
+  must(args, input) {
+    const r = this.dm(args, input);
     if (!r.ok) throw new Error(r.err);
-    fs.writeFileSync(path.join(this.dir, 'candy', 'dm', 'secrets.md'), SECRET);
+  }
+
+  // Three characters and a story, then a campaign called candy.
+  createCampaign({ food = { goal: 5 }, flags = [] } = {}) {
+    const { heroes, story } = campaign();
+    for (const h of heroes) this.must(['character'], h);
+    this.must(['story', 'candy-volcano'], { ...story, ...(food && { food }) });
+    this.must(['campaign', 'candy', 'candy-volcano', ...heroes.map((h) => h.id), ...flags]);
   }
 
   // Pip, Luma and Brock as cats, each with 6 hearts and nine lives.
@@ -155,6 +164,14 @@ export class Table {
     const r = await this.post('/api/dm', body);
     if (!r.ok) throw new Error(await r.text());
     return this.quiet();
+  }
+
+  home() {
+    return fetch(`${this.url}/api/home`).then((r) => r.json());
+  }
+
+  character(id) {
+    return JSON.parse(fs.readFileSync(path.join(this.base, 'characters', `${id}.json`), 'utf8'));
   }
 
   state() {

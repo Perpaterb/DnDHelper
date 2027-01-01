@@ -5,41 +5,59 @@ The no-spoilers rule applies here too. The parent plays, so secrets go only in t
 
 The live DM reads `dm/secrets.md`, `dm/story-so-far.md`, the maps and the puzzles when it starts. After changing any of them during a game, ask the family to stop and start `npm start`, then press Continue, so the DM reads them again.
 
-## Starting a campaign
-Ask a few short questions at a time, aimed at the kids, and build on the answers:
-- Where does it happen? (pirate islands, a candy volcano, a school for dragons)
-- Who is your hero, what are they great at, and what are they hilariously bad at?
-- Who or what is causing trouble?
-- What silly thing must be in the story?
-- How scary: giggly, a bit spooky, or properly spooky?
+## Three separate things
+- **Characters** (`characters/<id>.json`) belong to the players. Everything but hearts, sleepiness and food goes with them from campaign to campaign.
+- **Stories** (`stories/<name>/`) hold an opening scene, maps, puzzles and secrets, and no heroes. Write them for any heroes: "Warriors!", not a list of names.
+- **Campaigns** (`campaigns/<name>/`) are a copy of a story, being played by some characters. The copy can change as they play. `--test` campaigns never change the characters.
 
-Use hero names, not the kids' real names. Agree the heroes and the spoiler-free overview with the family, then write `dm/secrets.md` and create the campaign:
+`node scripts/dm.js list` shows all three.
 
-    node scripts/dm.js new candy-volcano < campaign.json
+### A new character
+Ask who they are, what they are great at and what they are hilariously bad at. Use hero names, not the kids' real names. Then `node scripts/dm.js character < character.json` (`--force` replaces one, even in the middle of a campaign):
+
+```json
+{
+  "id": "pip", "name": "Pip", "kind": "Goblin", "role": "inventor", "about": "One or two fun sentences.",
+  "colour": "#b3541e",
+  "abilities": { "strength": 0, "dexterity": 2, "constitution": 1, "intelligence": 3, "wisdom": 0, "charisma": 1 },
+  "maxHearts": 10, "armour": 13,
+  "moves": [{ "name": "Spark Wrench", "what": "Bonk a baddie with a fizzing wrench.", "roll": "Roll a d20 and add 4. If it hits, roll a d6 for damage." }],
+  "items": ["Rope"]
+}
+```
+
+2 to 6 moves. Cats also have `"lives": 9`, and only 5 to 7 hearts.
+
+### A new story
+Ask where it happens, who or what is causing trouble, what silly thing must be in it, and how scary: giggly, a bit spooky, or properly spooky. Agree a spoiler-free overview, then `node scripts/dm.js story candy-volcano < story.json`:
 
 ```json
 {
   "title": "The Candy Volcano",
   "overview": "Two or three spoiler-free sentences.",
-  "heroes": [{
-    "id": "pip", "name": "Pip", "kind": "Goblin", "role": "inventor", "about": "One or two fun sentences.",
-    "colour": "#b3541e",
-    "abilities": { "strength": 0, "dexterity": 2, "constitution": 1, "intelligence": 3, "wisdom": 0, "charisma": 1 },
-    "hearts": 10, "maxHearts": 10, "armour": 13,
-    "moves": [{ "name": "Spark Wrench", "what": "Bonk a baddie with a fizzing wrench.", "roll": "Roll a d20 and add 4. If it hits, roll a d6 for damage." }],
-    "items": ["Rope"]
-  }],
   "scene": {
     "title": "Smoke on the hill",
     "blocks": [{ "speaker": "Narrator", "text": "..." }, { "speaker": "Old Tam", "text": "..." }],
     "ideas": ["Climb the hill", "Ask Old Tam about the smoke"]
-  }
+  },
+  "food": { "goal": 20 },
+  "secrets": "The private plan, as markdown."
 }
 ```
 
-Each hero needs 2 to 4 moves and each scene 2 to 4 ideas. Unknown fields are refused, so a stray secret cannot be published by accident.
+`food` is optional, for quests about collecting it. Unknown fields are refused, so a stray secret cannot be published by accident. Add maps, puzzles, creatures and boxes with the commands below and `--story=candy-volcano`. Finish with `table show <map> <square> --story=candy-volcano`, which is where every new campaign of it begins. House rules go in the story's `dm/story-so-far.md`.
+
+### A new campaign
+
+    node scripts/dm.js campaign rainy-sunday candy-volcano pip luma --title="Rainy Sunday" [--test]
+
+A character can be in one real campaign at a time. Any number of tests is fine. To try something out, use a test.
+
+### Coming and going
+`dm.js join pip` and `dm.js leave pip` change who is in the open campaign. A cat that loses its last life goes to the Hall of Heroes by itself. If that was a mistake, `dm.js revive pip` brings it back on its last life, then `join`.
 
 ## Changing things from the terminal
+Commands work on the campaign that is open on the home screen. Add `--campaign=<name>` or `--story=<name>` to work on another.
 - `node scripts/dm.js status` shows the heroes, the scene, the phase, the characters and the last few messages. The whole chat is in `chat.jsonl`.
 - `node scripts/dm.js scene < scene.json` publishes a scene with `title`, `blocks`, `ideas` and optional `heroUpdates`.
 - `node scripts/dm.js heroes < changes.json` changes heroes at any time: `[{ "id": "pip", "hearts": -2, "addItems": ["Map"], "removeItems": ["Rope"], "nap": true }]`. `hearts` is a **change**, not a total.
@@ -92,8 +110,8 @@ Aim for 8 and 11: one the younger can do alone, one that needs both, and one tha
 - Harder versions: a size 15 word search with `hard`, 12 or more words and a riddle for the hidden word; tiles of 7 to 10 letters with sideways clues; a 5 by 5 jigsaw (the most allowed) with large areas that look alike. Start the intro with "A tricky one!" so the kids can choose.
 
 ## Backups
-`scripts/backup.sh` commits `campaigns/` and pushes to GitHub.
-- **Building work** (code, campaigns, maps, puzzles and notes made from the terminal) is backed up every time.
+`scripts/backup.sh` commits `campaigns/` and `characters/` and pushes to GitHub.
+- **Building work** (code, characters, stories, campaigns, maps, puzzles and notes made from the terminal) is backed up every time.
 - **The live game's progress** is saved on this computer as it happens, and goes to GitHub only when the family presses "Back up now" or asks for it.
 
 The repo is public, so never put real names, photos or other personal details in a campaign. The `dm/` folder is in there too: the parent should not peek.

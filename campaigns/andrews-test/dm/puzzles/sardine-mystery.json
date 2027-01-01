@@ -1,0 +1,124 @@
+{
+  "type": "logic",
+  "title": "The sardine mystery",
+  "intro": "A tricky one! Last night four kittens each had one midnight snack, each in a different hiding spot. One of those snacks was off limits.",
+  "question": "Who licked the last sardine, and where were they hiding?",
+  "groups": [
+    {
+      "name": "Kitten",
+      "items": [
+        "Crumb",
+        "Button",
+        "Pounce",
+        "Fern"
+      ]
+    },
+    {
+      "name": "Snack",
+      "items": [
+        "sardine",
+        "cheese",
+        "moth",
+        "cricket"
+      ]
+    },
+    {
+      "name": "Hiding spot",
+      "items": [
+        "High Ledge",
+        "yarn pile",
+        "hollow log",
+        "Warriors' Den"
+      ]
+    }
+  ],
+  "clues": [
+    {
+      "text": "Crumb was telling the truth: it was not Crumb who licked the sardine.",
+      "rule": [
+        "not",
+        "Crumb",
+        "sardine"
+      ]
+    },
+    {
+      "text": "Moth wings were found on the High Ledge, and nowhere else.",
+      "rule": [
+        "is",
+        "moth",
+        "High Ledge"
+      ]
+    },
+    {
+      "text": "The cheese was eaten inside the hollow log. It still smells.",
+      "rule": [
+        "is",
+        "cheese",
+        "hollow log"
+      ]
+    },
+    {
+      "text": "Somebody crunched a cricket in the Warriors' Den and woke everyone up.",
+      "rule": [
+        "is",
+        "cricket",
+        "Warriors' Den"
+      ]
+    },
+    {
+      "text": "Fern hid either in the Warriors' Den or on the High Ledge.",
+      "rule": [
+        "either",
+        "Fern",
+        "Warriors' Den",
+        "High Ledge"
+      ]
+    },
+    {
+      "text": "Fern thinks moths are far too fluffy to eat.",
+      "rule": [
+        "not",
+        "Fern",
+        "moth"
+      ]
+    },
+    {
+      "text": "Cheese makes Pounce sneeze, so Pounce never touches it.",
+      "rule": [
+        "not",
+        "Pounce",
+        "cheese"
+      ]
+    },
+    {
+      "text": "Pounce is scared of yarn and will not go near the pile.",
+      "rule": [
+        "not",
+        "Pounce",
+        "yarn pile"
+      ]
+    }
+  ],
+  "answer": [
+    [
+      "Crumb",
+      "cheese",
+      "hollow log"
+    ],
+    [
+      "Button",
+      "sardine",
+      "yarn pile"
+    ],
+    [
+      "Pounce",
+      "moth",
+      "High Ledge"
+    ],
+    [
+      "Fern",
+      "cricket",
+      "Warriors' Den"
+    ]
+  ]
+}

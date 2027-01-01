@@ -1,0 +1,47 @@
+{
+  "type": "logic",
+  "title": "The sardine mystery",
+  "intro": "A tricky one! Last night four kittens each had one midnight snack, each in a different hiding spot. One of those snacks was off limits.",
+  "question": "Who licked the last sardine, and where were they hiding?",
+  "groups": [
+    {
+      "name": "Kitten",
+      "items": [
+        "Crumb",
+        "Button",
+        "Pounce",
+        "Fern"
+      ]
+    },
+    {
+      "name": "Snack",
+      "items": [
+        "sardine",
+        "cheese",
+        "moth",
+        "cricket"
+      ]
+    },
+    {
+      "name": "Hiding spot",
+      "items": [
+        "High Ledge",
+        "yarn pile",
+        "hollow log",
+        "Warriors' Den"
+      ]
+    }
+  ],
+  "clues": [
+    "Crumb was telling the truth: it was not Crumb who licked the sardine.",
+    "Moth wings were found on the High Ledge, and nowhere else.",
+    "The cheese was eaten inside the hollow log. It still smells.",
+    "Somebody crunched a cricket in the Warriors' Den and woke everyone up.",
+    "Fern hid either in the Warriors' Den or on the High Ledge.",
+    "Fern thinks moths are far too fluffy to eat.",
+    "Cheese makes Pounce sneeze, so Pounce never touches it.",
+    "Pounce is scared of yarn and will not go near the pile."
+  ],
+  "version": 1,
+  "addedAt": "2027-01-01T09:27:33.680Z"
+}

@@ -12,7 +12,10 @@ checks() {
     got=$(curl -s -m 30 -o "$out" -w '%{http_code}' "$@")
     if [[ $got == "$status" ]] && grep -qF -- "$words" "$out"; then echo "ok    $name"; else echo "FAIL  $name (got $got)"; failed=$((failed + 1)); fi
   }
-  expect 'page loads' 200 'id="campaign-title"' "$target/"
+  expect 'home screen loads' 200 'id="view-campaigns"' "$target/"
+  expect 'home script loads' 200 '/api/home' "$target/home.js"
+  expect 'campaigns and characters load' 200 '{"campaigns":[' "$target/api/home"
+  expect 'game page loads' 200 'id="campaign-title"' "$target/play"
   expect 'script loads' 200 '/api/state' "$target/app.js"
   expect 'chat script loads' 200 '/api/say' "$target/chat.js"
   expect 'speaker script loads' 200 '/api/speak' "$target/speak.js"
@@ -25,6 +28,8 @@ checks() {
   expect 'table script loads' 200 '/api/move' "$target/table.js"
   expect 'table state loads' 200 '"map":' "$target/api/table"
   expect 'campaign files are not served' 404 'Not found' "$target/campaigns/active.json"
+  expect 'characters are not served as files' 404 'Not found' "$target/characters/red-paw.json"
+  expect 'story secrets are not served' 404 'Not found' "$target/stories/great-food-quest/dm/secrets.md"
   expect 'parent folders are not served' 404 'Not found' --path-as-is "$target/../campaigns/active.json"
   expect 'a message that is not JSON is refused' 400 'Send JSON' -X POST -H 'Content-Type: text/plain' -d 'x' "$target/api/say"
   rm -f "$out"

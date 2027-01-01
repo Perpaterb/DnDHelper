@@ -1,0 +1,98 @@
+{
+  "type": "jigsaw",
+  "title": "The shattered cave painting",
+  "intro": "A tricky one! An old cave painting has broken into 25 pieces, and lots of them look nearly the same. Put it back together and look closely. What were the old cats trying to tell us?",
+  "cols": 5,
+  "rows": 5,
+  "across": [
+    [
+      1,
+      -1,
+      -1,
+      1
+    ],
+    [
+      1,
+      1,
+      -1,
+      1
+    ],
+    [
+      1,
+      -1,
+      -1,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      -1
+    ],
+    [
+      1,
+      1,
+      -1,
+      -1
+    ]
+  ],
+  "down": [
+    [
+      1,
+      1,
+      1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      1,
+      1,
+      1
+    ],
+    [
+      -1,
+      1,
+      -1,
+      1,
+      1
+    ],
+    [
+      1,
+      -1,
+      -1,
+      1,
+      -1
+    ]
+  ],
+  "order": [
+    14,
+    11,
+    6,
+    1,
+    5,
+    9,
+    0,
+    22,
+    4,
+    18,
+    19,
+    23,
+    12,
+    21,
+    15,
+    8,
+    17,
+    24,
+    16,
+    13,
+    10,
+    20,
+    2,
+    3,
+    7
+  ],
+  "version": 1,
+  "addedAt": "2027-01-01T09:18:22.710Z"
+}

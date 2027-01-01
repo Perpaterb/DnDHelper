@@ -6,7 +6,7 @@ Ticked means built and verified. Anything that could not be verified stays untic
 **Who it is for:** one parent and two kids (8 and 11), playing around a table with a built-in screen running Tableslayer.
 **What matters most:** fun, and the kids steering the story.
 
-Build order: US-001 to US-005 are the first playable version, then US-007, US-010, US-011, then US-012 to US-014, then US-015 to US-018, then US-019, US-020, US-021 and US-006. US-008 and US-009 apply throughout.
+Build order: US-001 to US-005 are the first playable version, then US-007, US-010, US-011, then US-012 to US-014, then US-015 to US-018, then US-019, US-020, US-021 and US-006, then US-022 to US-025. US-008 and US-009 apply throughout.
 
 ## US-001: Create a campaign together
 As a family, we want to invent the campaign by chatting with the DM, so that it is our world.
@@ -16,7 +16,7 @@ As a family, we want to invent the campaign by chatting with the DM, so that it 
 
 ## US-002: Kid-friendly character sheets
 As a player, I want a simple character sheet, so that I know what I can do and what to roll.
-- [x] Simplified D&D 5e: six abilities, hearts (HP), armour, 2 to 4 special moves, and items
+- [x] Simplified D&D 5e: six abilities, hearts (HP), armour, 2 to 6 special moves, and items
 - [x] Each move says in plain words which dice to roll
 - [x] Sheets can be viewed on screen and printed on one A4 page each
 
@@ -40,7 +40,7 @@ As a family, we want the story to move on from what we say and roll.
 - [ ] Hearts, items and story facts stay consistent between sessions
   - Partial: hearts and items are tested. Story facts rely on the DM's notes, so this needs real play.
 - [x] Hearts changed by the story are already applied, and the screen says so, so nobody subtracts twice
-- [x] At zero hearts a hero is "knocked out", never killed (cats lose one of nine lives first, see US-015)
+- [x] At zero hearts a hero is "knocked out", and a friend can help them up (cats lose a life instead, see US-015)
 - [ ] Bad rolls cause funny or interesting trouble, not a dead end
   - A storytelling rule in the DM guide. Judge it by playing, not by a test.
 
@@ -109,10 +109,13 @@ As a player, I want the unexplored parts hidden, so that the maze is a surprise.
 - [x] The Maps page hides unexplored parts too, and the hidden parts are not in the picture the browser gets
 
 ## US-015: Nine lives
-As a cat, I want nine lives, so that danger feels real but is never the end.
+As a cat, I want nine lives, so that danger feels real but there are plenty of second chances.
 - [x] Each cat starts with nine lives and fewer hearts, shown on the sheet and the story page
 - [x] At zero hearts a cat loses a life, drops its food and is back with full hearts at the map's safe spot
-- [x] On the last life a cat is knocked out instead, and a friend can rescue it
+- [x] Lives lost stay lost from one campaign to the next, and earning one back is rare
+  - How rare is a rule in the DM guide. The rest is tested.
+- [x] A cat that loses its last life retires to the Hall of Heroes, with its diary, and can't be played again
+- [x] The app refuses to take a last life unless the DM says the players were clearly warned and chose it anyway
 - [x] The screen says what happened, so nobody works it out twice
 - [x] Heroes who are not cats keep the old rule
 
@@ -141,7 +144,7 @@ As a cat, I want hairballs to happen at any moment, because that is what cats do
 
 ## US-019: Chat with the DM
 As a family, we want to talk with the DM in the browser, so that the game feels like a conversation.
-- [x] Continue a campaign, or start a new one, with a button in the browser
+- [x] Continue a campaign with a button in the browser (new ones are made in the terminal, see US-022)
 - [x] The DM knows the story so far, its secret notes, the heroes and the map before it speaks
 - [x] The scene is on the left and the chat on the right
 - [x] Replies appear as they are written, and the scene, heroes and table update by themselves
@@ -169,3 +172,31 @@ As a player, I want to look up everyone we have met, so that I remember who they
 - [x] Each has a voice that can be changed, and says "Hello" when it is
 - [x] Each has a drop-down timeline of every conversation: when, with which hero, what the players said and what was said back
 - [x] In the timeline, information is read in the narrator's voice and speech in the character's own
+
+## US-022: Home screen
+As the parent, I want one place to see every campaign and character, so that I can run many different games.
+- [x] Opens with two tabs, Campaigns and Characters
+- [x] Each campaign shows its story and its characters, with a label if it is a test
+- [x] Opening a campaign shows the game, and there is a way back home
+- [x] Opening another campaign pauses the one being played and keeps its place
+- [x] A note says Andrew needs to talk to Claude in the terminal to create new campaigns, stories or characters
+
+## US-023: Characters of our own
+As a player, I want my character to be mine, so that they grow over many adventures.
+- [x] The home screen lists every character, with their sheet, treasures and diary, and where they are playing
+- [x] They can gain moves, better abilities and more hearts, and keep treasures
+- [x] What happens in a real campaign stays with the character. What happens in a test campaign does not
+- [x] A character can join a campaign for a day, and leave with what they earned
+- [x] A character is in one real campaign at a time
+- [x] Inside a campaign, the Characters tab shows only those involved: our heroes first, then the people we have met
+
+## US-024: Replayable stories
+As the parent, I want stories kept apart from campaigns, so that they can be played again by other characters.
+- [x] A story holds its maps, puzzles, secrets and opening scene, and no characters
+- [x] Any characters can play a story, as many times as we like
+- [x] Playing it never changes the original
+
+## US-025: Our first two campaigns
+As the parent, I want a place to try things and a real game for all of us.
+- [x] "Andrew's test" has just Bushy Beard, and is a test
+- [x] "The Great Food Quest" has all three cats, starting fresh

@@ -7,3 +7,4 @@ playwright-report/
 .claude/
 CLAUDE.md
 .env
+.new-*

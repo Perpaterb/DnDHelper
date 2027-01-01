@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { Table, SECRET, campaign, message, scene2 } from './helpers.js';
+import { Table, SECRET, message, scene2 } from './helpers.js';
 
 let table;
 beforeEach(async () => { table = await new Table().start(); });
@@ -66,28 +66,6 @@ test('US-019: when the DM stops, the page is told why and nothing said is lost',
   await table.restart({ DND_CLAUDE: '/nowhere/claude' });
   assert.equal((await table.sitDown()).dm.problem, 'Claude Code was not found on this computer.');
   assert.equal((await said()).length, 2);
-});
-
-test('US-019: planning a new campaign keeps its conversation, and the old one is untouched', async () => {
-  table.createCampaign();
-  const { scene, title, overview, heroes } = campaign();
-  const made = { id: 'moon-goats', title: 'Moon Goats', overview, heroes, scene, secrets: 'The moon is an egg', foodGoal: 7 };
-  assert.equal(table.tool('new_campaign', made).ok, false, 'not while another is being played');
-  table.script(['[Narrator] Where does it happen?'], [{ tool: ['new_campaign', made] }, '[Narrator] Off you go!']);
-  await table.sitDown({ fresh: true });
-  let state = await table.state();
-  assert.deepEqual([state.campaign, state.planning], [null, true]);
-  assert.match(table.heard()[0].briefing, /Planning a new campaign/);
-  assert.equal((await table.send({ ...message(), campaign: 'planning', text: 'On the moon' })).status, 200);
-  const chat = await table.quiet();
-  assert.equal(chat.talking, 'moon-goats');
-  assert.deepEqual(chat.messages.map((m) => m.text ?? m.parts[0].text), ['Where does it happen?', 'On the moon', 'Off you go!']);
-  state = await table.state();
-  assert.deepEqual([state.campaign.title, state.food.goal, state.planning], ['Moon Goats', 7, false]);
-  assert.ok(!JSON.stringify(state).includes('egg'));
-  await table.sitDown({ campaign: 'candy' });
-  assert.equal((await table.state()).campaign.title, title);
-  assert.equal((await table.post('/api/dm', { campaign: '../oops' })).status, 400);
 });
 
 test('US-020: a fight needs everyone in the order, and turns belong to someone in it', async () => {

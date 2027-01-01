@@ -8,8 +8,12 @@ import { parseSquare } from '../lib/table.js';
 import { makeMaze } from '../lib/maze.js';
 import { makePuzzle } from '../lib/puzzles.js';
 
-const store = new Store(process.env.DND_CAMPAIGNS ?? path.join(import.meta.dirname, '..', 'campaigns'));
-const [command, ...args] = process.argv.slice(2);
+const option = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+const shelf = new Store(process.env.DND_CAMPAIGNS ?? path.join(import.meta.dirname, '..', 'campaigns'));
+// Normally the open campaign. A story is laid out the same way, so everything works on one too.
+const store = option('story') ? new Store(shelf.stories().root, { active: option('story') })
+  : option('campaign') ? new Store(shelf.root, { active: option('campaign') }) : shelf;
+const [command, ...args] = process.argv.slice(2).filter((a) => !/^--(story|campaign)=/.test(a));
 
 function stdin() {
   try {
@@ -24,14 +28,43 @@ const draw = (map, seed) => toPng(renderMap(map.drawing, seed), map.width, map.h
 
 const commands = {
   status: () => console.log(JSON.stringify(store.status(), null, 2)),
-  list: () => console.log(store.list().join('\n') || 'No campaigns yet'),
+  list: () => {
+    const { campaigns, characters } = shelf.home();
+    console.log(JSON.stringify({
+      stories: shelf.stories().list(),
+      campaigns: campaigns.map((c) => `${c.slug}: ${c.title}${c.test ? ' (test)' : ''}${c.open ? ' (open)' : ''}, with ${c.heroes.map((h) => h.id).join(', ') || 'nobody'}`),
+      characters: characters.map((c) => `${c.id}${c.retired ? ' (Hall of Heroes)' : ''}`),
+    }, null, 2));
+  },
   use: () => {
     store.use(args[0]);
     console.log(`Now playing ${args[0]}`);
   },
-  new: () => {
-    store.create(args[0], stdin());
-    console.log(`Created ${args[0]}. Keep secrets in ${path.join(store.dir(args[0]), 'dm')}`);
+  story: () => {
+    shelf.stories().createStory(args[0], stdin());
+    console.log(`Created the story ${args[0]}. Add --story=${args[0]} to map, puzzle and table commands to work on it`);
+  },
+  character: () => {
+    const input = stdin();
+    shelf.putCharacter(input, { force });
+    console.log(`Saved ${input.name}`);
+  },
+  revive: () => {
+    shelf.revive(args[0]);
+    console.log(`${args[0]} is out of the Hall of Heroes, on their last life`);
+  },
+  campaign: () => {
+    const [id, story, ...heroes] = args.filter((a) => !a.startsWith('--'));
+    shelf.startCampaign(id, { story, heroes, title: option('title'), test: args.includes('--test') });
+    console.log(`Started ${id}`);
+  },
+  join: () => {
+    store.join(args[0]);
+    console.log(`${args[0]} has joined`);
+  },
+  leave: () => {
+    store.leave(args[0]);
+    console.log(`${args[0]} has gone home`);
   },
   scene: () => console.log(`Published scene ${store.publishScene(stdin())}`),
   heroes: () => console.log(store.changeHeroes(stdin()).lines.join('\n')),
@@ -91,7 +124,7 @@ const commands = {
 };
 
 try {
-  if (!Object.hasOwn(commands, command ?? '')) throw new StoreError('usage: dm.js status | list | use <name> | new <name> < campaign.json | scene < scene.json | heroes < changes.json | food < food.json | cats < hearts.json | hairball <hero> | maze <cols> <rows> [seed] | map <name> [--force] < map.json | puzzle <name> [--force] < puzzle.json | table <action>');
+  if (!Object.hasOwn(commands, command ?? '')) throw new StoreError('usage: dm.js status | list | use <campaign> | character [--force] < character.json | revive <character> | story <name> < story.json | campaign <name> <story> <character>... [--title=] [--test] | join <character> | leave <character> | scene < scene.json | heroes < changes.json | food < food.json | cats < hearts.json | hairball <hero> | maze <cols> <rows> [seed] | map <name> [--force] < map.json | puzzle <name> [--force] < puzzle.json | table <action>. Add --campaign=<name> or --story=<name> to work on one that is not open');
   await commands[command]();
 } catch (e) {
   if (!(e instanceof StoreError)) throw e;

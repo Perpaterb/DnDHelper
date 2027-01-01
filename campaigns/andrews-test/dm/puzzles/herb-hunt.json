@@ -1,0 +1,85 @@
+{
+  "type": "wordsearch",
+  "title": "Nettle's herb hunt",
+  "intro": "Nettle the medicine cat needs herbs for her potions, but her list is all in a jumble. Find every word. They go across, down and diagonally.",
+  "size": 11,
+  "words": [
+    "CATMINT",
+    "THYME",
+    "MOSS",
+    "FENNEL",
+    "DAISY",
+    "CLOVER",
+    "PARSLEY",
+    "BERRY"
+  ],
+  "secret": {
+    "word": "HONEY",
+    "clue": "It is golden and sticky, and bees make it. Tell Nettle and she will be very pleased."
+  },
+  "answer": [
+    {
+      "word": "CATMINT",
+      "column": 5,
+      "row": 2,
+      "across": 0,
+      "down": 1
+    },
+    {
+      "word": "THYME",
+      "column": 2,
+      "row": 5,
+      "across": 1,
+      "down": 0
+    },
+    {
+      "word": "MOSS",
+      "column": 9,
+      "row": 5,
+      "across": 0,
+      "down": 1
+    },
+    {
+      "word": "FENNEL",
+      "column": 4,
+      "row": 1,
+      "across": 1,
+      "down": 0
+    },
+    {
+      "word": "DAISY",
+      "column": 8,
+      "row": 4,
+      "across": 0,
+      "down": 1
+    },
+    {
+      "word": "CLOVER",
+      "column": 2,
+      "row": 10,
+      "across": 1,
+      "down": 0
+    },
+    {
+      "word": "PARSLEY",
+      "column": 1,
+      "row": 3,
+      "across": 0,
+      "down": 1
+    },
+    {
+      "word": "BERRY",
+      "column": 3,
+      "row": 11,
+      "across": 1,
+      "down": 0
+    },
+    {
+      "word": "HONEY",
+      "column": 10,
+      "row": 5,
+      "across": 0,
+      "down": 1
+    }
+  ]
+}

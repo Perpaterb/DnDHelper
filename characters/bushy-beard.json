@@ -1,0 +1,48 @@
+{
+  "id": "bushy-beard",
+  "name": "Bushy Beard",
+  "kind": "Cat",
+  "role": "clever thinker",
+  "about": "He knows something about everything and keeps useful things in his beard. Sometimes he forgets which things.",
+  "colour": "#2b62a8",
+  "abilities": {
+    "strength": -1,
+    "dexterity": 1,
+    "constitution": 1,
+    "intelligence": 3,
+    "wisdom": 2,
+    "charisma": 0
+  },
+  "maxHearts": 5,
+  "armour": 12,
+  "moves": [
+    {
+      "name": "Twang Bow",
+      "what": "Shoot an arrow at an enemy far away.",
+      "roll": "Roll a d20 and add 3. If it hits, roll a d6 and add 1 for damage."
+    },
+    {
+      "name": "Brilliant Idea",
+      "what": "Ask the DM for a clue about a puzzle, a place or a creature.",
+      "roll": "Roll a d20 and add 5. Higher means a better clue."
+    },
+    {
+      "name": "Beard Rummage",
+      "what": "Pull something surprising out of your beard. Once per adventure day.",
+      "roll": "Roll a d20. Higher means more useful. Low means sillier."
+    },
+    {
+      "name": "Healing Herbs",
+      "what": "Help a hurt friend, or wake one who is knocked out. Twice per adventure day.",
+      "roll": "Roll a d6 and add 2. Your friend gets that many hearts back."
+    }
+  ],
+  "items": [
+    "Empty food sack",
+    "Bow and arrows",
+    "Blank map and charcoal"
+  ],
+  "lives": 9,
+  "boxesSat": 0,
+  "diary": []
+}

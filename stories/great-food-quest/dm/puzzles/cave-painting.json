@@ -1,0 +1,97 @@
+{
+  "type": "jigsaw",
+  "title": "The shattered cave painting",
+  "intro": "A tricky one! An old cave painting has broken into 25 pieces, and lots of them look nearly the same. Put it back together and look closely. What were the old cats trying to tell us?",
+  "cols": 5,
+  "rows": 5,
+  "picture": {
+    "title": "Cave painting",
+    "rows": [
+      "####################",
+      "#########kk#########",
+      "#####kk#kkkkkk######",
+      "####kkkkkkkkkkkk####",
+      "###kkkkkkkkkkkkk####",
+      "###kkkkkkkkkkkkkk###",
+      "##kkkkkkkkkkkkkkkk##",
+      "##kkkkkkkkkkkkkkkk##",
+      "#kkkkkkkkkkkkkkkkk##",
+      "#kkkkkkkkksssssskk##",
+      "#kkkkkkkks~~~~~~skk#",
+      "##kkkkkks~~~~~~~~sk#",
+      "##kkkkkks~~~~~~~~s##",
+      "##kkkkkks~~~~~~~~s##",
+      "###kkkkkks~~~~~~s###",
+      "####kkkkkkssssssk###",
+      "####kkkkkkkkkkkk####",
+      "######kkkkkk#kk#####",
+      "#########kk#########",
+      "####################"
+    ],
+    "objects": [
+      {
+        "type": "paw",
+        "x": 5,
+        "y": 5.2,
+        "size": 2.4
+      },
+      {
+        "type": "paw",
+        "x": 8.2,
+        "y": 5.2,
+        "size": 2.4
+      },
+      {
+        "type": "runestone",
+        "x": 14,
+        "y": 5,
+        "size": 2
+      },
+      {
+        "type": "mushrooms",
+        "x": 4,
+        "y": 11,
+        "size": 1.6
+      },
+      {
+        "type": "fire",
+        "x": 7.2,
+        "y": 12.5,
+        "size": 1.8
+      },
+      {
+        "type": "boat",
+        "x": 12.5,
+        "y": 12,
+        "size": 2.4
+      },
+      {
+        "type": "mushrooms",
+        "x": 15.2,
+        "y": 8,
+        "size": 1.2
+      },
+      {
+        "type": "yarn",
+        "x": 6,
+        "y": 15.4,
+        "size": 1.5
+      }
+    ],
+    "labels": [
+      {
+        "text": "TWO CLANS",
+        "x": 6.6,
+        "y": 7.4,
+        "size": 1.1
+      },
+      {
+        "text": "ONE FIRE",
+        "x": 7.2,
+        "y": 14.1,
+        "size": 1
+      }
+    ]
+  },
+  "answer": "The finished picture"
+}

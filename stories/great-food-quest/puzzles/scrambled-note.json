@@ -1,0 +1,25 @@
+{
+  "type": "tiles",
+  "title": "The sea captain's scrambled note",
+  "intro": "A tricky one! A soggy note washed up in a bottle, and its letters have slid all over the place. Unscramble each word, then read the message from top to bottom.",
+  "words": [
+    {
+      "clue": "Quieter than talking, louder than thinking",
+      "letters": "SPWREHI"
+    },
+    {
+      "clue": "You can't buy it, but you can make it, keep it or break it",
+      "letters": "FIIRNHSPDE"
+    },
+    {
+      "clue": "In one side and out the other",
+      "letters": "RGOTHHU"
+    },
+    {
+      "clue": "It always arrives after its brighter, faster twin",
+      "letters": "UTEHNDR"
+    }
+  ],
+  "version": 1,
+  "addedAt": "2027-01-01T09:18:21.405Z"
+}

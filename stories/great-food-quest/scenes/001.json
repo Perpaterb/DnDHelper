@@ -1,0 +1,44 @@
+{
+  "title": "The empty Food Stone",
+  "blocks": [
+    {
+      "speaker": "Narrator",
+      "text": "The sun peeks over your home camp. Cats tumble out of the warriors' den. Squeaky kittens tumble out of the kittens' den. Everyone gathers under the High Ledge, where the clan leader, Thistlewhisk, is waiting."
+    },
+    {
+      "speaker": "Thistlewhisk",
+      "text": "Cats of the clan! Look at our Food Stone. One sardine. ONE! And somebody has licked it."
+    },
+    {
+      "speaker": "Crumb the kitten",
+      "text": "It wasn't me! It tasted horrible, though."
+    },
+    {
+      "speaker": "Thistlewhisk",
+      "text": "Warriors! Bring back 20 pieces of food, and we shall have the greatest feast ever."
+    },
+    {
+      "speaker": "Narrator",
+      "text": "Nettle, the medicine cat, sniffs your empty sacks."
+    },
+    {
+      "speaker": "Nettle",
+      "text": "Careful! Every piece of food you carry makes you one stink stinkier. Drop it here at the Food Stone and the stink goes away. Carry too much, and every enemy nose will find you!"
+    },
+    {
+      "speaker": "Narrator",
+      "text": "There are three ways out. The Adventure Ledge leads to the caves. A leafy tunnel leads to the maze forest. A sandy path leads to the sea port. By the forest tunnel, an old stone has started to glow. It has runes on it."
+    },
+    {
+      "speaker": "The rune stone",
+      "text": "I have a thousand needles, but I cannot sew. I stay green when the world is white with snow. Find me, and you find the safe way to go. What am I?"
+    }
+  ],
+  "ideas": [
+    "Solve the riddle and take the forest tunnel",
+    "Climb the Adventure Ledge to the caves",
+    "Follow the sandy path to the sea port",
+    "Look around camp for helpful things first"
+  ],
+  "heroUpdates": []
+}
