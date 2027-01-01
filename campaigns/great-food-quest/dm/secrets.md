@@ -1,6 +1,6 @@
 # DM secrets: no peeking!
 
-Tone: funny, cosy, a little adventurous. Not super scary. Nobody dies. The plan bends to whatever the kids do.
+Tone: funny, cosy, a little adventurous. Not super scary. Cats have nine lives, so nobody dies for good. The plan bends to whatever the kids do.
 
 ## What is really going on
 - Food is scarce because the **Bramble Patrol** (enemy cats) has been grabbing everything first. Their own Food Stone cracked and sank in a flood, and they have hungry kittens too. They are too proud to ask for help.
@@ -25,3 +25,5 @@ Stink-Be-Gone potion (stink is 0 for one trip), Never-Smell Sack (holds 3 food w
 - **Professor Mildew's word cave:** hidden word FEATHER. Reward: a tickly feather, which makes any one enemy sneeze so hard they miss their turn, once.
 - **The sea captain's scrambled note:** WHISPER FRIENDSHIP THROUGH THUNDER. It is the password for Captain Barnacle-Bum's tent, and a free first purchase.
 - **The shattered cave painting:** two paws, TWO CLANS, ONE FIRE. The two clans were once one family. Anyone who spots this can say it to a Bramble Patrol cat, who will stop and listen.
+- **The paw-print code:** THE WILD DOG WILL TRADE FOR A STICK. A stick makes the dog in the maze a friend for the trip.
+- **The sardine mystery:** Button licked it, by the yarn pile. Button confesses and shows the heroes the spare food hidden there: 2 pieces, free.
