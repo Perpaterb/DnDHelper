@@ -3,7 +3,7 @@ The game itself is played in the browser, with a live DM who follows `docs/dm-li
 
 The no-spoilers rule applies here too. The parent plays, so secrets go only in the campaign's `dm/` folder, never in chat replies or commit messages.
 
-The live DM reads `dm/secrets.md`, `dm/story-so-far.md`, the maps and the puzzles when it starts. After changing any of them, ask the family to press "Restart the DM".
+The live DM reads `dm/secrets.md`, `dm/story-so-far.md`, the maps and the puzzles when it starts. After changing any of them during a game, ask the family to stop and start `npm start`, then press Continue, so the DM reads them again.
 
 ## Starting a campaign
 Ask a few short questions at a time, aimed at the kids, and build on the answers:
