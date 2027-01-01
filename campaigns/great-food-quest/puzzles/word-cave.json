@@ -1,0 +1,40 @@
+{
+  "type": "wordsearch",
+  "title": "Professor Mildew's fiendish word cave",
+  "intro": "A tricky one! Professor Mildew only talks to clever cats. Words can run in any of six directions, including backwards. Find all of them, then find one more word that is not on the list.",
+  "grid": [
+    "GSCNREVACLCRNTP",
+    "SIDTYLWHISKERSG",
+    "RLWLHVYCRTMSGSL",
+    "VESPLCDDWMNYTTO",
+    "DNLWMHRIDDLEDWW",
+    "WCAWHGMDRCLPVSW",
+    "VENYRWRCWODAHSO",
+    "PSTALACTITEVLDR",
+    "EYEHGCSGRPDCPWM",
+    "BSRSBECEWLENNUT",
+    "BPNNODHTHGINDIM",
+    "LDMHCTDVLWHRRTP",
+    "EDCRAHTVTTYBRNL",
+    "DERERWVSYMWSLHW",
+    "PVFLVGSTCRYSTAL"
+  ],
+  "words": [
+    "STALACTITE",
+    "LANTERN",
+    "MIDNIGHT",
+    "WHISKERS",
+    "CAVERN",
+    "ECHOES",
+    "TUNNEL",
+    "SHADOW",
+    "CRYSTAL",
+    "GLOWWORM",
+    "PEBBLE",
+    "RIDDLE",
+    "SILENCE"
+  ],
+  "secretClue": "I am lighter than a mouse, yet the strongest cat cannot throw me far. A bird drops me and never comes back for me. What am I?",
+  "version": 1,
+  "addedAt": "2027-01-01T09:18:21.369Z"
+}

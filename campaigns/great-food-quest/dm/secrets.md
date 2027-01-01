@@ -22,3 +22,6 @@ Stink-Be-Gone potion (stink is 0 for one trip), Never-Smell Sack (holds 3 food w
 - **Nettle's herb hunt:** hidden word HONEY. Reward: a honey cough drop that gives back 4 hearts, once.
 - **Crumb's muddled message:** LOOK UNDER LEDGE. Under the High Ledge is a shiny shell button, good for one purchase at any wisdom tent.
 - **The torn-up picture:** an island with a wisdom tent and buried Stink-Be-Gone. Reach it from the sea port.
+- **Professor Mildew's word cave:** hidden word FEATHER. Reward: a tickly feather, which makes any one enemy sneeze so hard they miss their turn, once.
+- **The sea captain's scrambled note:** WHISPER FRIENDSHIP THROUGH THUNDER. It is the password for Captain Barnacle-Bum's tent, and a free first purchase.
+- **The shattered cave painting:** two paws, TWO CLANS, ONE FIRE. The two clans were once one family. Anyone who spots this can say it to a Bramble Patrol cat, who will stop and listen.

@@ -8,12 +8,13 @@
 - Enemy patrols notice well: sneaking past needs 14 or more.
 - Claws, teeth and bows are good. A sword held in the mouth rolls with 2 less.
 - A puzzle or riddle in most scenes, right for ages 8 and 11. Getting stuck never stops the story: offer hints or Brilliant Idea.
+- Wisdom tent folk talk like Yoda (see the DM guide).
 - Pronouns: Red Paw he, Bushy Beard he, Sand Storm she.
 
 ## Facts
 - The clan has no name yet. Ask the kids to pick one.
 - Crumb the kitten says someone else licked the last sardine.
 - The rune stone riddle has been asked, not answered.
-- Maps shown: home camp, maze forest. Puzzles handed out: herb hunt, muddled message, torn picture. None solved yet.
+- Maps shown: home camp, maze forest. Puzzles handed out: herb hunt, muddled message, torn picture. Trickier ones for the 11 year old: word cave, scrambled note, cave painting. None solved yet.
 - The food meter in the app now tracks delivered food and stink, so use deliverFood and stinkShield in scenes.
 - The live table is in use. Home camp is out with the heroes by the High Ledge. The maze starts dark, with the patrol, dog and human already placed. Its home entrance is A10, so start with: table show maze-forest B10
