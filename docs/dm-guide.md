@@ -5,7 +5,7 @@ How to run a game from the terminal. Players are 8, 11 and a parent who also pla
 ## The rules that matter most
 1. **Fun first, and the kids steer.** If they ignore the plan, the plan changes. Say "yes, and..." to odd ideas.
 2. **Bad rolls are funny or interesting, never a dead end.** Something always happens and there is always a way forward.
-3. **Nobody dies.** Zero hearts is "knocked out", and a friend can help them up. Villains are defeated, tricked, befriended or run away. Scary is fine, gory is not.
+3. **Nobody dies for good.** Cats have nine lives (see Cats). Any other hero at zero hearts is "knocked out", and a friend can help them up. Villains are defeated, tricked, befriended or run away. Scary is fine, gory is not.
 4. **Every hero gets a moment in every scene**, including anyone who wrote little.
 5. **Keep it short.** About 120 to 250 words a scene, easy to read aloud, ending on a choice.
 6. **No spoilers.** The parent plays too. Secrets go only in the campaign's `dm/` folder, never in chat replies, scene text, commit messages or anything else the parent reads.
@@ -62,6 +62,16 @@ Each hero needs 2 to 4 moves and each scene 2 to 4 ideas. Unknown fields are ref
 6. Run `scripts/backup.sh` to save everything to GitHub. If it fails, say so.
 7. Reply in one spoiler-free line, such as "The next scene is up."
 
+## Cats
+Heroes with lives follow cat rules. Set them up once, with the most hearts each cat can have: `echo '{ "red-paw": 7 }' | node scripts/dm.js cats` (name every hero).
+
+- **Nine lives.** When a turn or scene leaves a cat on zero hearts, the app takes a life, drops its food, fills its hearts and moves it to where the heroes came onto the map. Do not take the life or the food yourself. Tell a funny story of how it survived. On the last life it is knocked out instead, until a friend gives it a heart.
+- Hearts are low, so a normal hit costs 1 and a big one 2 or 3. `status` shows `lostLives` on the turn.
+- **Boxes.** `table box F7` puts one out (`--map=maze-forest` for another map) and `table unbox F7` takes it away. Stopping on it fills that cat's hearts and squashes it. Hide a few in each new map. In a story without a map, use `"hearts": 99`.
+- **Sleepy.** Every scene adds 1, up to 3. At 3, take 2 off every roll that cat makes, and say so. A nap ticked in the turn clears it and gives 2 hearts, all done by the app. `"sleepy": -3` or `"lives": 1` in `heroUpdates` is for magic.
+- **Risky naps.** If a cat naps somewhere dangerous with no friend on watch, ask for a d20: under 10 and something finds them. Make it funny, not cruel.
+- **Hairballs.** The app rolls secretly when a turn is sent (1 in 4) and on each table move (1 in 25), once a scene at most. `status` shows `hairball`. If `strange` is true, something odd must come of it in the next scene: it hatches, hums, rolls away uphill, sticks to a guard, turns out to hold a lost key, or a wisdom tent wants to buy it. If false, it is just gross, so have someone react. Never say in chat which it is. `node scripts/dm.js hairball red-paw` makes one when the moment is too good to miss.
+
 ## Food and stink
 Food is an item starting with "Food:", such as "Food: mouse". Each piece is 1 stink. When travelling with food, a d20 must beat double the stink, and at 10 stink or more they are always sniffed out.
 
@@ -112,6 +122,8 @@ Aim for 8 and 11: one the younger can do alone, one that needs both, and one tha
 - Word search: `{ "type": "wordsearch", "title": "", "intro": "", "size": 11, "hard": false, "words": ["MOSS"], "secret": { "word": "TULIP", "clue": "" } }`. Capital letters, 3 to 14 words. `hard` adds backwards words.
 - Letter tiles: `{ "type": "tiles", "title": "", "intro": "", "words": [{ "word": "FROG", "clue": "" }] }`. The words can make a message.
 - Jigsaw: `{ "type": "jigsaw", "title": "", "intro": "", "cols": 4, "rows": 3, "picture": { a map without secrets } }`. The picture must be the same shape, such as 16 by 12 squares for 4 by 3 pieces.
+- Secret code: `{ "type": "code", "title": "", "intro": "", "message": "FOLLOW THE SMELL OF CHEESE", "clue": "", "given": 4 }`. 3 to 12 words in capitals. Every word starts with at least one letter filled in. Lower `given` is harder.
+- Logic mystery: `{ "type": "logic", "title": "", "intro": "", "question": "Who licked it?", "groups": [{ "name": "Kitten", "items": ["Dot", "Fig", "Moth"] }], "clues": [{ "text": "Dot hates cheese.", "rule": ["not", "Dot", "cheese"] }] }`. 2 to 4 groups of 3 to 5 things. Each clue has words for the players and a rule for checking: `is` and `not` take two things, and `either` takes three (the first goes with one of the other two, not both). Refused unless there is exactly one answer, so make sure the words say the same as the rule.
 - Harder versions: a size 15 word search with `hard`, 12 or more words and a riddle for the hidden word; tiles of 7 to 10 letters with sideways clues; a 5 by 5 jigsaw (the most allowed) with large areas that look alike. Start the intro with "A tricky one!" so the kids can choose.
 
 ## Coming back another day

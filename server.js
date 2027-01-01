@@ -6,7 +6,9 @@ import { createHash } from 'node:crypto';
 import { Store, StoreError } from './lib/store.js';
 
 const here = import.meta.dirname;
-const store = new Store(process.env.DND_CAMPAIGNS ?? path.join(here, 'campaigns'));
+const store = new Store(process.env.DND_CAMPAIGNS ?? path.join(here, 'campaigns'), {
+  hairballs: process.env.DND_HAIRBALLS === undefined ? undefined : Number(process.env.DND_HAIRBALLS),
+});
 const port = Number(process.env.PORT ?? 4242);
 
 // A fixed list, so no request can reach any other file, least of all the DM's secrets.

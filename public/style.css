@@ -79,6 +79,17 @@ legend { font: bold 1.25rem Georgia, serif; padding: 0 .4rem; }
 .abilities div { text-align: center; padding: .4rem .2rem; background: var(--soft); border-radius: 8px; }
 .abilities dt { text-transform: capitalize; font-size: .85rem; }
 .abilities dd { margin: 0; font-weight: bold; font-size: 1.3rem; }
+.puzzle h3 { margin-top: 1rem; }
+.lives { color: #b3202a; font-weight: bold; }
+.lives .gone { opacity: .2; filter: grayscale(1); }
+.cat-line { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin: 0; }
+.cat-line[data-sleepy="3"] { padding: .4rem .6rem; background: #ffe3a3; border-radius: 8px; }
+.nap { display: flex; align-items: center; gap: .6rem; min-height: 44px; cursor: pointer; }
+.nap input { width: 1.5rem; height: 1.5rem; flex: none; }
+.stepper { flex-wrap: wrap; }
+.stepper p { margin: 0; flex-basis: 100%; }
+.lost-life, .hairball { padding: .7rem 1rem; border-radius: 10px; background: #ffe3a3; }
+.hairball { background: #dfe8a8; font-size: 1.1rem; }
 .move { margin-top: .6rem; }
 .dice { font-weight: bold; }
 
@@ -110,6 +121,22 @@ figure img { display: block; width: 100%; height: auto; border-radius: 8px; }
 .tile, .slot { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 2px solid #84938f; border-radius: 5px; font: bold 1.5rem Georgia, serif; }
 .tile { background: #f1dfb4; border-color: #8a6a2b; }
 .slot { border-style: dashed; }
+.code { display: flex; flex-wrap: wrap; gap: 1.1rem 1.9rem; margin: 1rem 0; }
+.code.book { gap: .8rem; }
+.code-word { display: flex; gap: .3rem; }
+.code-letter { display: grid; justify-items: center; gap: .3rem; }
+.code .slot { width: 2.1rem; height: 2.1rem; font-size: 1.25rem; }
+.paw { width: 2.3rem; height: 2.3rem; }
+.question { font: bold 1.25rem Georgia, serif; }
+.logic, .logic-answer { border-collapse: collapse; margin: 1rem 0; font-size: .9rem; }
+.logic th { padding: .2rem .45rem; text-align: right; font-weight: normal; }
+.logic thead th { vertical-align: bottom; padding: .4rem 0; }
+.logic thead span { writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; }
+.logic .box { width: 1.9rem; height: 1.9rem; border: 1px solid #84938f; }
+.logic tbody { border: 2px solid var(--ink); }
+.logic .edge { border-left: 2px solid var(--ink); }
+.logic-answer { width: 100%; table-layout: fixed; }
+.logic-answer th, .logic-answer td { padding: .4rem; border: 1px solid #84938f; text-align: left; }
 .jigsaw { display: block; width: 100%; max-height: 80vh; }
 
 @media (max-width: 900px) { #view-story { grid-template-columns: minmax(0, 1fr); } }

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { Table, SECRET, MAP_SECRET, campaign, forest, jigsaw, map, scene2, tiles, turn, wordSearch } from './helpers.js';
+import { Table, SECRET, MAP_SECRET, campaign, code, forest, jigsaw, logic, map, scene2, tiles, turn, wordSearch } from './helpers.js';
 
 let table;
 beforeEach(async () => { table = await new Table().start(); });
@@ -332,4 +332,167 @@ test('US-013: the DM and the players moving at once lose nothing', async () => {
   const now = JSON.parse(table.dm(['table', 'status']).out);
   assert.equal(now.creatures.length, 4);
   assert.equal(fs.existsSync(path.join(table.dir, 'candy/dm/table.json.lock')), false);
+});
+
+// A turn for the cats, with changes to Pip's part.
+const catTurn = (pip = {}, over = {}) => {
+  const t = turn(over);
+  t.heroes.forEach((h) => { h.hearts = 6; });
+  Object.assign(t.heroes[0], pip);
+  return t;
+};
+const pipNow = async () => (await table.state()).heroes[0];
+
+test('US-015: at zero hearts a cat loses one life, drops its food and wakes at the safe spot', async () => {
+  table.createCats();
+  assert.ok(table.dm(['map', 'forest'], forest()).ok);
+  assert.ok(table.dm(['table', 'show', 'forest', 'B2']).ok);
+  await table.move('pip', 5, 1);
+  await table.send(catTurn({ hearts: 0, items: ['Rope', 'Food: mouse', 'Food: trout'] }));
+  const pip = await pipNow();
+  assert.deepEqual([pip.lives, pip.hearts, pip.items], [8, 6, ['Rope']]);
+  assert.deepEqual((await table.state()).scenes[0].turn.lostLives, [{ id: 'pip', lives: 8, food: 2 }]);
+  const at = (await table.board()).heroes.find((h) => h.id === 'pip');
+  assert.deepEqual([at.x, at.y], [1, 1]);
+  // Sent twice is still one life.
+  await table.send(catTurn({ hearts: 0 }));
+  assert.equal((await pipNow()).lives, 8);
+});
+
+test('US-015: the story can cost a life too, and on the last life a cat is knocked out and can be helped up', async () => {
+  table.createCats();
+  await table.send(catTurn());
+  const hurt = (over) => ({ ...scene2(), heroUpdates: [{ id: 'pip', ...over }] });
+  assert.ok(table.dm(['scene'], hurt({ hearts: -99 })).ok);
+  assert.deepEqual([(await pipNow()).lives, (await pipNow()).hearts], [8, 6]);
+  assert.deepEqual((await table.state()).scenes[1].lostLives, [{ id: 'pip', lives: 8, food: 0 }]);
+  assert.ok(table.dm(['scene', '--force'], hurt({ lives: -7 })).ok);
+  assert.ok(table.dm(['scene', '--force'], hurt({ hearts: -99 })).ok);
+  assert.deepEqual([(await pipNow()).lives, (await pipNow()).hearts], [1, 0]);
+  assert.ok(table.dm(['scene', '--force'], hurt({ hearts: 3 })).ok);
+  assert.deepEqual([(await pipNow()).lives, (await pipNow()).hearts], [1, 3]);
+});
+
+test('US-015: heroes who are not cats have no lives, naps or sleepiness', async () => {
+  table.createCampaign();
+  const t = turn();
+  t.heroes[0].nap = true;
+  assert.equal((await table.send(t)).status, 400);
+  delete t.heroes[0].nap;
+  t.heroes[0].hearts = 0;
+  assert.equal((await table.send(t)).status, 200);
+  assert.ok(table.dm(['scene'], { ...scene2(), heroUpdates: [] }).ok);
+  const pip = await pipNow();
+  assert.deepEqual([pip.hearts, pip.lives, pip.sleepy], [0, undefined, undefined]);
+  assert.equal(table.dm(['scene', '--force'], { ...scene2(), heroUpdates: [{ id: 'pip', lives: 1 }] }).ok, false);
+});
+
+test('US-016: cats get sleepier each scene up to 3, and a nap fixes it', async () => {
+  table.createCats();
+  const calm = { ...scene2(), heroUpdates: [] };
+  for (let n = 1; n <= 4; n++) {
+    assert.ok(table.dm(['scene', '--force'], calm).ok);
+    assert.equal((await pipNow()).sleepy, Math.min(3, n));
+  }
+  await table.send(catTurn({ hearts: 3, nap: true, did: '' }, { scene: 5 }));
+  assert.deepEqual([(await pipNow()).sleepy, (await pipNow()).hearts], [0, 5]);
+  assert.ok(table.dm(['scene'], calm).ok);
+  const { heroes } = await table.state();
+  assert.deepEqual(heroes.map((h) => h.sleepy), [0, 3, 3]);
+  // Two hearts, but never more than full.
+  await table.send(catTurn({ hearts: 5, nap: true }, { scene: 6, submissionId: 'submission-6' }));
+  assert.equal((await pipNow()).hearts, 6);
+});
+
+test('US-016: a box fills the hearts of the one cat who stops on it, and hides in the dark', async () => {
+  table.createCats();
+  assert.ok(table.dm(['map', 'forest'], forest()).ok);
+  for (const square of ['D2', 'B5']) assert.ok(table.dm(['table', 'box', square, '--map=forest']).ok);
+  assert.equal(table.dm(['table', 'box', 'A1', '--map=forest']).ok, false);
+  assert.ok(table.dm(['table', 'show', 'forest', 'B2']).ok);
+  assert.ok(table.dm(['scene', '--force'], { ...scene2(), heroUpdates: ['pip', 'luma'].map((id) => ({ id, hearts: -4 })) }).ok);
+  assert.deepEqual((await table.board()).boxes, [{ x: 3, y: 1, squashed: false }]);
+  assert.equal((await table.move('pip', 5, 1)).satInBox, false); // walked straight over it
+  assert.equal((await pipNow()).hearts, 2);
+  assert.equal((await table.move('pip', 3, 1)).satInBox, true);
+  assert.deepEqual([(await pipNow()).hearts, (await pipNow()).boxesSat], [6, 1]);
+  assert.equal((await table.board()).boxes[0].squashed, true);
+  // Luma may have started on this square, so step away first.
+  await table.move('luma', 5, 1);
+  assert.equal((await table.move('luma', 3, 1)).satInBox, false);
+  assert.equal((await table.state()).heroes[1].hearts, 2);
+});
+
+test('US-017: a secret code is always the same paw for the same letter, and can be started', async () => {
+  table.createCampaign();
+  for (let n = 1; n <= 5; n++) {
+    const r = table.dm(['puzzle', `code-${n}`], code());
+    assert.ok(r.ok, r.err);
+  }
+  const { puzzles } = await table.state();
+  assert.equal(puzzles.length, 5);
+  const words = code().message.split(' ');
+  for (const p of puzzles) {
+    assert.deepEqual(p.words.map((w) => w.length), words.map((w) => w.length));
+    const pairs = new Set(words.flatMap((w, i) => [...w].map((l, j) => `${l}${p.words[i][j]}`)));
+    const letters = new Set(words.join(''));
+    assert.equal(pairs.size, letters.size);
+    assert.equal(new Set([...pairs].map((x) => x.slice(1))).size, letters.size);
+    for (const word of p.words) assert.ok(word.some((mark) => p.given[mark]), 'a word with nothing to start from');
+    for (const [mark, letter] of Object.entries(p.given)) assert.ok(pairs.has(letter + mark));
+    assert.ok(Object.keys(p.given).length < letters.size);
+    assert.ok(!JSON.stringify(p).includes('SMELL'));
+  }
+});
+
+test('US-017: a logic mystery must have exactly one answer, which only the DM gets', async () => {
+  table.createCampaign();
+  const r = table.dm(['puzzle', 'sardine'], logic());
+  assert.ok(r.ok, r.err);
+  const kept = JSON.parse(fs.readFileSync(path.join(table.dir, 'candy/dm/puzzles/sardine.json'), 'utf8'));
+  assert.deepEqual(kept.answer, [['Dot', 'cricket', 'log'], ['Fig', 'cheese', 'hat'], ['Moth', 'sardine', 'box']]);
+  const [shown] = (await table.state()).puzzles;
+  assert.ok(shown.clues.every((c) => typeof c === 'string'));
+  assert.ok(!('answer' in shown));
+  const bad = [
+    [{ ...logic(), clues: logic().clues.slice(0, 2) }, /more than one answer/],
+    [{ ...logic(), clues: [...logic().clues, { text: 'No.', rule: ['is', 'Dot', 'box'] }] }, /contradict/],
+    [{ ...logic(), clues: [...logic().clues, { text: 'Huh?', rule: ['is', 'Dot', 'moon'] }] }, /clue rule/],
+  ];
+  for (const [puzzle, why] of bad) {
+    const refused = table.dm(['puzzle', 'bad'], puzzle);
+    assert.equal(refused.ok, false);
+    assert.match(refused.err, why);
+  }
+});
+
+test('US-018: one hairball a scene at most, and only the DM knows if it is strange', async () => {
+  table.createCats();
+  await table.restart({ DND_HAIRBALLS: '1' });
+  assert.ok(table.dm(['map', 'forest'], forest()).ok);
+  assert.ok(table.dm(['table', 'show', 'forest', 'B2']).ok);
+  await table.move('luma', 4, 1);
+  assert.deepEqual((await table.board()).hairball, { scene: 1, hero: 'luma', x: 4, y: 1 });
+  await table.move('pip', 5, 1);
+  assert.equal((await table.board()).hairball.hero, 'luma');
+  await table.send(catTurn());
+  const state = await table.state();
+  assert.equal(state.scenes[0].hairball, 'luma');
+  assert.ok(!JSON.stringify([state, await table.board()]).includes('strange'));
+  assert.equal(typeof JSON.parse(table.dm(['status']).out).hairball.strange, 'boolean');
+  assert.ok(table.dm(['scene'], { ...scene2(), heroUpdates: [] }).ok);
+  assert.equal((await table.board()).hairball, null);
+  await table.send(catTurn({}, { scene: 2, submissionId: 'submission-2' }));
+  assert.ok((await table.state()).scenes[1].hairball);
+});
+
+test('US-018: hairballs happen sometimes, not always', async () => {
+  table.createCats();
+  await table.restart({ DND_HAIRBALLS: '0.5' });
+  for (let n = 1; n <= 30; n++) {
+    assert.equal((await table.send(catTurn({}, { scene: n, submissionId: `submission-${n}` }))).status, 200);
+    assert.ok(table.dm(['scene'], { ...scene2(), heroUpdates: [] }).ok);
+  }
+  const made = Object.values(JSON.parse(fs.readFileSync(path.join(table.dir, 'candy/dm/hairballs.json'), 'utf8')));
+  assert.ok(made.length > 0 && made.length < 30, String(made.length));
 });

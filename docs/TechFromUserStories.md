@@ -55,3 +55,15 @@ Food is any item starting with "Food:". Goal, total delivered and stink shield l
 
 ## US-014: Explore in the dark
 Maps published with `"hidden": true` start dark. `sight` in `lib/table.js` works out what heroes see, up to 5 squares and not through trees or rock. `lib/png.js` blanks unexplored squares on the server, so neither the table nor the Maps page receives them. Unseen creatures are left out of `/api/table`, and a player's hero stops when a new one comes into view. Downloads of hidden maps contain only what has been explored.
+
+## US-015: Nine lives
+`lib/cats.js` holds the cat rules. A hero with `lives` in `heroes.json` is a cat, so other campaigns are unchanged. `submitTurn` and `publishScene` in `lib/store.js` both call `loseLife`, record `lostLives` in the turn or scene, and move the cat to the board's `start`, the square last given to `table show`. Changes to heroes now use the same lock file as the table, because moving onto a box changes hearts. Command: `cats` in `scripts/dm.js`. Shown by `public/app.js`.
+
+## US-016: Boxes and cat naps
+Boxes are kept with each board in `dm/table.json`, and `table()` sends only the ones in explored squares. Stopping on one in `moveHero` fills the hearts, squashes it and adds to the hero's `boxesSat`, which tells `public/app.js` to forget hearts typed before the box. Naps are a tick box in the turn. When something changes while someone is typing, `keepTyping` in `public/app.js` puts the cursor and half-typed item back. Drawn by `public/table.js`. Commands: `table box` and `table unbox`.
+
+## US-017: Brainier puzzles
+`code` and `logic` in `lib/puzzles.js`, checked by `validatePuzzle` in `lib/store.js`. A paw print has five parts, filled in or not, which gives 31 symbols. `checkLogic` tries every combination and the puzzle is refused unless exactly one fits.
+
+## US-018: Hairballs
+`rollHairball` in `lib/cats.js`, called when a turn is sent and when a player moves a cat. Kept by scene number in `dm/hairballs.json`, and the page is told who but not whether it is strange. `DND_HAIRBALLS` (0 to 1) sets the chance for tests. Command: `hairball` in `scripts/dm.js`.

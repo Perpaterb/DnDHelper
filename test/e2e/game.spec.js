@@ -1,6 +1,6 @@
 import { test as base, expect } from '@playwright/test';
 import fs from 'node:fs';
-import { Table, SECRET, forest, jigsaw, map, scene2, tiles, wordSearch } from '../helpers.js';
+import { Table, SECRET, code, forest, jigsaw, logic, map, scene2, tiles, wordSearch } from '../helpers.js';
 
 const test = base.extend({
   table: async ({}, use) => {
@@ -243,8 +243,8 @@ test('US-011: the meter moves as food is typed in, and after a delivery', async 
   await expect(page.locator('.changes li')).toHaveText(['You put 2 pieces of food on the Food Stone']);
 });
 
-const setUpForest = (table) => {
-  table.createCampaign();
+const setUpForest = (table, create = 'createCampaign') => {
+  table[create]();
   publish(table, 'map', 'forest', forest());
   expect(table.dm(['table', 'show', 'forest', 'B2']).ok).toBe(true);
 };
@@ -344,4 +344,97 @@ test('US-014: moving on the map does not interrupt someone typing their turn', a
   await expect(box).toBeFocused();
   await page.keyboard.type('ong');
   await expect(box).toHaveValue('Creeps along');
+});
+
+test('US-015: a cat loses a life, and the page says so', async ({ page, table }) => {
+  table.createCats();
+  await page.goto(table.url);
+  await expect(pip(page)).toContainText('9 lives');
+  for (let n = 0; n < 6; n++) await pip(page).getByRole('button', { name: 'One heart less' }).click();
+  await expect(pip(page).getByText('At zero, Pip loses a life')).toBeVisible();
+  await pip(page).getByLabel('What did Pip do?').fill('Pokes a dragon');
+  if (shots) await page.screenshot({ path: `${shots}/cat-turn.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Send our turn' }).click();
+  await expect(page.locator('.lost-life')).toHaveText('Pip lost a life and popped up somewhere safe with full hearts. 8 lives left.');
+  expect(table.dm(['scene'], { ...scene2(), heroUpdates: [{ id: 'luma', hearts: -6 }] }).ok).toBe(true);
+  await expect(page.locator('.changes')).toContainText('Luma lost a life');
+  await page.getByRole('button', { name: 'Heroes' }).click();
+  await expect(page.locator('.sheet').first()).toContainText('8 lives');
+  await expect(page.locator('.sheet').first()).toContainText('6 of 6 hearts');
+  if (shots) await page.screenshot({ path: `${shots}/cat-sheets.png`, fullPage: true });
+  expect(await pages(page)).toBe(3);
+});
+
+test('US-016: a nap from the turn form, and yawning when there is none', async ({ page, table }) => {
+  table.createCats();
+  for (let n = 0; n < 3; n++) table.dm(['scene', '--force'], { ...scene2(), heroUpdates: [] });
+  await page.goto(table.url);
+  await expect(pip(page)).toContainText('Yawning! The DM takes 2 off every roll');
+  await pip(page).getByLabel('Take a cat nap').check();
+  await page.reload();
+  await expect(pip(page).getByLabel('Take a cat nap')).toBeChecked();
+  await page.getByRole('button', { name: 'Send our turn' }).click();
+  await expect(page.locator('.what-we-did')).toContainText('Took a cat nap.');
+  await page.getByRole('button', { name: 'Heroes' }).click();
+  await expect(page.locator('.sheet').first()).toContainText('Wide awake');
+});
+
+test('US-016: sitting in a box fills the hearts, even ones already typed in, without interrupting', async ({ page, table, context }) => {
+  setUpForest(table, 'createCats');
+  expect(table.dm(['table', 'box', 'F2']).ok).toBe(true);
+  await page.goto(table.url);
+  for (let n = 0; n < 4; n++) await pip(page).getByRole('button', { name: 'One heart less' }).click();
+  await expect(pip(page).locator('output')).toHaveText('2');
+  await pip(page).getByLabel('New item for Pip').fill('Half a th');
+  await pip(page).getByLabel('What did Pip do?').pressSequentially('I see a b');
+  const board = await context.newPage();
+  await board.goto(`${table.url}/table`);
+  await expect(board.locator('.floor.box')).toHaveCount(1);
+  if (shots) await board.screenshot({ path: `${shots}/box.png` });
+  await cat(board, 'pip').click();
+  await board.mouse.click(...await spot(board, 5, 1));
+  await expect(board.locator('#say')).toHaveText('If I fits, I sits! Pip has full hearts again.');
+  await expect(board.locator('.floor.squashed')).toHaveCount(1);
+  await expect(pip(page).locator('output')).toHaveText('6');
+  await expect(pip(page).getByLabel('What did Pip do?')).toBeFocused();
+  await page.keyboard.type('ox');
+  await expect(pip(page).getByLabel('What did Pip do?')).toHaveValue('I see a box');
+  await expect(pip(page).getByLabel('New item for Pip')).toHaveValue('Half a th');
+});
+
+test('US-017: the secret code and the logic mystery each print on one A4 page', async ({ page, table }) => {
+  table.createCampaign();
+  publish(table, 'puzzle', 'paws', code());
+  publish(table, 'puzzle', 'sardine', logic());
+  await page.goto(table.url);
+  await page.getByRole('button', { name: 'Puzzles' }).click();
+  const paws = page.locator('[data-puzzle=paws]');
+  await expect(paws.locator('.code-word')).toHaveCount(5);
+  const given = await paws.locator('.code-word').evaluateAll((words) => words.map((w) => [...w.querySelectorAll('.slot')].filter((x) => x.textContent).length));
+  expect(Math.min(...given)).toBeGreaterThan(0);
+  const sardine = page.locator('[data-puzzle=sardine]');
+  await expect(sardine).toContainText('Who licked the sardine?');
+  await expect(sardine.locator('ol li')).toHaveCount(4);
+  await expect(sardine.locator('.logic .box')).toHaveCount(27); // three boxes of 3 by 3
+  if (shots) await page.locator('#view-puzzles').screenshot({ path: `${shots}/brainy.png` });
+  await page.evaluate(() => { window.print = () => {}; });
+  for (const puzzle of [paws, sardine]) {
+    await puzzle.getByRole('button', { name: 'Print this puzzle' }).click();
+    expect(await pages(page)).toBe(1);
+    await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+  }
+});
+
+test('US-018: a hairball is announced on the story page and the table', async ({ page, table, context }) => {
+  await table.restart({ DND_HAIRBALLS: '1' });
+  setUpForest(table, 'createCats');
+  await page.goto(table.url);
+  const board = await context.newPage();
+  await board.goto(`${table.url}/table`);
+  await cat(board, 'pip').click();
+  await board.mouse.click(...await spot(board, 4, 1));
+  await expect(board.locator('#say')).toHaveText('Hack! Hack! HAIRBALL! Pip coughed one up!');
+  await expect(board.locator('.floor.hairball')).toHaveAttribute('data-square', 'E2');
+  if (shots) await board.screenshot({ path: `${shots}/hairball.png` });
+  await expect(page.locator('.hairball')).toContainText('Pip coughed one up');
 });
