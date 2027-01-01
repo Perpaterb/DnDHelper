@@ -123,10 +123,45 @@ function draw(before) {
   table.creatures.forEach((c, i) => place(token('creature', c, ART[c.type]), c.x + shift[table.heroes.length + i], c.y));
   const here = new Set([...table.heroes.map((h) => `hero-${h.id}`), ...table.creatures.map((c) => `creature-${c.id}`)]);
   for (const node of document.querySelectorAll('.token')) if (!here.has(node.dataset.token)) node.remove();
-  const seen = new Set(before?.creatures?.map((c) => c.id));
-  const arrived = !fresh && table.creatures.find((c) => !seen.has(c.id));
-  if (arrived) say(`Look out! ${arrived.name}!`);
+  drawFloor();
+  const words = news(before, fresh);
+  if (words) say(words);
   if (fresh && table.heroes.length) document.querySelector('.hero').scrollIntoView({ block: 'center', inline: 'center' });
+}
+
+const BOX = {
+  open: '<rect x="16" y="22" width="68" height="60" rx="3" fill="#8a6234" stroke="#4c3317" stroke-width="3"/><rect x="25" y="31" width="50" height="42" fill="#5d3f1e"/><path d="M16 22L5 8H42L48 22ZM84 22L95 8H58L52 22ZM16 82L5 95H95L84 82Z" fill="#c99a5b" stroke="#4c3317" stroke-width="3" stroke-linejoin="round"/>',
+  squashed: '<path d="M10 40L36 30L62 37L92 29L86 68L58 74L34 68L8 76Z" fill="#b98a4e" stroke="#4c3317" stroke-width="3" stroke-linejoin="round"/><path d="M36 30L34 68M62 37L58 74M14 58L88 50" stroke="#4c3317" stroke-width="2.5" fill="none"/>',
+};
+const HAIRBALL = '<path d="M22 58Q16 38 36 34Q48 20 64 33Q84 38 79 58Q78 76 52 77Q28 78 22 58Z" fill="#7a6a4c" stroke="#3c3220" stroke-width="3"/><path d="M30 55Q45 38 66 46M35 66Q55 54 73 60M42 38Q50 55 44 72M60 36Q70 52 60 72M20 44L10 36M80 44L92 38M30 72L22 84M70 73L80 84" fill="none" stroke="#3c3220" stroke-width="2.5" stroke-linecap="round"/>';
+
+// Flat things on the floor: boxes and hairballs. Drawn afresh each time, as there are only a few.
+function drawFloor() {
+  const thing = (kind, art, { x, y }) => {
+    const node = document.createElement('div');
+    node.className = `floor ${kind}`;
+    node.dataset.square = `${columnName(x)}${y + 1}`;
+    node.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${art}</svg>`; // fixed drawings only
+    place(node, x, y);
+    return node;
+  };
+  const { boxes, hairball } = table;
+  $('floor').replaceChildren(
+    ...boxes.map((b) => thing(b.squashed ? 'squashed box' : 'box', b.squashed ? BOX.squashed : BOX.open, b)),
+    ...(hairball && hairball.x !== undefined ? [thing('hairball', HAIRBALL, hairball)] : []));
+}
+
+// What to shout about, if anything.
+function news(before, fresh) {
+  const name = (at) => table.heroes.find(at)?.name ?? 'Somebody';
+  const { hairball } = table;
+  if (hairball && before && before.hairball?.scene !== hairball.scene) return `Hack! Hack! HAIRBALL! ${name((h) => h.id === hairball.hero)} coughed one up!`;
+  if (fresh) return null;
+  const seen = new Set(before.creatures.map((c) => c.id));
+  const arrived = table.creatures.find((c) => !seen.has(c.id));
+  if (arrived) return `Look out! ${arrived.name}!`;
+  const sat = table.boxes.find((b) => b.squashed && before.boxes.some((o) => o.x === b.x && o.y === b.y && !o.squashed));
+  return sat ? `If I fits, I sits! ${name((h) => h.x === sat.x && h.y === sat.y)} has full hearts again.` : null;
 }
 
 function choose(id) {

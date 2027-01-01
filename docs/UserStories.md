@@ -106,31 +106,31 @@ As a player, I want the unexplored parts hidden, so that the maze is a surprise.
 
 ## US-015: Nine lives
 As a cat, I want nine lives, so that danger feels real but is never the end.
-- [ ] Each cat starts with nine lives and fewer hearts, shown on the sheet and the turn form
-- [ ] At zero hearts a cat loses a life, drops its food and is back with full hearts at the map's safe spot
-- [ ] On the last life a cat is knocked out instead, and a friend can rescue it
-- [ ] The screen says what happened, so nobody works it out twice
-- [ ] Heroes who are not cats keep the old rule
+- [x] Each cat starts with nine lives and fewer hearts, shown on the sheet and the turn form
+- [x] At zero hearts a cat loses a life, drops its food and is back with full hearts at the map's safe spot
+- [x] On the last life a cat is knocked out instead, and a friend can rescue it
+- [x] The screen says what happened, so nobody works it out twice
+- [x] Heroes who are not cats keep the old rule
 
 ## US-016: Boxes and cat naps
 As a cat, I want to sit in boxes and sleep a lot, so that I feel better.
-- [ ] Ending a move on a cardboard box fills all hearts, then the box is squashed for good
-- [ ] Boxes in unexplored places stay hidden
-- [ ] Each scene makes every cat one sleepier, and at 3 the screen says their rolls are 2 less
-- [ ] A nap in the turn form clears the sleepiness and gives back 2 hearts
+- [x] Ending a move on a cardboard box fills all hearts, then the box is squashed for good
+- [x] Boxes in unexplored places stay hidden
+- [x] Each scene makes every cat one sleepier, and at 3 the screen says their rolls are 2 less
+- [x] A nap in the turn form clears the sleepiness and gives back 2 hearts
 - [ ] A risky nap needs a friend on watch, or a roll
   - A storytelling rule in the DM guide. Judge it by playing, not by a test.
 
 ## US-017: Brainier puzzles
 As the 11 year old, I want puzzles that really make me think.
-- [ ] Secret code: a message in paw-print symbols, with at least one letter given in every word
-- [ ] Logic mystery: clues and a grid, refused unless there is exactly one answer
-- [ ] Each prints on one A4 page, and answers stay with the DM
+- [x] Secret code: a message in paw-print symbols, with at least one letter given in every word
+- [x] Logic mystery: clues and a grid, refused unless there is exactly one answer
+- [x] Each prints on one A4 page, and answers stay with the DM
 
 ## US-018: Hairballs
 As a cat, I want hairballs to happen at any moment, because that is what cats do.
-- [ ] Sending a turn or moving on the table can set one off, at most once per scene
-- [ ] The story page and the table both announce it
-- [ ] Some are strange and some are just gross. Only the DM is told which
+- [x] Sending a turn or moving on the table can set one off, at most once per scene
+- [x] The story page and the table both announce it
+- [x] Some are strange and some are just gross. Only the DM is told which
 - [ ] A strange one makes something odd happen in the next scene
   - A storytelling rule in the DM guide. Judge it by playing, not by a test.

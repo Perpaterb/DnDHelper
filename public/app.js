@@ -45,6 +45,22 @@ function hearts(hero) {
     : el('span', {}, `${hero.hearts} of ${hero.maxHearts} hearts`);
 }
 
+// Only cats have lives, get sleepy and take naps.
+const isCat = (hero) => hero.lives !== undefined;
+const livesLeft = (n) => (n === 1 ? 'Last life!' : `${n} lives`);
+const SLEEPY = ['Wide awake', 'A bit sleepy', 'Very sleepy', 'Yawning! The DM takes 2 off every roll until a nap'];
+
+function livesRow(hero) {
+  return el('span', { className: 'lives' },
+    el('span', { 'aria-hidden': 'true' }, '🐾'.repeat(hero.lives), el('span', { className: 'gone' }, '🐾'.repeat(9 - hero.lives))),
+    ` ${livesLeft(hero.lives)}`);
+}
+
+const lostLifeLines = (lost) => lost.map(({ id, lives, food }) => {
+  const name = state.heroes.find((h) => h.id === id)?.name ?? id;
+  return `${name} lost a life and popped up somewhere safe with full hearts. ${livesLeft(lives)}${lives === 1 ? '' : ' left.'}${food ? ` Dropped ${food} food.` : ''}`;
+});
+
 const isFood = (item) => /^food:/i.test(item);
 
 // Counts the sacks as they are in the turn being typed, so the meter moves straight away.
@@ -69,7 +85,7 @@ function renderMeter() {
 }
 
 function changeLines(scene) {
-  const lines = heroChanges(scene);
+  const lines = [...heroChanges(scene), ...lostLifeLines(scene.lostLives)];
   if (scene.delivered) lines.push(`You put ${scene.delivered} ${scene.delivered === 1 ? 'piece' : 'pieces'} of food on the Food Stone`);
   return lines;
 }
@@ -79,6 +95,8 @@ function heroChanges(scene) {
     const name = state.heroes.find((h) => h.id === u.id)?.name ?? u.id;
     const lines = [];
     if (u.hearts) lines.push(`${name} ${u.hearts < 0 ? 'lost' : 'got back'} ${Math.abs(u.hearts)} ${Math.abs(u.hearts) === 1 ? 'heart' : 'hearts'}`);
+    if (u.lives) lines.push(`${name} ${u.lives < 0 ? 'lost' : 'got'} ${Math.abs(u.lives)} ${Math.abs(u.lives) === 1 ? 'life' : 'lives'}`);
+    if (u.sleepy) lines.push(`${name} is ${u.sleepy < 0 ? 'less' : 'more'} sleepy`);
     if (u.addItems.length) lines.push(`${name} got: ${u.addItems.join(', ')}`);
     if (u.removeItems.length) lines.push(`${name} no longer has: ${u.removeItems.join(', ')}`);
     return lines;
@@ -88,12 +106,13 @@ function heroChanges(scene) {
 function turnSummary(scene) {
   return el('section', { className: 'what-we-did' },
     el('h3', {}, 'What we did'),
-    ...scene.turn.heroes.filter((h) => h.did || h.rolls.length).map((h) => {
+    ...scene.turn.heroes.filter((h) => h.did || h.rolls.length || h.nap).map((h) => {
       const hero = state.heroes.find((x) => x.id === h.id);
       const rolls = h.rolls.map((r) => `d${r.die}: ${r.result}`).join(', ');
-      return el('p', { colour: hero?.colour ?? '#888888' }, el('strong', { className: 'hero-name' }, hero?.name ?? h.id), ` ${h.did}`, rolls && el('span', { className: 'rolls' }, ` (rolled ${rolls})`));
+      return el('p', { colour: hero?.colour ?? '#888888' }, el('strong', { className: 'hero-name' }, hero?.name ?? h.id), ` ${h.did}`, h.nap && ' Took a cat nap.', rolls && el('span', { className: 'rolls' }, ` (rolled ${rolls})`));
     }),
-    scene.turn.note && el('p', {}, scene.turn.note));
+    scene.turn.note && el('p', {}, scene.turn.note),
+    ...lostLifeLines(scene.turn.lostLives).map((line) => el('p', { className: 'lost-life' }, line)));
 }
 
 function renderScene() {
@@ -117,23 +136,38 @@ function renderScene() {
     !scene.turn && el('section', { className: 'ideas' },
       el('h3', {}, 'What do you do?'),
       el('ul', {}, ...scene.ideas.map((i) => el('li', {}, i)), el('li', { className: 'anything' }, 'or anything you can think of!'))),
-    scene.turn && turnSummary(scene));
+    scene.turn && turnSummary(scene),
+    scene.hairball && el('p', { className: 'hairball' },
+      el('strong', {}, 'Hack! Hack! HAIRBALL! '),
+      `${state.heroes.find((h) => h.id === scene.hairball)?.name ?? 'Somebody'} coughed one up. Eww! Something strange might happen...`));
+}
+
+// Hearts typed in before sitting in a box no longer count, because the box filled them up.
+function typedHearts(hero) {
+  const d = heroDraft(hero.id);
+  return d.hearts === undefined || d.boxesSat !== hero.boxesSat ? hero.hearts : Math.min(d.hearts, hero.maxHearts);
 }
 
 function stepper(hero) {
   const d = heroDraft(hero.id);
-  const value = () => d.hearts ?? hero.hearts;
+  const value = () => typedHearts(hero);
   const out = el('output', {}, String(value()));
+  const warning = el('p', { className: 'hint', hidden: true }, `At zero, ${hero.name} loses a life when you send this turn.`);
+  const warn = () => { warning.hidden = !isCat(hero) || hero.lives === 1 || value() > 0; };
+  warn();
   const step = (by) => () => {
     d.hearts = Math.max(0, Math.min(hero.maxHearts, value() + by));
+    d.boxesSat = hero.boxesSat;
     out.textContent = String(d.hearts);
+    warn();
     saveDraft();
   };
   return el('div', { className: 'stepper', role: 'group', 'aria-label': `${hero.name}'s hearts` },
     el('span', {}, 'Hearts'),
     el('button', { type: 'button', 'aria-label': 'One heart less', onclick: step(-1) }, '−'),
     out,
-    el('button', { type: 'button', 'aria-label': 'One heart more', onclick: step(1) }, '+'));
+    el('button', { type: 'button', 'aria-label': 'One heart more', onclick: step(1) }, '+'),
+    warning);
 }
 
 function heroTurn(hero) {
@@ -165,7 +199,11 @@ function heroTurn(hero) {
       el('input', { type: 'number', inputMode: 'numeric', min: '1', max: '100', value: roll.result ?? '', 'aria-label': 'Number on the dice', placeholder: 'Number on the dice', oninput: (e) => { roll.result = e.target.value === '' ? null : Number(e.target.value); saveDraft(); } }),
       el('button', { type: 'button', 'aria-label': 'Remove this roll', onclick: () => { d.rolls.splice(i, 1); redraw('.add-roll'); } }, '×'))),
     el('button', { type: 'button', className: 'add-roll', onclick: () => { d.rolls.push({ die: 20, result: null }); redraw('.roll:has(+ .add-roll) input'); } }, 'Add a dice roll'),
+    isCat(hero) && el('p', { className: 'cat-line', 'data-sleepy': hero.sleepy }, livesRow(hero), el('span', {}, SLEEPY[hero.sleepy])),
     stepper(hero),
+    isCat(hero) && el('label', { className: 'nap' },
+      el('input', { type: 'checkbox', checked: d.nap === true, onchange: (e) => { d.nap = e.target.checked; saveDraft(); } }),
+      el('span', {}, 'Take a cat nap: wake up fresh, with 2 hearts back')),
     el('div', { className: 'items' },
       ...items().map((item, i) => el('span', { className: 'item' }, item,
         el('button', { type: 'button', 'aria-label': `Remove ${item}`, onclick: () => { d.items = items().filter((_, x) => x !== i); redraw('.new-item'); } }, '×'))),
@@ -185,7 +223,7 @@ async function submit(event) {
     note: draft.note,
     heroes: state.heroes.map((h) => {
       const d = heroDraft(h.id);
-      return { id: h.id, did: d.did, rolls: d.rolls.filter((r) => r.result !== null), hearts: d.hearts ?? h.hearts, items: d.items ?? h.items };
+      return { id: h.id, did: d.did, rolls: d.rolls.filter((r) => r.result !== null), hearts: typedHearts(h), items: d.items ?? h.items, ...(d.nap && { nap: true }) };
     }),
   };
   sending = true;
@@ -286,7 +324,42 @@ const PUZZLES = {
     el('p', { className: 'hint' }, 'Cut out the tiles and slide them into the boxes, or just write the letters in.'),
   ],
   jigsaw: (p) => [jigsaw(p), el('p', { className: 'hint' }, 'Cut out the pieces and put the picture together.')],
+  code: (p) => [
+    el('p', {}, el('strong', {}, 'Clue: '), p.clue),
+    el('div', { className: 'code' }, ...p.words.map((word) => el('div', { className: 'code-word' },
+      ...word.map((n) => el('span', { className: 'code-letter' }, pawPrint(n), el('span', { className: 'slot' }, p.given[n] ?? '')))))),
+    el('h3', {}, 'Your code book'),
+    el('div', { className: 'code book' }, ...p.used.map((n) => el('span', { className: 'code-letter' }, pawPrint(n), el('span', { className: 'slot' }, p.given[n] ?? '')))),
+    el('p', { className: 'hint' }, 'Each paw print is always the same letter. Look closely at which toes are filled in. When you work one out, write it everywhere it appears.'),
+  ],
+  logic: (p) => [
+    el('p', { className: 'question' }, p.question),
+    el('ol', {}, ...p.clues.map((c) => el('li', {}, c))),
+    logicGrid(p.groups),
+    el('p', { className: 'hint' }, 'Put a cross where two things cannot go together, and a tick where they must. A tick means everything else in that row and column of the box gets a cross.'),
+    el('table', { className: 'logic-answer' },
+      el('thead', {}, el('tr', {}, ...p.groups.map((g) => el('th', {}, g.name)))),
+      el('tbody', {}, ...p.groups[0].items.map((item) => el('tr', {}, el('th', {}, item), ...p.groups.slice(1).map(() => el('td', {})))))),
+  ],
 };
+
+// Five parts, each filled in or not, so every number from 1 to 31 is a different paw print.
+function pawPrint(n) {
+  const fill = (bit) => (n & (1 << bit) ? '#1b2629' : '#fff');
+  const parts = [[14, 42, 9, 11], [36, 20, 10, 13], [64, 20, 10, 13], [86, 42, 9, 11], [50, 70, 27, 22]];
+  return svg('svg', { class: 'paw', viewBox: '0 0 100 100', 'data-print': n, 'aria-hidden': 'true' },
+    ...parts.map(([cx, cy, rx, ry], bit) => svg('ellipse', { cx, cy, rx, ry, fill: fill(bit), stroke: '#1b2629', 'stroke-width': 5 })));
+}
+
+// The usual stepped grid: the first group down the side, then the others from last to second.
+function logicGrid(groups) {
+  const across = groups.slice(1);
+  const down = [groups[0], ...groups.slice(2).reverse()];
+  return el('table', { className: 'logic' },
+    el('thead', {}, el('tr', {}, el('td', {}), ...across.flatMap((g) => g.items.map((i, n) => el('th', { className: n ? '' : 'edge' }, el('span', {}, i)))))),
+    ...down.map((side, step) => el('tbody', {}, ...side.items.map((item) => el('tr', {}, el('th', {}, item),
+      ...across.slice(0, across.length - step).flatMap((g) => g.items.map((_, n) => el('td', { className: n ? 'box' : 'box edge' }))))))));
+}
 
 function renderPuzzles() {
   const puzzles = state.puzzles ?? [];
@@ -317,7 +390,7 @@ function renderHeroes() {
       el('h2', { className: 'hero-name' }, h.name),
       el('p', { className: 'who' }, `${h.kind}, ${h.role}`),
       el('p', {}, h.about),
-      el('p', { className: 'vitals' }, hearts(h), el('span', {}, `Armour ${h.armour}`)),
+      el('p', { className: 'vitals' }, hearts(h), el('span', {}, `Armour ${h.armour}`), isCat(h) && livesRow(h), isCat(h) && el('span', {}, SLEEPY[h.sleepy])),
       el('h3', {}, 'Abilities'),
       el('p', { className: 'hint' }, 'Roll a d20 and add this number.'),
       el('dl', { className: 'abilities' }, ...Object.entries(h.abilities).map(([name, bonus]) => el('div', {}, el('dt', {}, name), el('dd', {}, SIGNS.format(bonus))))),
@@ -349,6 +422,22 @@ function render() {
   renderHeroes();
 }
 
+// Redraws without throwing anyone out of the box they are typing in. Cats sit in boxes and
+// cough up hairballs at any moment.
+function keepTyping(redraw) {
+  const controls = () => [...$('turn').querySelectorAll('textarea, input, select, button')];
+  const active = document.activeElement;
+  const at = controls().indexOf(active);
+  const cursor = at >= 0 && active.matches('textarea, input[type=text]') ? [active.selectionStart, active.selectionEnd] : null;
+  const half = [...document.querySelectorAll('.new-item')].map((i) => i.value);
+  redraw();
+  document.querySelectorAll('.new-item').forEach((input, i) => { input.value = half[i] ?? ''; });
+  if (at < 0) return;
+  const again = controls()[at];
+  again?.focus({ preventScroll: true });
+  if (cursor && again) again.setSelectionRange(...cursor);
+}
+
 async function poll() {
   try {
     const res = await fetch('/api/state', { headers: etag ? { 'If-None-Match': etag } : {} });
@@ -361,7 +450,8 @@ async function poll() {
       state = next;
       if (moved) { viewing = null; message = ''; }
       if (mapsOnly) renderMaps();
-      else render();
+      else if (moved) render();
+      else keepTyping(render);
     }
     $('offline').hidden = true;
   } catch {

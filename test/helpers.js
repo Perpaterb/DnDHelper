@@ -40,7 +40,7 @@ export const scene2 = () => ({
 export class Table {
   constructor() {
     this.dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dnd-table-'));
-    this.env = { ...process.env, DND_CAMPAIGNS: this.dir, PORT: '0' };
+    this.env = { ...process.env, DND_CAMPAIGNS: this.dir, PORT: '0', DND_HAIRBALLS: '0' };
   }
 
   async start() {
@@ -76,6 +76,27 @@ export class Table {
     const r = this.dm(['new', 'candy'], campaign());
     if (!r.ok) throw new Error(r.err);
     fs.writeFileSync(path.join(this.dir, 'candy', 'dm', 'secrets.md'), SECRET);
+  }
+
+  // Pip, Luma and Brock as cats, each with 6 hearts and nine lives.
+  createCats() {
+    this.createCampaign();
+    const r = this.dm(['cats'], { pip: 6, luma: 6, brock: 6 });
+    if (!r.ok) throw new Error(r.err);
+  }
+
+  async restart(env) {
+    await this.stop();
+    Object.assign(this.env, env);
+    await this.start();
+  }
+
+  move(hero, x, y, map = 'forest') {
+    return fetch(`${this.url}/api/move`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ map, hero, x, y }) }).then((r) => r.json());
+  }
+
+  board() {
+    return fetch(`${this.url}/api/table`).then((r) => r.json());
   }
 
   turns() {
@@ -132,3 +153,19 @@ export const jigsaw = () => {
   const { secrets, ...picture } = map();
   return { type: 'jigsaw', title: 'Torn picture', intro: 'What is it?', cols: 4, rows: 2, picture };
 };
+
+export const code = () => ({ type: 'code', title: 'Paw code', intro: 'Crack it.', message: 'FOLLOW THE SMELL OF CHEESE', clue: 'It is about dinner.', given: 3 });
+export const logic = () => ({
+  type: 'logic', title: 'Who licked it?', intro: 'Work it out.', question: 'Who licked the sardine?',
+  groups: [
+    { name: 'Kitten', items: ['Dot', 'Fig', 'Moth'] },
+    { name: 'Snack', items: ['sardine', 'cheese', 'cricket'] },
+    { name: 'Nap spot', items: ['log', 'box', 'hat'] },
+  ],
+  clues: [
+    { text: 'Dot cannot stand fish or cheese.', rule: ['is', 'Dot', 'cricket'] },
+    { text: 'The sardine licker naps in a box.', rule: ['is', 'sardine', 'box'] },
+    { text: 'Fig has never fitted in a box.', rule: ['not', 'Fig', 'box'] },
+    { text: 'Dot naps on a log.', rule: ['is', 'Dot', 'log'] },
+  ],
+});

@@ -38,6 +38,11 @@ const commands = {
     store.setFood(stdin());
     console.log('Food meter updated');
   },
+  cats: () => {
+    store.startCatRules(stdin());
+    console.log('Every hero now has nine lives');
+  },
+  hairball: () => console.log(JSON.stringify(store.makeHairball(args[0]))),
   maze: () => {
     const [cols, rows] = args.slice(0, 2).map(Number);
     if (![cols, rows].every((v) => Number.isInteger(v) && v % 2 === 1 && v >= 7) || cols > 59 || rows > 39) throw new StoreError('maze needs two odd numbers, such as: maze 31 17 my-seed');
@@ -61,11 +66,13 @@ const commands = {
         store.moveHero({ hero: rest[0], ...at }, { jump: args.includes('--jump') });
       },
       creature: () => store.placeCreature(rest[0], rest[1], rest[2], rest[3], onMap),
+      box: () => store.placeBox(rest[0], onMap),
+      unbox: () => store.placeBox(rest[0], onMap, { remove: true }),
       remove: () => store.removeCreature(rest[0], onMap),
       reveal: () => store.reveal(rest[0], rest[1] === undefined ? undefined : Number(rest[1])),
       status: () => {},
     };
-    if (!Object.hasOwn(actions, action ?? '')) throw new StoreError('usage: table status | show <map> [square] | move <hero> <square> [--jump] | creature <id> <square> [type] [name] [--map=<map>] | remove <id> [--map=<map>] | reveal <square|all> [squares around]');
+    if (!Object.hasOwn(actions, action ?? '')) throw new StoreError('usage: table status | show <map> [square] | move <hero> <square> [--jump] | creature <id> <square> [type] [name] [--map=<map>] | remove <id> [--map=<map>] | box <square> [--map=<map>] | unbox <square> [--map=<map>] | reveal <square|all> [squares around]');
     actions[action]();
     const { heroes, creatures, ...more } = store.tableStatus();
     console.log(JSON.stringify(action === 'status' ? { heroes, creatures, ...more } : { heroes, inSight: creatures?.filter((c) => c.seen).map((c) => c.name) }, null, 2));
@@ -83,7 +90,7 @@ const commands = {
 };
 
 try {
-  if (!Object.hasOwn(commands, command ?? '')) throw new StoreError('usage: dm.js status | list | use <name> | new <name> < campaign.json | scene [--force] < scene.json | food < food.json | maze <cols> <rows> [seed] | map <name> [--force] < map.json | puzzle <name> [--force] < puzzle.json | table <action>');
+  if (!Object.hasOwn(commands, command ?? '')) throw new StoreError('usage: dm.js status | list | use <name> | new <name> < campaign.json | scene [--force] < scene.json | food < food.json | cats < hearts.json | hairball <hero> | maze <cols> <rows> [seed] | map <name> [--force] < map.json | puzzle <name> [--force] < puzzle.json | table <action>');
   await commands[command]();
 } catch (e) {
   if (!(e instanceof StoreError)) throw e;
