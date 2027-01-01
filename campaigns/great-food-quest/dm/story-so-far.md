@@ -1,0 +1,16 @@
+# Story so far
+
+## House rules
+- Goal: 20 food at the Food Stone. Delivered so far: 0.
+- Food is an item written like "Food: mouse". Stink = total food the group is carrying.
+- **Stink check** whenever the group travels with food: one player rolls a d20. If it is not higher than double the stink, something sniffs them out. At the Food Stone the food is removed and stink returns to 0.
+- **Curiosity check** for yarn, feathers, sunbeams and so on: d20 plus wisdom, 10 or more resists. Friends can help each other out of it. Failing is funny and may start a side quest.
+- Enemy patrols notice well: sneaking past needs 14 or more.
+- Claws, teeth and bows are good. A sword held in the mouth rolls with 2 less.
+- A puzzle or riddle in most scenes, right for ages 8 and 11. Getting stuck never stops the story: offer hints or Brilliant Idea.
+- Pronouns: Red Paw he, Bushy Beard he, Sand Storm she.
+
+## Facts
+- The clan has no name yet. Ask the kids to pick one.
+- Crumb the kitten says someone else licked the last sardine.
+- The rune stone riddle has been asked, not answered.

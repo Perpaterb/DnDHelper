@@ -1,0 +1,18 @@
+# DM secrets: no peeking!
+
+Tone: funny, cosy, a little adventurous. Not super scary. Nobody dies. The plan bends to whatever the kids do.
+
+## What is really going on
+- Food is scarce because the **Bramble Patrol** (enemy cats) has been grabbing everything first. Their own Food Stone cracked and sank in a flood, and they have hungry kittens too. They are too proud to ask for help.
+- Their leader **Captain Scratch** is Thistlewhisk's long-lost brother. Clue trail: same odd white tail tip, same saying ("By my whiskers and toes!"), half of a broken shell necklace each.
+- The scary human with the carry bag, **the Bagger**, is a kind vet. She is looking for her lost kitten: **Crumb**, who wandered into camp last winter. Getting bagged means a warm room, a silly cone, and a funny escape. Crumb can choose to visit both homes.
+- Best ending: one giant feast for both clans. Fighting, sneaking or befriending should all lead somewhere good.
+
+## Places
+- **Maze forest:** pine trees mark the safe way (riddle answer: a pine tree). Mice, berries, fish ponds, patrols, wild dogs (bribable with sticks, easily muddled), the Bagger.
+- **Caves:** echo puzzles, glow-worms, blind cave fish, a shy bat librarian called Flitwick-Flap. An old carving shows two cat leaders side by side.
+- **Sea port:** grumpy gull harbourmaster, a boat to hire, islands.
+- **Wisdom tents:** Granny Lint (forest, sells for shiny things), Professor Mildew (cave, swaps for riddles), Captain Barnacle-Bum (island, swaps for fish). Each knows one piece of the truth.
+
+## Side quest rewards
+Stink-Be-Gone potion (stink is 0 for one trip), Never-Smell Sack (holds 3 food with no stink), Yarn of Returning (always finds home), Whisker Compass.

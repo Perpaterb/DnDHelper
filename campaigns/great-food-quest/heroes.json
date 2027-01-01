@@ -1,0 +1,128 @@
+[
+  {
+    "id": "red-paw",
+    "name": "Red Paw",
+    "kind": "Cat",
+    "role": "strong warrior",
+    "about": "The strongest cat in the warriors' den. He can push over a log with one paw, but he has never once managed to tiptoe.",
+    "colour": "#b8322a",
+    "abilities": {
+      "strength": 3,
+      "dexterity": 0,
+      "constitution": 2,
+      "intelligence": -1,
+      "wisdom": 0,
+      "charisma": 1
+    },
+    "hearts": 14,
+    "maxHearts": 14,
+    "armour": 13,
+    "moves": [
+      {
+        "name": "Mighty Claws",
+        "what": "Swipe at an enemy right next to you.",
+        "roll": "Roll a d20 and add 5. If it hits, roll a d8 and add 3 for damage."
+      },
+      {
+        "name": "Big Shove",
+        "what": "Push an enemy, a boulder or a stuck door out of the way.",
+        "roll": "Roll a d20 and add 5."
+      },
+      {
+        "name": "Mighty Roar",
+        "what": "Scare enemies so they back off. Once per adventure day.",
+        "roll": "Roll a d20 and add 3."
+      }
+    ],
+    "items": [
+      "Empty food sack",
+      "Strong vine rope"
+    ]
+  },
+  {
+    "id": "bushy-beard",
+    "name": "Bushy Beard",
+    "kind": "Cat",
+    "role": "clever thinker",
+    "about": "He knows something about everything and keeps useful things in his beard. Sometimes he forgets which things.",
+    "colour": "#2b62a8",
+    "abilities": {
+      "strength": -1,
+      "dexterity": 1,
+      "constitution": 1,
+      "intelligence": 3,
+      "wisdom": 2,
+      "charisma": 0
+    },
+    "hearts": 10,
+    "maxHearts": 10,
+    "armour": 12,
+    "moves": [
+      {
+        "name": "Twang Bow",
+        "what": "Shoot an arrow at an enemy far away.",
+        "roll": "Roll a d20 and add 3. If it hits, roll a d6 and add 1 for damage."
+      },
+      {
+        "name": "Brilliant Idea",
+        "what": "Ask the DM for a clue about a puzzle, a place or a creature.",
+        "roll": "Roll a d20 and add 5. Higher means a better clue."
+      },
+      {
+        "name": "Beard Rummage",
+        "what": "Pull something surprising out of your beard. Once per adventure day.",
+        "roll": "Roll a d20. Higher means more useful. Low means sillier."
+      },
+      {
+        "name": "Healing Herbs",
+        "what": "Help a hurt friend, or wake one who is knocked out. Twice per adventure day.",
+        "roll": "Roll a d6 and add 2. Your friend gets that many hearts back."
+      }
+    ],
+    "items": [
+      "Empty food sack",
+      "Bow and arrows",
+      "Blank map and charcoal"
+    ]
+  },
+  {
+    "id": "sand-storm",
+    "name": "Sand Storm",
+    "kind": "Cat",
+    "role": "sneaky scout",
+    "about": "She is so quiet that her own friends lose her. She cannot resist anything shiny.",
+    "colour": "#96690f",
+    "abilities": {
+      "strength": 0,
+      "dexterity": 3,
+      "constitution": 1,
+      "intelligence": 1,
+      "wisdom": 2,
+      "charisma": -1
+    },
+    "hearts": 11,
+    "maxHearts": 11,
+    "armour": 14,
+    "moves": [
+      {
+        "name": "Silent Paws",
+        "what": "Sneak past enemies, or creep up on dinner.",
+        "roll": "Roll a d20 and add 5."
+      },
+      {
+        "name": "Surprise Pounce",
+        "what": "Leap out of hiding at an enemy.",
+        "roll": "Roll a d20 and add 5. If it hits, roll a d6 and add 3 for damage. If they did not see you, roll two d6."
+      },
+      {
+        "name": "Sand Swirl",
+        "what": "Kick up a cloud of sand so your friends can get away. Once per adventure day.",
+        "roll": "Roll a d20 and add 3."
+      }
+    ],
+    "items": [
+      "Empty food sack",
+      "Sand-coloured cloak"
+    ]
+  }
+]
