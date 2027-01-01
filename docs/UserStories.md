@@ -6,7 +6,7 @@ Ticked means built and verified. Anything that could not be verified stays untic
 **Who it is for:** one parent and two kids (8 and 11), playing around a table with a built-in screen running Tableslayer.
 **What matters most:** fun, and the kids steering the story.
 
-Build order: US-001 to US-005 are the first playable version, then US-006, then US-007. US-008 applies throughout.
+Build order: US-001 to US-005 are the first playable version, then US-007, US-010, US-011, then US-006. US-008 and US-009 apply throughout.
 
 ## US-001: Create a campaign together
 As a family, we want to invent the campaign by chatting with the DM, so that it is our world.
@@ -67,3 +67,18 @@ As a family, we want the app, campaigns and progress always saved on GitHub, so 
 - [x] A failed backup is reported, and the next one catches up
 - [ ] It happens on every "updated" and after every scene
   - A step in the DM guide. Needs real play to confirm.
+
+## US-010: Printable puzzles
+As the kids, we want real puzzles that belong to the story, so that we can solve them at the table.
+- [ ] Three kinds: word search, letter tiles and a cut-out jigsaw
+- [ ] Each puzzle has a Print button and fits on one A4 page
+- [ ] Answers never appear in the web UI, so the parent can solve them too
+- [ ] Every puzzle can be solved: each word is in the grid exactly once, and the jigsaw pieces fit together
+
+## US-011: Food and stink meter
+As a player, I want to see our food and our stink, so that we can decide whether to push our luck.
+- [ ] Shows food delivered out of the goal, food being carried, and the stink level
+- [ ] Says in plain words what to roll when travelling
+- [ ] Food can be added in the turn form, and the meter changes straight away
+- [ ] Delivering food at the Food Stone clears it from the sacks and adds it to the total
+- [ ] Magic items can hide some or all of the stink
