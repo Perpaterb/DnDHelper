@@ -33,7 +33,8 @@ const commands = {
     store.create(args[0], stdin());
     console.log(`Created ${args[0]}. Keep secrets in ${path.join(store.dir(args[0]), 'dm')}`);
   },
-  scene: () => console.log(`Published scene ${store.publishScene(stdin(), { force })}`),
+  scene: () => console.log(`Published scene ${store.publishScene(stdin())}`),
+  heroes: () => console.log(store.changeHeroes(stdin()).lines.join('\n')),
   food: () => {
     store.setFood(stdin());
     console.log('Food meter updated');
@@ -90,7 +91,7 @@ const commands = {
 };
 
 try {
-  if (!Object.hasOwn(commands, command ?? '')) throw new StoreError('usage: dm.js status | list | use <name> | new <name> < campaign.json | scene [--force] < scene.json | food < food.json | cats < hearts.json | hairball <hero> | maze <cols> <rows> [seed] | map <name> [--force] < map.json | puzzle <name> [--force] < puzzle.json | table <action>');
+  if (!Object.hasOwn(commands, command ?? '')) throw new StoreError('usage: dm.js status | list | use <name> | new <name> < campaign.json | scene < scene.json | heroes < changes.json | food < food.json | cats < hearts.json | hairball <hero> | maze <cols> <rows> [seed] | map <name> [--force] < map.json | puzzle <name> [--force] < puzzle.json | table <action>');
   await commands[command]();
 } catch (e) {
   if (!(e instanceof StoreError)) throw e;

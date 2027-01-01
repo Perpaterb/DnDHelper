@@ -1,10 +1,13 @@
 # DnDHelper
 
-A family D&D table companion: a story screen, character sheets and a place to enter each turn.
+A family D&D table companion: a live DM to chat with, a story screen, a map for the table, character sheets, puzzles and voices.
 
+    npm install                                      # once
     npm start                                        # then open http://localhost:4242, and /table on the table's screen
-    npm install && npm test && npm run test:e2e      # tests (end-to-end needs Chrome)
+    npm test && npm run test:e2e                     # tests (end-to-end needs Chrome)
     scripts/smoke.sh --target http://localhost:4242  # check a running copy
     scripts/backup.sh                                # save campaigns to GitHub
 
-See [the DM guide](docs/dm-guide.md) for running a game and [the user stories](docs/UserStories.md) for progress.
+The DM needs [Claude Code](https://code.claude.com) installed and logged in. The voices download themselves the first time one is used (about 300 MB).
+
+See [the DM guide](docs/dm-guide.md) for making campaigns, [the live DM's guide](docs/dm-live.md) for how games are run, and [the user stories](docs/UserStories.md) for progress.

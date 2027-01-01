@@ -1,6 +1,8 @@
 import { test as base, expect } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import { Table, SECRET, code, forest, jigsaw, logic, map, scene2, tiles, wordSearch } from '../helpers.js';
+import path from 'node:path';
+import { Table, SECRET, campaign, code, forest, jigsaw, logic, map, scene2, tiles, wordSearch } from '../helpers.js';
 
 const test = base.extend({
   table: async ({}, use) => {
@@ -10,6 +12,17 @@ const test = base.extend({
   },
 });
 const pip = (page) => page.locator('[data-hero=pip]');
+const words = (page) => page.getByLabel('What do you do?');
+// Opens the page and brings the stand-in DM to the table.
+const sitDown = async (page, table) => {
+  await page.goto(table.url);
+  await page.getByRole('button', { name: 'Continue The Candy Volcano' }).click();
+  await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled();
+};
+const say = async (page, text) => {
+  await words(page).fill(text);
+  await page.getByRole('button', { name: 'Send' }).click();
+};
 const shots = process.env.SHOTS;
 
 test('US-001: a new campaign appears, and is still there after a restart', async ({ page, table }) => {
@@ -44,61 +57,50 @@ test('US-002: character sheets on screen, and one A4 page each in print', async 
 test('US-003: scene, speakers and ideas show, update by themselves, and can be reread', async ({ page, table }) => {
   table.createCampaign();
   await page.goto(table.url);
-  await expect(page.locator('blockquote')).toContainText('Old Tam');
+  await expect(page.locator('#scene blockquote')).toContainText('Old Tam');
   await expect(page.locator('.ideas li')).toHaveText(['Climb the hill', 'Ask Old Tam', 'or anything you can think of!']);
   await expect(page.locator('#scene')).not.toContainText(/\b(null|false|undefined)\b/);
   if (shots) await page.screenshot({ path: `${shots}/story.png`, fullPage: true });
   table.dm(['scene', '--force'], scene2());
   await expect(page.getByRole('heading', { name: 'The toffee river' })).toBeVisible();
   await page.getByLabel('Scene', { exact: true }).selectOption('1');
-  await expect(page.getByText('The ground wobbles.')).toBeVisible();
+  await expect(page.locator('#scene')).toContainText('The ground wobbles.');
   await page.getByRole('button', { name: 'Back to now' }).click();
-  await expect(page.getByText('Pip slips and lands in toffee.')).toBeVisible();
+  await expect(page.locator('#scene')).toContainText('Pip slips and lands in toffee.');
 });
 
-test('US-004: type a turn, refresh, adjust hearts and items, send it once', async ({ page, table }) => {
+test('US-004: say what we do, as a hero or as everyone, once, and keep it through a refresh', async ({ page, table }) => {
   table.createCampaign();
-  await page.goto(table.url);
-  await pip(page).getByLabel('What did Pip do?').fill('Throws <b>jam</b> at the volcano');
-  await pip(page).getByRole('button', { name: 'Add a dice roll' }).click();
-  await expect(pip(page).getByLabel('Number on the dice')).toBeFocused();
-  await pip(page).getByLabel('Number on the dice').fill('25');
-  await pip(page).getByRole('button', { name: 'One heart less' }).click();
-  await pip(page).getByRole('button', { name: 'Remove Jam sandwich' }).click();
-  await pip(page).getByLabel('New item for Pip').fill('Shiny rock');
-  await pip(page).getByLabel('New item for Pip').press('Enter');
+  await sitDown(page, table);
+  await words(page).fill('Throws <b>jam</b> at the volcano');
+  await page.getByRole('button', { name: 'Pip', exact: true }).click();
   await page.reload();
-  await expect(pip(page).getByLabel('What did Pip do?')).toHaveValue('Throws <b>jam</b> at the volcano');
-  await expect(pip(page).locator('output')).toHaveText('9');
-  await expect(pip(page)).toContainText('Shiny rock');
-
-  await page.getByRole('button', { name: 'Send our turn' }).click();
-  await expect(page.getByRole('alert')).toContainText('a d20 can only show 1 to 20');
-  await pip(page).getByLabel('Number on the dice').fill('15');
-  if (shots) await page.screenshot({ path: `${shots}/turn.png`, fullPage: true });
-  await page.getByRole('button', { name: 'Send our turn' }).dblclick();
-  await expect(page.getByRole('heading', { name: 'Turn sent!' })).toBeVisible();
-  await expect(page.locator('.what-we-did')).toContainText('Throws <b>jam</b> at the volcano (rolled d20: 15)');
-  expect(table.turns()).toEqual(['001.json']);
-  const hero = (await table.state()).heroes[0];
-  expect(hero.hearts).toBe(9);
-  expect(hero.items).toEqual(['Rope', 'Shiny rock']);
+  await expect(words(page)).toHaveValue('Throws <b>jam</b> at the volcano');
+  await expect(page.getByRole('button', { name: 'Pip', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  table.script([{ wait: 500 }, '[Narrator] Splat.']);
+  await page.getByRole('button', { name: 'Send' }).dblclick();
+  await expect(page.locator('.bubble.players')).toHaveText('PipThrows <b>jam</b> at the volcano');
+  await expect(words(page)).toHaveValue('');
+  await expect(page.getByText('Splat.')).toBeVisible();
+  await words(page).pressSequentially('We run');
+  await words(page).press('Enter');
+  await expect(page.locator('.bubble.players').last()).toHaveText('EveryoneWe run');
+  await expect(page.locator('.bubble.players')).toHaveCount(2);
 });
 
-test('US-005: the DM reads the turn and the story moves on', async ({ page, table }) => {
+test('US-005: the DM hears what we said, changes the heroes and moves the story on', async ({ page, table }) => {
   table.createCampaign();
-  await page.goto(table.url);
-  await pip(page).getByLabel('What did Pip do?').fill('Slides down the hill');
-  await page.getByRole('button', { name: 'Send our turn' }).click();
-  await expect(page.getByText('Turn sent!')).toBeVisible();
-  const status = JSON.parse(table.dm(['status']).out);
-  expect(status.turn.heroes[0].did).toBe('Slides down the hill');
+  await sitDown(page, table);
   const next = scene2();
   next.heroUpdates[0].hearts = -10;
-  expect(table.dm(['scene'], next).ok).toBe(true);
+  table.script(['[Narrator] Whoops!', { tool: ['heroes', { updates: [{ id: 'luma', hearts: -3 }] }] }, { tool: ['scene', next] }, '[Narrator] Now what?']);
+  await say(page, 'Pip slides down the hill');
+  await expect(page.getByRole('heading', { name: 'The toffee river' })).toBeVisible();
+  expect(table.heard().filter((h) => h.said).at(-1).said).toContain('The family: Pip slides down the hill');
+  await expect(page.locator('.game-line')).toContainText(['Luma lost 3 hearts', 'New scene: The toffee river']);
   await expect(page.locator('.changes li')).toHaveText(['Pip lost 10 hearts', 'Pip got: Toffee boots', 'Pip no longer has: Rope']);
-  await expect(pip(page).getByLabel('What did Pip do?')).toHaveValue('');
-  await expect(pip(page).locator('output')).toHaveText('0');
+  await expect(pip(page)).toContainText('Knocked out!');
+  await expect(page.locator('[data-hero=luma]')).toContainText('7 of 10 hearts');
   await page.getByRole('button', { name: 'Heroes' }).click();
   await expect(page.locator('.sheet').first()).toContainText('Knocked out!');
 });
@@ -115,11 +117,14 @@ test('US-008: secrets never reach the browser', async ({ page, table }) => {
 
 test('US-004: fits a phone without sideways scrolling', async ({ page, table }) => {
   table.createCampaign();
+  table.tool('phase', { phase: 'fight', order: ['pip', 'luma', 'brock', 'A goose with a very long name indeed'] });
   await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto(table.url);
-  await expect(pip(page)).toBeVisible();
-  if (shots) await page.screenshot({ path: `${shots}/phone.png`, fullPage: true });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await sitDown(page, table);
+  for (const view of ['Story', 'Characters', 'Heroes']) {
+    await page.getByRole('button', { name: view, exact: true }).click();
+    if (shots) await page.screenshot({ path: `${shots}/phone-${view}.png`, fullPage: true });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), view).toBeLessThanOrEqual(375);
+  }
 });
 
 const pages = async (page) => (await page.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page\b/g).length;
@@ -219,28 +224,20 @@ test('US-010: a 25-piece jigsaw prints on one page with pieces big enough to cut
   expect(millimetres).toBeGreaterThan(20);
 });
 
-test('US-011: the meter moves as food is typed in, and after a delivery', async ({ page, table }) => {
+test('US-011: the meter moves when food is found, and after a delivery', async ({ page, table }) => {
   table.createCampaign();
   await page.goto(table.url);
   const meter = page.locator('#meter');
   await expect(meter).toContainText('Food Stone: 0 of 5');
   await expect(meter).toContainText('No stink roll needed');
-  for (const food of ['mouse', 'trout']) {
-    await pip(page).getByLabel('New item for Pip').fill(food);
-    await pip(page).getByRole('button', { name: 'Add food' }).click();
-  }
-  await expect(pip(page)).toContainText('Food: trout');
+  expect(table.tool('heroes', { updates: [{ id: 'pip', addItems: ['Food: mouse', 'Food: trout'] }] }).ok).toBe(true);
   await expect(meter).toContainText('Carrying 2');
   await expect(meter).toContainText('Stink: 2');
   await expect(meter).toContainText('You need more than 4');
-  await pip(page).getByLabel('What did Pip do?').fill('Runs home with dinner');
-  await page.getByRole('button', { name: 'Send our turn' }).click();
-  await expect(page.getByText('Turn sent!')).toBeVisible();
-  await expect(meter).toContainText('Stink: 2');
-  expect(table.dm(['scene'], { ...scene2(), heroUpdates: [], deliverFood: ['pip'] }).ok).toBe(true);
+  expect(table.tool('heroes', { updates: [{ id: 'pip', deliverFood: true }] }).ok).toBe(true);
   await expect(meter).toContainText('Food Stone: 2 of 5');
   await expect(meter).toContainText('Stink: 0');
-  await expect(page.locator('.changes li')).toHaveText(['You put 2 pieces of food on the Food Stone']);
+  await expect(page.locator('.game-line').last()).toContainText('You put 2 pieces of food on the Food Stone');
 });
 
 const setUpForest = (table, create = 'createCampaign') => {
@@ -331,31 +328,27 @@ test('US-014: a creature appears when a cat can see it, and the Maps page follow
   await expect(page.getByRole('status')).toContainText('Look out! Sleepy dog!');
 });
 
-test('US-014: moving on the map does not interrupt someone typing their turn', async ({ page, table }) => {
+test('US-014: moving on the map does not interrupt someone typing', async ({ page, table }) => {
   setUpForest(table);
-  await page.goto(table.url);
-  const box = pip(page).getByLabel('What did Pip do?');
-  await box.click();
+  await sitDown(page, table);
+  await words(page).click();
   await page.keyboard.type('Creeps al');
   const updated = page.waitForResponse(async (r) => r.url().endsWith('/api/state') && r.status() === 200);
   table.dm(['table', 'move', 'pip', 'H6']);
   await updated;
   await page.waitForTimeout(300);
-  await expect(box).toBeFocused();
+  await expect(words(page)).toBeFocused();
   await page.keyboard.type('ong');
-  await expect(box).toHaveValue('Creeps along');
+  await expect(words(page)).toHaveValue('Creeps along');
 });
 
 test('US-015: a cat loses a life, and the page says so', async ({ page, table }) => {
   table.createCats();
   await page.goto(table.url);
   await expect(pip(page)).toContainText('9 lives');
-  for (let n = 0; n < 6; n++) await pip(page).getByRole('button', { name: 'One heart less' }).click();
-  await expect(pip(page).getByText('At zero, Pip loses a life')).toBeVisible();
-  await pip(page).getByLabel('What did Pip do?').fill('Pokes a dragon');
-  if (shots) await page.screenshot({ path: `${shots}/cat-turn.png`, fullPage: true });
-  await page.getByRole('button', { name: 'Send our turn' }).click();
-  await expect(page.locator('.lost-life')).toHaveText('Pip lost a life and popped up somewhere safe with full hearts. 8 lives left.');
+  table.tool('heroes', { updates: [{ id: 'pip', hearts: -6 }] });
+  await expect(page.locator('.game-line')).toContainText('Pip lost a life and popped up somewhere safe with full hearts. 8 lives left.');
+  await expect(pip(page)).toContainText('8 lives');
   expect(table.dm(['scene'], { ...scene2(), heroUpdates: [{ id: 'luma', hearts: -6 }] }).ok).toBe(true);
   await expect(page.locator('.changes')).toContainText('Luma lost a life');
   await page.getByRole('button', { name: 'Heroes' }).click();
@@ -365,41 +358,34 @@ test('US-015: a cat loses a life, and the page says so', async ({ page, table })
   expect(await pages(page)).toBe(3);
 });
 
-test('US-016: a nap from the turn form, and yawning when there is none', async ({ page, table }) => {
+test('US-016: yawning shows, and a nap fixes it', async ({ page, table }) => {
   table.createCats();
-  for (let n = 0; n < 3; n++) table.dm(['scene', '--force'], { ...scene2(), heroUpdates: [] });
+  for (let n = 0; n < 3; n++) table.dm(['scene'], { ...scene2(), heroUpdates: [] });
   await page.goto(table.url);
   await expect(pip(page)).toContainText('Yawning! The DM takes 2 off every roll');
-  await pip(page).getByLabel('Take a cat nap').check();
-  await page.reload();
-  await expect(pip(page).getByLabel('Take a cat nap')).toBeChecked();
-  await page.getByRole('button', { name: 'Send our turn' }).click();
-  await expect(page.locator('.what-we-did')).toContainText('Took a cat nap.');
-  await page.getByRole('button', { name: 'Heroes' }).click();
-  await expect(page.locator('.sheet').first()).toContainText('Wide awake');
+  table.tool('heroes', { updates: [{ id: 'pip', nap: true }] });
+  await expect(pip(page)).toContainText('Wide awake');
+  await expect(page.locator('.game-line').last()).toContainText('Pip had a cat nap and woke up fresh');
 });
 
-test('US-016: sitting in a box fills the hearts, even ones already typed in, without interrupting', async ({ page, table, context }) => {
+test('US-016: sitting in a box fills the hearts, without interrupting someone typing', async ({ page, table, context }) => {
   setUpForest(table, 'createCats');
   expect(table.dm(['table', 'box', 'F2']).ok).toBe(true);
-  await page.goto(table.url);
-  for (let n = 0; n < 4; n++) await pip(page).getByRole('button', { name: 'One heart less' }).click();
-  await expect(pip(page).locator('output')).toHaveText('2');
-  await pip(page).getByLabel('New item for Pip').fill('Half a th');
-  await pip(page).getByLabel('What did Pip do?').pressSequentially('I see a b');
+  table.tool('heroes', { updates: [{ id: 'pip', hearts: -4 }] });
+  await sitDown(page, table);
+  await expect(pip(page)).toContainText('2 of 6 hearts');
+  await words(page).pressSequentially('I see a b');
   const board = await context.newPage();
   await board.goto(`${table.url}/table`);
   await expect(board.locator('.floor.box')).toHaveCount(1);
-  if (shots) await board.screenshot({ path: `${shots}/box.png` });
   await cat(board, 'pip').click();
   await board.mouse.click(...await spot(board, 5, 1));
   await expect(board.locator('#say')).toHaveText('If I fits, I sits! Pip has full hearts again.');
   await expect(board.locator('.floor.squashed')).toHaveCount(1);
-  await expect(pip(page).locator('output')).toHaveText('6');
-  await expect(pip(page).getByLabel('What did Pip do?')).toBeFocused();
+  await expect(pip(page)).toContainText('6 of 6 hearts');
+  await expect(words(page)).toBeFocused();
   await page.keyboard.type('ox');
-  await expect(pip(page).getByLabel('What did Pip do?')).toHaveValue('I see a box');
-  await expect(pip(page).getByLabel('New item for Pip')).toHaveValue('Half a th');
+  await expect(words(page)).toHaveValue('I see a box');
 });
 
 test('US-017: the secret code and the logic mystery each print on one A4 page', async ({ page, table }) => {
@@ -437,4 +423,194 @@ test('US-018: a hairball is announced on the story page and the table', async ({
   await expect(board.locator('.floor.hairball')).toHaveAttribute('data-square', 'E2');
   if (shots) await board.screenshot({ path: `${shots}/hairball.png` });
   await expect(page.locator('.hairball')).toContainText('Pip coughed one up');
+});
+
+test('US-019: bring the DM to the table, and see the reply as it is written', async ({ page, table }) => {
+  table.createCampaign();
+  table.script([{ slow: '[Narrator] The volcano goes burp, and then it goes burp again, much louder.\n[Old Tam] Run for it! Run as fast as your little legs can go!' }]);
+  await page.goto(table.url);
+  await page.getByRole('button', { name: 'Continue The Candy Volcano' }).click();
+  await expect(page.locator('.writing')).toContainText('The volcano goes');
+  await expect(page.locator('.bubble.dm:not(.writing)')).toHaveCount(0);
+  await expect(page.locator('#log .bubble.dm')).toContainText('little legs can go!');
+  await expect(page.locator('.writing')).toHaveCount(0);
+  const [scene, chat] = [await page.locator('#scene').boundingBox(), await page.locator('#chat').boundingBox()];
+  expect(chat.x).toBeGreaterThan(scene.x + scene.width - 1);
+  await page.reload();
+  await expect(page.locator('#log')).toContainText('Run for it!');
+  await table.restart({});
+  await expect(page.getByRole('button', { name: 'Continue The Candy Volcano' })).toBeVisible();
+  await expect(page.locator('#log')).toContainText('Run for it!');
+});
+
+test('US-019: the chat stays at the newest message, unless someone is reading back', async ({ page, table }) => {
+  table.createCampaign();
+  await sitDown(page, table);
+  const send = page.getByRole('button', { name: 'Send' });
+  const long = Array.from({ length: 12 }, (_, n) => `The goose tells part ${n} of a very long story about its pond.`).join(' ');
+  for (let n = 1; n <= 3; n++) {
+    table.script([{ slow: `[Narrator] ${long} The end of story ${n}.` }]);
+    await say(page, `Tell story ${n}`);
+    await expect(page.locator('.bubble.dm:not(.writing)').last()).toContainText(`story ${n}.`, { timeout: 15000 });
+  }
+  const fromEnd = () => page.locator('#log').evaluate((l) => l.scrollHeight - l.scrollTop - l.clientHeight);
+  expect(await fromEnd()).toBeLessThan(5);
+  expect((await send.boundingBox()).y + (await send.boundingBox()).height, 'Send is on the screen').toBeLessThanOrEqual(900);
+  await page.locator('#log').evaluate((l) => { l.scrollTop = 0; });
+  table.script(['[Narrator] Something new.']);
+  await expect(send).toBeEnabled();
+  await say(page, 'Hm');
+  await expect(page.locator('#log')).toContainText('Something new.');
+  expect(await page.locator('#log').evaluate((l) => l.scrollTop)).toBe(0);
+});
+
+test('US-019: when the DM stops, the page says why and can bring them back', async ({ page, table }) => {
+  table.createCampaign();
+  await sitDown(page, table);
+  table.script([{ fail: 'You have reached your limit' }]);
+  await say(page, 'We climb');
+  await expect(page.getByRole('alert').filter({ hasText: 'You have reached your limit' })).toBeVisible();
+  await expect(page.locator('.bubble.players')).toContainText('We climb');
+  await page.getByRole('button', { name: 'Bring the DM back' }).click();
+  await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled();
+});
+
+test('US-019: start a brand new campaign from the browser', async ({ page, table }) => {
+  const { scene, title, overview, heroes } = campaign();
+  table.script(['[Narrator] Where does it happen?'], [{ tool: ['new_campaign', { id: 'candy', title, overview, heroes, scene, secrets: SECRET }] }, '[Narrator] Off you go!']);
+  await page.goto(table.url);
+  await page.getByRole('button', { name: 'Start a new campaign' }).click();
+  await expect(page.getByRole('heading', { name: 'Planning a new story' })).toBeVisible();
+  await expect(page.getByText('Where does it happen?')).toBeVisible();
+  await page.getByLabel('What do you do?').fill('A volcano made of candy');
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(page.getByRole('heading', { name: 'Smoke on the hill' })).toBeVisible();
+  await expect(page.locator('#log')).toContainText('A volcano made of candy');
+  await expect(page.locator('#log')).toContainText('Off you go!');
+  await expect(page.locator('#who')).toContainText('Brock');
+});
+
+test('US-020: phases, turns and dice boxes', async ({ page, table }) => {
+  table.createCampaign();
+  await sitDown(page, table);
+  table.script([
+    { tool: ['phase', { phase: 'fight', order: ['luma', 'Goose', 'pip', 'brock'] }] },
+    { tool: ['ask_rolls', { rolls: [{ hero: 'luma', die: 20, why: 'to dodge the goose' }] }] }, '[Goose] HONK!']);
+  await say(page, 'Luma pokes the goose');
+  await expect(page.locator('#tags')).toContainText("Fight!Luma's turn");
+  await expect(page.locator('.order li')).toHaveText(['Luma', 'Goose', 'Pip', 'Brock']);
+  await expect(page.locator('.order [aria-current]')).toHaveText('Luma');
+  const roll = page.getByLabel('Luma Roll a d20 to dodge the goose');
+  await roll.fill('25');
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(page.locator('#say-note')).toHaveText('That dice can only show 1 to 20.');
+  await roll.fill('17');
+  if (shots) await page.screenshot({ path: `${shots}/fight.png` });
+  table.script([{ tool: ['phase', { phase: 'fight', turn: 'pip' }] }, '[Narrator] Dodged! Pip, what do you do?']);
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(page.locator('.bubble.players').last()).toHaveText('LumaLuma rolled 17 on a d20');
+  await expect(page.locator('#tags')).toContainText("Pip's turn");
+  await expect(roll).toHaveCount(0);
+  expect(table.heard().filter((h) => h.said).at(-1).said).toContain('Luma rolled 17 on a d20');
+  table.tool('phase', { phase: 'home' });
+  await expect(page.locator('#tags')).toHaveText('Happening nowAt home');
+});
+
+test('US-021: the Characters tab, with voices and a timeline of what was said', async ({ page, table }) => {
+  table.createCampaign();
+  await sitDown(page, table);
+  table.script([{ tool: ['character', { name: 'Goose', about: 'A very grumpy bird.', learned: ['Guards the pond'] }] }, '[Goose] HONK! My pond!\n[Narrator] She flaps about.\n[Old Tam] Oh dear.']);
+  await page.getByRole('button', { name: 'Luma', exact: true }).click();
+  await say(page, 'I ask the bird whose pond it is');
+  await expect(page.locator('#log')).toContainText('My pond!');
+  table.script(['[Narrator] The hill rumbles.']);
+  await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled();
+  await say(page, 'Brock climbs the hill');
+  await expect(page.locator('#log')).toContainText('The hill rumbles.');
+  await page.getByRole('button', { name: 'Characters' }).click();
+  await expect(page.locator('.character h2')).toHaveText(['Narrator', 'Old Tam', 'Goose']);
+  const goose = page.locator('[data-character=goose]');
+  await expect(goose).toContainText('Guards the pond');
+  await goose.getByText('Everything that happened with Goose (1)').click();
+  const entry = goose.locator('.timeline li');
+  await expect(entry).toContainText('With Luma');
+  await expect(entry.locator('.when')).toContainText(/\d{2} [A-Z][a-z]{2} \d{4}, \d+:\d{2}/);
+  await expect(entry.locator('.bubble.players')).toContainText('I ask the bird whose pond it is');
+  await expect(entry.locator('.bubble.players .speak')).toHaveCount(0);
+  await expect(entry).toContainText('She flaps about.');
+  await expect(entry).not.toContainText('Oh dear');
+  const tam = page.locator('[data-character=old-tam]');
+  await expect(tam.locator('summary')).toContainText('(2)'); // the opening scene, and just now
+  if (shots) await page.screenshot({ path: `${shots}/characters.png`, fullPage: true });
+
+  // Information in the narrator's voice, speech in their own, and "Hello" when it changes.
+  const before = table.spoken().length;
+  for (const button of await entry.locator('.speak').all()) {
+    await button.click();
+    await expect(button).toHaveAccessibleName('Read this aloud', { timeout: 5000 });
+  }
+  const { characters } = await table.state();
+  const voice = (id) => characters.find((c) => c.id === id).voice;
+  expect(table.spoken().slice(before)).toEqual([{ voice: voice('goose'), text: 'HONK! My pond!' }, { voice: voice('narrator'), text: 'She flaps about.' }]);
+  await goose.getByLabel('Voice for Goose').selectOption('am_santa');
+  await expect.poll(() => table.spoken().at(-1)).toEqual({ voice: 'am_santa', text: 'Hello!' });
+  await page.locator('[data-character=narrator]').getByLabel('Voice for Narrator').selectOption('bm_lewis');
+  await expect.poll(() => table.spoken().at(-1)).toEqual({ voice: 'bm_lewis', text: 'Hello!' });
+  await page.reload();
+  await page.getByRole('button', { name: 'Characters' }).click();
+  await expect(goose.getByLabel('Voice for Goose')).toHaveValue('am_santa');
+});
+
+test('US-006: speaker buttons start and stop, and players have none', async ({ page, table }) => {
+  table.createCampaign();
+  publish(table, 'puzzle', 'sardine', logic());
+  table.script(['[Narrator] First there was a rumble that went on and on and on for a very long time. Then there was another rumble, which was even longer than the first one. Then it all went quiet.\n[Old Tam] Oh dear.']);
+  await sitDown(page, table);
+  await say(page, 'Pip waves');
+  await expect(page.locator('.bubble.players')).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(table.spoken(), 'nothing reads itself out').toEqual([]);
+  await expect(page.locator('.bubble.players .speak')).toHaveCount(0);
+
+  const button = page.locator('.bubble.dm .speak').first();
+  await button.click();
+  await expect(button).toHaveAccessibleName('Stop reading');
+  await button.click();
+  await expect(button).toHaveAccessibleName('Read this aloud');
+  await page.waitForTimeout(1500);
+  expect(table.spoken().length, 'stopped before the end').toBeLessThan(4);
+  // Starting another stops the first, and it runs to the end by itself.
+  await button.click();
+  await expect(button).toHaveAccessibleName('Stop reading');
+  const scene = page.getByRole('button', { name: 'Read the whole scene aloud' });
+  await scene.click();
+  await expect(button).toHaveAccessibleName('Read this aloud');
+  await expect.poll(() => table.spoken().at(-1).text).toBe('Not again!');
+  await expect(scene).toHaveAccessibleName('Read the whole scene aloud', { timeout: 8000 });
+  await page.getByRole('button', { name: 'Puzzles' }).click();
+  await page.locator('[data-puzzle=sardine] ol .speak').first().click();
+  await expect.poll(() => table.spoken().at(-1).text).toBe('Dot cannot stand fish or cheese.');
+});
+
+test('US-009: a backup button that says when it was last done', async ({ page, table }) => {
+  table.createCampaign();
+  await page.goto(table.url);
+  await expect(page.getByRole('button', { name: 'Back up now' })).toHaveCount(0);
+  const git = (...args) => execFileSync('git', ['-C', table.base, ...args]);
+  const remote = path.join(table.base, 'remote.git');
+  execFileSync('git', ['init', '-q', '--bare', '-b', 'main', remote]);
+  execFileSync('git', ['init', '-q', '-b', 'main', table.base]);
+  git('config', 'user.name', 'Test');
+  git('config', 'user.email', 'test@example.com');
+  git('remote', 'add', 'origin', remote);
+  fs.mkdirSync(path.join(table.base, 'scripts'));
+  fs.copyFileSync(path.join(import.meta.dirname, '../../scripts/backup.sh'), path.join(table.base, 'scripts/backup.sh'));
+  await page.reload();
+  await expect(page.locator('#backup')).toContainText('There is new progress to back up.');
+  await page.getByRole('button', { name: 'Back up now' }).click();
+  await expect(page.locator('#backup')).toContainText(/Last backed up \d{2} [A-Z][a-z]{2} \d{4}.*Everything is backed up\./);
+  expect(String(execFileSync('git', ['-C', remote, 'ls-tree', '-r', '--name-only', 'main']))).toContain('campaigns/candy/heroes.json');
+  fs.renameSync(remote, `${remote}.away`);
+  await page.getByRole('button', { name: 'Back up now' }).click();
+  await expect(page.locator('#backup')).toContainText('The backup did not work.');
 });

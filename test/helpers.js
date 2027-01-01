@@ -39,8 +39,16 @@ export const scene2 = () => ({
 
 export class Table {
   constructor() {
-    this.dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dnd-table-'));
-    this.env = { ...process.env, DND_CAMPAIGNS: this.dir, PORT: '0', DND_HAIRBALLS: '0' };
+    this.base = fs.mkdtempSync(path.join(os.tmpdir(), 'dnd-table-'));
+    this.dir = path.join(this.base, 'campaigns');
+    fs.mkdirSync(this.dir);
+    const file = (name) => path.join(this.base, name);
+    this.env = {
+      ...process.env, DND_CAMPAIGNS: this.dir, PORT: '0', DND_HAIRBALLS: '0',
+      DND_CLAUDE: path.join(import.meta.dirname, 'fake-claude.js'), DND_SCRIPT: file('script.json'), DND_HEARD: file('heard.jsonl'),
+      DND_VOICE_WORKER: path.join(import.meta.dirname, 'fake-voice-worker.js'), DND_SPOKEN: file('spoken.jsonl'),
+    };
+    this.script();
   }
 
   async start() {
@@ -64,7 +72,7 @@ export class Table {
 
   async close() {
     await this.stop();
-    fs.rmSync(this.dir, { recursive: true });
+    fs.rmSync(this.base, { recursive: true });
   }
 
   dm(args, input) {
@@ -99,25 +107,66 @@ export class Table {
     return fetch(`${this.url}/api/table`).then((r) => r.json());
   }
 
-  turns() {
-    const dir = path.join(this.dir, 'candy', 'turns');
-    return fs.existsSync(dir) ? fs.readdirSync(dir) : [];
+  // What the stand-in DM will do, one list for each time it is spoken to.
+  script(...turns) {
+    fs.writeFileSync(this.env.DND_SCRIPT, JSON.stringify(turns));
+  }
+
+  #lines(file) {
+    return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
+  }
+
+  // What the DM was told, and what its tools answered.
+  heard() {
+    return this.#lines(this.env.DND_HEARD);
+  }
+
+  spoken() {
+    return this.#lines(this.env.DND_SPOKEN);
+  }
+
+  // One of the live DM's tools, spoken to the way Claude Code does it.
+  tool(name, input = {}) {
+    const call = { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: input } };
+    const r = spawnSync(process.execPath, ['scripts/dm-tools.js'], { cwd: root, env: this.env, encoding: 'utf8', input: `${JSON.stringify(call)}\n` });
+    const { result } = JSON.parse(r.stdout);
+    return { ok: !result.isError, text: result.content[0].text };
+  }
+
+  chat(after = 0) {
+    return fetch(`${this.url}/api/chat?after=${after}`).then((r) => r.json());
+  }
+
+  post(url, body, type = 'application/json') {
+    return fetch(`${this.url}${url}`, { method: 'POST', headers: { 'Content-Type': type }, body: JSON.stringify(body) });
+  }
+
+  // Waits for the DM to finish talking.
+  async quiet() {
+    for (let n = 0; n < 200; n++) {
+      const chat = await this.chat();
+      if (chat.dm.status !== 'thinking') return chat;
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    throw new Error('the DM never stopped talking');
+  }
+
+  async sitDown(body = { campaign: 'candy' }) {
+    const r = await this.post('/api/dm', body);
+    if (!r.ok) throw new Error(await r.text());
+    return this.quiet();
   }
 
   state() {
     return fetch(`${this.url}/api/state`).then((r) => r.json());
   }
 
-  send(body, type = 'application/json') {
-    return fetch(`${this.url}/api/turn`, { method: 'POST', headers: { 'Content-Type': type }, body: JSON.stringify(body) });
+  send(body, type) {
+    return this.post('/api/say', body, type);
   }
 }
 
-export const turn = (over = {}) => ({
-  campaign: 'candy', scene: 1, submissionId: 'submission-1', note: '',
-  heroes: ['pip', 'luma', 'brock'].map((id) => ({ id, did: `${id} runs`, rolls: [{ die: 20, result: 14 }], hearts: 10, items: ['Rope', 'Jam sandwich'] })),
-  ...over,
-});
+export const message = (over = {}) => ({ campaign: 'candy', messageId: 'message-0001', who: [], text: 'We climb the hill', rolls: [], ...over });
 
 export const MAP_SECRET = 'A DOG SLEEPS HERE';
 export const map = () => ({

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { Table, SECRET, MAP_SECRET, campaign, code, forest, jigsaw, logic, map, scene2, tiles, turn, wordSearch } from './helpers.js';
+import { Table, SECRET, MAP_SECRET, campaign, code, forest, jigsaw, logic, map, message, scene2, tiles, wordSearch } from './helpers.js';
 
 let table;
 beforeEach(async () => { table = await new Table().start(); });
@@ -19,72 +19,81 @@ const rawGet = (path) => new Promise((resolve, reject) => {
 });
 
 test('with no campaign the state says so', async () => {
-  assert.deepEqual(await table.state(), { campaign: null });
-  assert.equal((await table.send(turn())).status, 409);
+  const state = await table.state();
+  assert.deepEqual([state.campaign, state.campaigns, state.planning], [null, [], false]);
+  assert.equal((await table.send(message())).status, 409);
 });
 
-test('US-004: the same submission twice is one turn, a different one is refused', async () => {
+const said = async () => (await table.chat()).messages.filter((m) => m.from === 'players');
+
+test('US-004: the same message twice is said once, and the DM answers once', async () => {
   table.createCampaign();
-  assert.equal((await table.send(turn())).status, 200);
-  const again = await table.send(turn());
+  await table.sitDown();
+  assert.equal((await table.send(message())).status, 200);
+  await table.quiet();
+  const again = await table.send(message());
   assert.equal(again.status, 200);
   assert.equal((await again.json()).repeated, true);
-  assert.equal((await table.send(turn({ submissionId: 'submission-2' }))).status, 409);
-  assert.deepEqual(table.turns(), ['001.json']);
+  assert.equal((await said()).length, 1);
+  assert.equal(table.heard().filter((h) => h.said).length, 2, 'the welcome and one answer');
 });
 
-test('US-004: two devices sending at once make one turn', async () => {
+test('US-004: two devices sending at once cannot confuse the DM', async () => {
   table.createCampaign();
-  const all = await Promise.all([1, 2, 3, 4, 5].map((n) => table.send(turn({ submissionId: `submission-${n}` }))));
+  await table.sitDown();
+  table.script(['[Narrator] One at a time!', { wait: 300 }]);
+  const all = await Promise.all([1, 2, 3, 4, 5].map((n) => table.send(message({ messageId: `message-000${n}` }))));
   assert.deepEqual(all.map((r) => r.status).sort(), [200, 409, 409, 409, 409]);
-  assert.deepEqual(table.turns(), ['001.json']);
+  assert.equal((await said()).length, 1);
 });
 
-test('US-004: impossible turns are refused and change nothing', async () => {
+test('US-004, US-020: impossible messages and rolls are refused and change nothing', async () => {
   table.createCampaign();
-  const bad = (change) => { const t = turn(); change(t.heroes[0], t); return t; };
+  await table.sitDown();
+  const roll = (over) => message({ rolls: [{ hero: 'pip', die: 20, result: 14, ...over }] });
   const cases = [
-    bad((h) => { h.rolls = [{ die: 20, result: 21 }]; }),
-    bad((h) => { h.rolls = [{ die: 7, result: 3 }]; }),
-    bad((h) => { h.hearts = 11; }),
-    bad((h) => { h.hearts = -1; }),
-    bad((h) => { h.items = [42]; }),
-    bad((h, t) => { t.heroes.pop(); }),
-    bad((h, t) => { for (const x of t.heroes) x.did = ' '; }),
-    null,
+    roll({ result: 21 }), roll({ result: 0 }), roll({ result: 1.5 }), roll({ die: 7, result: 3 }), roll({ hero: 'nobody' }),
+    message({ who: ['nobody'] }), message({ who: ['pip', 'pip'] }), message({ text: '  ' }), message({ text: 'x'.repeat(4001) }), message({ messageId: undefined }),
+    message({ campaign: 'other' }), message({ secret: 'x' }), null,
   ];
-  const before = await table.state();
   for (const body of cases) assert.ok([400, 409].includes((await table.send(body)).status), JSON.stringify(body));
-  assert.equal((await table.send(turn(), 'text/plain')).status, 400);
-  assert.deepEqual(await table.state(), before);
-  assert.deepEqual(table.turns(), []);
+  assert.equal((await table.send(message(), 'text/plain')).status, 400);
+  assert.deepEqual(await said(), []);
 });
 
-test('US-005: story changes are applied on top of what the players changed', async () => {
+test('US-005: changes in the chat and in a scene add up, and the players are told', async () => {
   table.createCampaign();
-  const t = turn();
-  t.heroes[0].hearts = 7;
-  await table.send(t);
-  assert.ok(table.dm(['scene'], scene2()).ok);
-  const pip = (await table.state()).heroes[0];
-  assert.equal(pip.hearts, 5);
-  assert.deepEqual(pip.items, ['Jam sandwich', 'Toffee boots']);
+  assert.ok(table.tool('heroes', { updates: [{ id: 'pip', hearts: -3 }] }).ok);
+  assert.ok(table.tool('scene', scene2()).ok);
+  const state = await table.state();
+  assert.equal(state.heroes[0].hearts, 5);
+  assert.deepEqual(state.heroes[0].items, ['Jam sandwich', 'Toffee boots']);
+  assert.deepEqual(state.scenes[1].changes, ['Pip lost 2 hearts', 'Pip got: Toffee boots', 'Pip no longer has: Rope']);
+  const { messages } = await table.chat();
+  assert.deepEqual(messages.map((m) => m.lines ?? m.title), [['Pip lost 3 hearts'], 'The toffee river']);
+});
+
+test('US-005: changes that make no sense are refused, and the DM is told why', async () => {
+  table.createCampaign();
+  const before = await table.state();
+  for (const [updates, why] of [
+    [[{ id: 'pip', removeItems: ['Crown'] }], /does not have "Crown"/],
+    [[{ id: 'nobody', hearts: 1 }], /unknown hero/],
+    [[{ id: 'pip', nap: true }], /not a cat/],
+    [[{ id: 'pip', hearts: 0 }], /changes nothing/],
+  ]) {
+    const r = table.tool('heroes', { updates });
+    assert.equal(r.ok, false);
+    assert.match(r.text, why);
+  }
+  assert.deepEqual(await table.state(), before);
 });
 
 test('US-005: hearts stop at zero and at the maximum', async () => {
   table.createCampaign();
-  await table.send(turn());
   assert.ok(table.dm(['scene'], { ...scene2(), heroUpdates: [{ id: 'pip', hearts: -99 }, { id: 'luma', hearts: 99 }] }).ok);
   const { heroes } = await table.state();
   assert.deepEqual(heroes.map((h) => h.hearts), [0, 10, 10]);
-});
-
-test('US-005: the DM cannot continue before the turn is sent, unless forced', async () => {
-  table.createCampaign();
-  assert.equal(table.dm(['scene'], scene2()).ok, false);
-  assert.equal((await table.state()).scenes.length, 1);
-  assert.ok(table.dm(['scene', '--force'], scene2()).ok);
-  assert.equal((await table.send(turn())).status, 409);
 });
 
 test('US-002: heroes need 2 to 4 moves and all six abilities', () => {
@@ -195,17 +204,14 @@ test('US-007: a maze always has a way through', () => {
 
 test('US-011: delivering food empties the chosen sacks, adds up, and magic hides stink', async () => {
   table.createCampaign();
-  const t = turn();
-  t.heroes[0].items = ['Rope', 'Food: mouse', 'food: trout'];
-  t.heroes[1].items = ['Food: berries'];
-  await table.send(t);
+  assert.ok(table.tool('heroes', { updates: [{ id: 'pip', addItems: ['Food: mouse', 'food: trout'], removeItems: ['Jam sandwich'] }, { id: 'luma', addItems: ['Food: berries'], removeItems: ['Rope', 'Jam sandwich'] }] }).ok);
   const r = table.dm(['scene'], { ...scene2(), heroUpdates: [{ id: 'pip', addItems: ['Food: crumpet'] }], deliverFood: ['pip'], stinkShield: 3 });
   assert.ok(r.ok, r.err);
   const state = await table.state();
   assert.deepEqual(state.food, { goal: 5, delivered: 3, stinkShield: 3 });
   assert.deepEqual(state.heroes.map((h) => h.items), [['Rope'], ['Food: berries'], ['Rope', 'Jam sandwich']]);
   assert.equal(state.scenes[1].delivered, 3);
-  assert.ok(table.dm(['scene', '--force'], { ...scene2(), heroUpdates: [], deliverFood: ['luma'] }).ok);
+  assert.ok(table.tool('heroes', { updates: [{ id: 'luma', deliverFood: true }] }).ok);
   assert.deepEqual((await table.state()).food, { goal: 5, delivered: 4, stinkShield: 3 });
 });
 
@@ -334,13 +340,6 @@ test('US-013: the DM and the players moving at once lose nothing', async () => {
   assert.equal(fs.existsSync(path.join(table.dir, 'candy/dm/table.json.lock')), false);
 });
 
-// A turn for the cats, with changes to Pip's part.
-const catTurn = (pip = {}, over = {}) => {
-  const t = turn(over);
-  t.heroes.forEach((h) => { h.hearts = 6; });
-  Object.assign(t.heroes[0], pip);
-  return t;
-};
 const pipNow = async () => (await table.state()).heroes[0];
 
 test('US-015: at zero hearts a cat loses one life, drops its food and wakes at the safe spot', async () => {
@@ -348,20 +347,16 @@ test('US-015: at zero hearts a cat loses one life, drops its food and wakes at t
   assert.ok(table.dm(['map', 'forest'], forest()).ok);
   assert.ok(table.dm(['table', 'show', 'forest', 'B2']).ok);
   await table.move('pip', 5, 1);
-  await table.send(catTurn({ hearts: 0, items: ['Rope', 'Food: mouse', 'Food: trout'] }));
+  assert.ok(table.tool('heroes', { updates: [{ id: 'pip', hearts: -6, addItems: ['Food: mouse', 'Food: trout'], removeItems: ['Jam sandwich'] }] }).ok);
   const pip = await pipNow();
   assert.deepEqual([pip.lives, pip.hearts, pip.items], [8, 6, ['Rope']]);
-  assert.deepEqual((await table.state()).scenes[0].turn.lostLives, [{ id: 'pip', lives: 8, food: 2 }]);
+  assert.ok((await table.chat()).messages[0].lines.includes('Pip lost a life and popped up somewhere safe with full hearts. 8 lives left. Dropped 2 food.'));
   const at = (await table.board()).heroes.find((h) => h.id === 'pip');
   assert.deepEqual([at.x, at.y], [1, 1]);
-  // Sent twice is still one life.
-  await table.send(catTurn({ hearts: 0 }));
-  assert.equal((await pipNow()).lives, 8);
 });
 
 test('US-015: the story can cost a life too, and on the last life a cat is knocked out and can be helped up', async () => {
   table.createCats();
-  await table.send(catTurn());
   const hurt = (over) => ({ ...scene2(), heroUpdates: [{ id: 'pip', ...over }] });
   assert.ok(table.dm(['scene'], hurt({ hearts: -99 })).ok);
   assert.deepEqual([(await pipNow()).lives, (await pipNow()).hearts], [8, 6]);
@@ -375,12 +370,8 @@ test('US-015: the story can cost a life too, and on the last life a cat is knock
 
 test('US-015: heroes who are not cats have no lives, naps or sleepiness', async () => {
   table.createCampaign();
-  const t = turn();
-  t.heroes[0].nap = true;
-  assert.equal((await table.send(t)).status, 400);
-  delete t.heroes[0].nap;
-  t.heroes[0].hearts = 0;
-  assert.equal((await table.send(t)).status, 200);
+  assert.equal(table.tool('heroes', { updates: [{ id: 'pip', nap: true }] }).ok, false);
+  assert.ok(table.tool('heroes', { updates: [{ id: 'pip', hearts: -10 }] }).ok);
   assert.ok(table.dm(['scene'], { ...scene2(), heroUpdates: [] }).ok);
   const pip = await pipNow();
   assert.deepEqual([pip.hearts, pip.lives, pip.sleepy], [0, undefined, undefined]);
@@ -394,13 +385,13 @@ test('US-016: cats get sleepier each scene up to 3, and a nap fixes it', async (
     assert.ok(table.dm(['scene', '--force'], calm).ok);
     assert.equal((await pipNow()).sleepy, Math.min(3, n));
   }
-  await table.send(catTurn({ hearts: 3, nap: true, did: '' }, { scene: 5 }));
+  const nap = (hearts) => assert.ok(table.tool('heroes', { updates: [{ id: 'pip', hearts, nap: true }] }).ok);
+  nap(-3);
   assert.deepEqual([(await pipNow()).sleepy, (await pipNow()).hearts], [0, 5]);
   assert.ok(table.dm(['scene'], calm).ok);
-  const { heroes } = await table.state();
-  assert.deepEqual(heroes.map((h) => h.sleepy), [0, 3, 3]);
+  assert.deepEqual((await table.state()).heroes.map((h) => h.sleepy), [1, 3, 3]);
   // Two hearts, but never more than full.
-  await table.send(catTurn({ hearts: 5, nap: true }, { scene: 6, submissionId: 'submission-6' }));
+  nap(0);
   assert.equal((await pipNow()).hearts, 6);
 });
 
@@ -475,23 +466,28 @@ test('US-018: one hairball a scene at most, and only the DM knows if it is stran
   assert.deepEqual((await table.board()).hairball, { scene: 1, hero: 'luma', x: 4, y: 1 });
   await table.move('pip', 5, 1);
   assert.equal((await table.board()).hairball.hero, 'luma');
-  await table.send(catTurn());
+  await table.sitDown();
+  await table.send(message());
+  await table.quiet();
   const state = await table.state();
   assert.equal(state.scenes[0].hairball, 'luma');
-  assert.ok(!JSON.stringify([state, await table.board()]).includes('strange'));
+  assert.ok(!JSON.stringify([state, await table.board(), await table.chat()]).includes('strange'));
   assert.equal(typeof JSON.parse(table.dm(['status']).out).hairball.strange, 'boolean');
   assert.ok(table.dm(['scene'], { ...scene2(), heroUpdates: [] }).ok);
   assert.equal((await table.board()).hairball, null);
-  await table.send(catTurn({}, { scene: 2, submissionId: 'submission-2' }));
+  assert.match(table.heard().at(-1).said, /"hairballThisScene":\{"hero":"luma","strange":(true|false)\}/, 'the DM is told');
+  await table.send(message({ messageId: 'message-0002' }));
   assert.ok((await table.state()).scenes[1].hairball);
 });
 
 test('US-018: hairballs happen sometimes, not always', async () => {
   table.createCats();
   await table.restart({ DND_HAIRBALLS: '0.5' });
+  await table.sitDown();
   for (let n = 1; n <= 30; n++) {
-    assert.equal((await table.send(catTurn({}, { scene: n, submissionId: `submission-${n}` }))).status, 200);
-    assert.ok(table.dm(['scene'], { ...scene2(), heroUpdates: [] }).ok);
+    table.script([{ tool: ['scene', { ...scene2(), heroUpdates: [] }] }, '[Narrator] On you go.']);
+    assert.equal((await table.send(message({ messageId: `message-${n}-long` }))).status, 200);
+    await table.quiet();
   }
   const made = Object.values(JSON.parse(fs.readFileSync(path.join(table.dir, 'candy/dm/hairballs.json'), 'utf8')));
   assert.ok(made.length > 0 && made.length < 30, String(made.length));
