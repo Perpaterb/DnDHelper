@@ -13,15 +13,20 @@
     <h1 id="campaign-title">Story Table</h1>
     <nav aria-label="Pages">
       <button type="button" data-view="story" aria-pressed="true">Story</button>
+      <button type="button" data-view="maps" aria-pressed="false">Maps</button>
+      <button type="button" data-view="puzzles" aria-pressed="false">Puzzles</button>
       <button type="button" data-view="heroes" aria-pressed="false">Heroes</button>
     </nav>
   </header>
   <p id="offline" role="status" hidden>Lost touch with the story computer. Trying again. What you typed is safe.</p>
   <main>
     <div id="view-story">
+      <section id="meter" aria-label="Food and stink"></section>
       <article id="scene" aria-live="polite"></article>
       <section id="turn" aria-label="Our turn"></section>
     </div>
+    <div id="view-maps" hidden></div>
+    <div id="view-puzzles" hidden></div>
     <div id="view-heroes" hidden></div>
   </main>
 </body>

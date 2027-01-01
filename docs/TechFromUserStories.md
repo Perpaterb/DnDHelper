@@ -3,9 +3,9 @@
 One entry per story: what was built and where.
 
 ## Overall shape
-Files on disk link the DM (terminal) and the web UI. Node, no database, no runtime dependencies.
+Files on disk link the DM (terminal) and the web UI. Node, no database, no runtime dependencies for playing. Drawing maps and jigsaws uses Chrome through the Playwright dev dependency.
 
-- `campaigns/`: `active.json`, then per campaign `campaign.json`, `heroes.json`, `scenes/NNN.json`, `turns/NNN.json` and `dm/` (secrets and story notes, never served).
+- `campaigns/`: `active.json`, then per campaign `campaign.json`, `heroes.json`, `scenes/NNN.json`, `turns/NNN.json`, `maps/`, `puzzles/` and `dm/` (secrets and story notes, never served).
 - `lib/store.js`: all reading, writing and validation. Used by both the server and the DM command.
 - `server.js`: serves three fixed pages, `GET /api/state` and `POST /api/turn`. No login: anyone on the home network can use it.
 - Tests: `test/api.test.js` (HTTP and command line), `test/e2e/` (real Chrome), `test/helpers.js`. `scripts/smoke.sh` checks a running copy, and `scripts/story-coverage.js` reports stories without an end-to-end test.
@@ -33,10 +33,16 @@ Form in `public/app.js`, draft kept in the browser's localStorage. `submitTurn` 
 Not started.
 
 ## US-007: Maps for Tableslayer
-Not started.
+`lib/map.js` draws rows of letters plus objects and labels as SVG, and Chrome turns it into a PNG at 80 pixels a square. `lib/maze.js` makes mazes, and `lib/random.js` keeps drawings repeatable. `validateMap` in `lib/store.js` separates secrets from the drawing, so the drawing code never receives them. Commands: `map` and `maze` in `scripts/dm.js`. Uploading to Tableslayer is by hand, as no API is documented.
 
 ## US-008: The parent gets to play too
 The server can only serve a fixed list of files, and scenes with unknown fields are refused. Secrets live in `campaigns/<name>/dm/`.
 
 ## US-009: Everything backed up
 `scripts/backup.sh` commits only `campaigns/` and pushes. Tested in `test/e2e/backup.spec.js` against a temporary remote.
+
+## US-010: Printable puzzles
+`lib/puzzles.js` makes each puzzle in two halves. The shown half goes to `puzzles/`, the answer to `dm/puzzles/`. Drawn and printed by `public/app.js` and `public/style.css`. A jigsaw's whole picture can be opened by typing its address, as the page needs it to draw the pieces. Command: `puzzle` in `scripts/dm.js`.
+
+## US-011: Food and stink meter
+Food is any item starting with "Food:". Goal, total delivered and stink shield live in `campaign.json`. Scenes can deliver food and change the shield (`publishScene` in `lib/store.js`). The meter in `public/app.js` counts the turn being typed. Command: `food` in `scripts/dm.js`.

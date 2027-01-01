@@ -56,6 +56,11 @@ async function handle(req, res) {
     if (req.headers['if-none-match'] === etag) return send(res, 304, '', { ETag: etag });
     return send(res, 200, body, { ETag: etag });
   }
+  const picture = /^\/(maps|puzzles)\/([a-z0-9-]+)\.png$/.exec(url);
+  if (req.method === 'GET' && picture) {
+    const png = store.picture(picture[1], picture[2]);
+    if (png) return send(res, 200, png, { 'Content-Type': 'image/png' });
+  }
   if (req.method === 'POST' && url === '/api/turn') {
     return send(res, 200, store.submitTurn(await readJson(req)));
   }

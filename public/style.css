@@ -20,7 +20,7 @@ button, select, input, textarea { font: inherit; color: inherit; border: 2px sol
 button, select { min-height: 44px; cursor: pointer; }
 button:hover { background: var(--soft); }
 :focus-visible { outline: 3px solid #1f6fd1; outline-offset: 2px; }
-nav { display: flex; gap: .5rem; }
+nav { display: flex; flex-wrap: wrap; gap: .5rem; }
 nav button { color: #fff; background: transparent; }
 nav button:hover { background: #2d4049; }
 nav button[aria-pressed="true"] { background: var(--lantern); border-color: var(--lantern); color: var(--night); font-weight: bold; }
@@ -81,14 +81,51 @@ legend { font: bold 1.25rem Georgia, serif; padding: 0 .4rem; }
 .move { margin-top: .6rem; }
 .dice { font-weight: bold; }
 
+#meter { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: .75rem; }
+#meter:empty { display: none; }
+#meter > div { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; padding: .7rem 1.1rem; background: var(--soft); border-radius: 10px; }
+#meter strong { font-size: 1.2rem; }
+progress { flex: 1; min-width: 6rem; height: 1.1rem; accent-color: #b0720c; }
+#meter .stink[data-level="some"] { background: #e9e6a6; }
+#meter .stink[data-level="lots"] { background: #c9d65c; }
+
+#view-maps { display: grid; gap: 2.5rem; max-width: 1500px; margin: auto; }
+figure { margin: 0; }
+figcaption { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; margin-bottom: .75rem; }
+figure img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.button { display: inline-block; padding: .6rem .9rem; border-radius: 8px; background: var(--lantern); color: var(--night); font-weight: bold; text-decoration: none; }
+.button:hover { background: #ffc956; }
+
+#view-puzzles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1.5rem; align-items: start; max-width: 1500px; margin: auto; }
+.puzzle { min-width: 0; padding: 1.25rem; background: #fff; border-radius: 12px; }
+.puzzle .print { margin-top: .75rem; }
+.grid { width: 100%; max-width: 34rem; table-layout: fixed; border-collapse: collapse; }
+.grid td { padding: .15rem 0; text-align: center; font: bold clamp(1rem, 4.5vw, 1.45rem) "Courier New", monospace; }
+.words { display: flex; flex-wrap: wrap; gap: .3rem 1.3rem; padding: 0; list-style: none; font-weight: bold; }
+.tiles { padding-left: 1.3rem; }
+.tiles li { margin-bottom: 1.4rem; }
+.tiles p { margin: .3rem 0; }
+.row { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
+.tile, .slot { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 2px solid #84938f; border-radius: 5px; font: bold 1.5rem Georgia, serif; }
+.tile { background: #f1dfb4; border-color: #8a6a2b; }
+.slot { border-style: dashed; }
+.jigsaw { display: block; width: 100%; max-height: 80vh; }
+
 @media (max-width: 900px) { #view-story { grid-template-columns: minmax(0, 1fr); } }
 
 @media print {
   @page { size: A4; margin: 14mm; }
   :root { font-size: 15px; background: #fff; }
-  header, #view-story, .print, #offline { display: none !important; }
+  header, .print, .button, #offline, #turn, .scene-bar, body.print-one .puzzle:not(.printing) { display: none !important; }
   main { padding: 0; }
-  #view-heroes, #view-heroes[hidden] { display: block !important; }
+  #view-story, #view-heroes, #view-puzzles, #view-maps { display: block; }
+  .puzzle { padding: 0; break-after: page; break-inside: avoid; }
+  .puzzle:last-child, .puzzle.printing { break-after: auto; }
+  .grid { max-width: none; }
+  .grid td { font-size: 24px; padding: 4px 0; }
+  .tile { background: none; }
+  .jigsaw { height: 215mm; max-height: none; }
+  figure { break-inside: avoid; }
   .sheet { border-radius: 0; padding: 1rem 0; break-after: page; }
   .sheet:last-child { break-after: auto; }
   .abilities div { border: 1px solid #84938f; }

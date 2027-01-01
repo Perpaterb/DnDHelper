@@ -52,8 +52,9 @@ As the parent, I want the computer to read the story, so that I can share the DM
 ## US-007: Maps for Tableslayer
 As a family, we want our map ideas turned into images for the table.
 - [ ] A description, sketch or photo becomes a gridless top-down PNG
-- [ ] A player-safe version has no secrets marked on it
-- [ ] Maps can be downloaded from the web UI
+  - Partial: maps drawn from a description work. No sketch or photo has been tried yet.
+- [x] A player-safe version has no secrets marked on it
+- [x] Maps can be downloaded from the web UI
 
 ## US-008: The parent gets to play too
 As the parent, I want the secrets kept from me, so that I can be surprised as well.
@@ -70,15 +71,15 @@ As a family, we want the app, campaigns and progress always saved on GitHub, so 
 
 ## US-010: Printable puzzles
 As the kids, we want real puzzles that belong to the story, so that we can solve them at the table.
-- [ ] Three kinds: word search, letter tiles and a cut-out jigsaw
-- [ ] Each puzzle has a Print button and fits on one A4 page
-- [ ] Answers never appear in the web UI, so the parent can solve them too
-- [ ] Every puzzle can be solved: each word is in the grid exactly once, and the jigsaw pieces fit together
+- [x] Three kinds: word search, letter tiles and a cut-out jigsaw
+- [x] Each puzzle has a Print button and fits on one A4 page
+- [x] Answers never appear in the web UI, so the parent can solve them too
+- [x] Every puzzle can be solved: each word is in the grid exactly once, and the jigsaw pieces fit together
 
 ## US-011: Food and stink meter
 As a player, I want to see our food and our stink, so that we can decide whether to push our luck.
-- [ ] Shows food delivered out of the goal, food being carried, and the stink level
-- [ ] Says in plain words what to roll when travelling
-- [ ] Food can be added in the turn form, and the meter changes straight away
-- [ ] Delivering food at the Food Stone clears it from the sacks and adds it to the total
-- [ ] Magic items can hide some or all of the stink
+- [x] Shows food delivered out of the goal, food being carried, and the stink level
+- [x] Says in plain words what to roll when travelling
+- [x] Food can be added in the turn form, and the meter changes straight away
+- [x] Delivering food at the Food Stone clears it from the sacks and adds it to the total
+- [x] Magic items can hide some or all of the stink

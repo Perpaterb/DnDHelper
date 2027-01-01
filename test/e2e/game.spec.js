@@ -1,6 +1,6 @@
 import { test as base, expect } from '@playwright/test';
 import fs from 'node:fs';
-import { Table, SECRET, scene2 } from '../helpers.js';
+import { Table, SECRET, jigsaw, map, scene2, tiles, wordSearch } from '../helpers.js';
 
 const test = base.extend({
   table: async ({}, use) => {
@@ -120,4 +120,102 @@ test('US-004: fits a phone without sideways scrolling', async ({ page, table }) 
   await expect(pip(page)).toBeVisible();
   if (shots) await page.screenshot({ path: `${shots}/phone.png`, fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+const pages = async (page) => (await page.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page\b/g).length;
+const publish = (table, kind, name, input) => {
+  const r = table.dm([kind, name], input);
+  expect(r.ok, r.err).toBe(true);
+};
+
+test('US-007: a map appears by itself and downloads as a PNG', async ({ page, table }) => {
+  table.createCampaign();
+  await page.goto(table.url);
+  await page.getByRole('button', { name: 'Maps' }).click();
+  await expect(page.getByText('No maps yet')).toBeVisible();
+  publish(table, 'map', 'home', map());
+  const picture = page.getByRole('img', { name: 'Map: Home camp' });
+  await expect(picture).toBeVisible();
+  await expect.poll(() => picture.evaluate((i) => [i.naturalWidth, i.naturalHeight])).toEqual([640, 320]);
+  const waiting = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Download for Tableslayer' }).click();
+  const download = await waiting;
+  expect(download.suggestedFilename()).toBe('home.png');
+  const png = fs.readFileSync(await download.path());
+  expect(png.subarray(1, 4).toString()).toBe('PNG');
+  expect(png.equals(fs.readFileSync(`${table.dir}/candy/maps/home.png`))).toBe(true);
+});
+
+test('US-010: three kinds of puzzle show, and each prints alone on one A4 page', async ({ page, table }) => {
+  table.createCampaign();
+  publish(table, 'puzzle', 'herbs', { ...wordSearch(), size: 15 });
+  publish(table, 'puzzle', 'message', tiles());
+  publish(table, 'puzzle', 'picture', jigsaw());
+  await page.addInitScript(() => { window.print = () => {}; });
+  await page.goto(table.url);
+  await page.getByRole('button', { name: 'Puzzles' }).click();
+  await expect(page.locator('.grid td')).toHaveCount(225);
+  await expect(page.locator('[data-puzzle=herbs]')).toContainText('Bees make it.');
+  await expect(page.locator('.tile')).toHaveCount(14);
+  await expect(page.locator('.piece')).toHaveCount(8);
+  await expect(page.locator('#view-puzzles')).not.toContainText(/HONEY|UNDER|\bnull\b|\bfalse\b/);
+  for (const name of ['herbs', 'message', 'picture']) {
+    const card = page.locator(`[data-puzzle=${name}]`);
+    await card.getByRole('button', { name: 'Print this puzzle' }).click();
+    expect(await pages(page), name).toBe(1);
+    await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+  }
+  expect(await pages(page)).toBe(3);
+});
+
+test('US-010: the jigsaw pieces fit together with no gaps or overlaps', async ({ page, table }) => {
+  table.createCampaign();
+  publish(table, 'puzzle', 'picture', jigsaw());
+  await page.goto(table.url);
+  await page.getByRole('button', { name: 'Puzzles' }).click();
+  await expect(page.locator('.piece')).toHaveCount(8);
+  // Put every piece back where it belongs, then see how many cover each of many points.
+  const covers = await page.evaluate(() => {
+    const [cols, rows] = [4, 2];
+    // Measured at 1000 times the size: Chrome's hit test is too coarse for shapes one unit wide.
+    const big = 1000;
+    const pieces = [...document.querySelectorAll('.piece')].map((g) => {
+      const shape = g.querySelector(':scope > path').cloneNode();
+      shape.setAttribute('d', shape.getAttribute('d').replace(/-?\d*\.?\d+(e-?\d+)?/g, (v) => v * big));
+      g.append(shape);
+      return { n: Number(g.dataset.piece), shape };
+    });
+    const counts = {};
+    for (let x = 0.013; x < cols; x += 0.037) for (let y = 0.011; y < rows; y += 0.037) {
+      const count = pieces.filter(({ n, shape }) => shape.isPointInFill(new DOMPoint((x - (n % cols)) * big, (y - Math.floor(n / cols)) * big))).length;
+      counts[count] = (counts[count] ?? 0) + 1;
+    }
+    return counts;
+  });
+  expect(Object.keys(covers)).toEqual(['1']);
+  expect(covers[1]).toBeGreaterThan(5000);
+});
+
+test('US-011: the meter moves as food is typed in, and after a delivery', async ({ page, table }) => {
+  table.createCampaign();
+  await page.goto(table.url);
+  const meter = page.locator('#meter');
+  await expect(meter).toContainText('Food Stone: 0 of 5');
+  await expect(meter).toContainText('No stink roll needed');
+  for (const food of ['mouse', 'trout']) {
+    await pip(page).getByLabel('New item for Pip').fill(food);
+    await pip(page).getByRole('button', { name: 'Add food' }).click();
+  }
+  await expect(pip(page)).toContainText('Food: trout');
+  await expect(meter).toContainText('Carrying 2');
+  await expect(meter).toContainText('Stink: 2');
+  await expect(meter).toContainText('You need more than 4');
+  await pip(page).getByLabel('What did Pip do?').fill('Runs home with dinner');
+  await page.getByRole('button', { name: 'Send our turn' }).click();
+  await expect(page.getByText('Turn sent!')).toBeVisible();
+  await expect(meter).toContainText('Stink: 2');
+  expect(table.dm(['scene'], { ...scene2(), heroUpdates: [], deliverFood: ['pip'] }).ok).toBe(true);
+  await expect(meter).toContainText('Food Stone: 2 of 5');
+  await expect(meter).toContainText('Stink: 0');
+  await expect(page.locator('.changes li')).toHaveText(['You put 2 pieces of food on the Food Stone']);
 });

@@ -45,7 +45,36 @@ function hearts(hero) {
     : el('span', {}, `${hero.hearts} of ${hero.maxHearts} hearts`);
 }
 
+const isFood = (item) => /^food:/i.test(item);
+
+// Counts the sacks as they are in the turn being typed, so the meter moves straight away.
+function renderMeter() {
+  const food = state.food;
+  if (!food) return fill('meter');
+  const typing = !viewing && !state.scenes.at(-1).turn;
+  const carried = state.heroes.flatMap((h) => (typing && draft?.heroes[h.id]?.items) || h.items).filter(isFood).length;
+  const stink = Math.max(0, carried - food.stinkShield);
+  const advice = stink === 0 ? 'Fresh as a daisy! No stink roll needed.'
+    : stink >= 10 ? 'Too stinky to hide! Something will sniff you out.'
+      : `When you travel, roll a d20. You need more than ${stink * 2}, or something sniffs you out!`;
+  fill('meter',
+    el('div', { className: 'food' },
+      el('strong', {}, `Food Stone: ${food.delivered} of ${food.goal}`),
+      el('progress', { max: food.goal, value: Math.min(food.delivered, food.goal), 'aria-label': 'Food delivered' }),
+      el('span', {}, food.delivered >= food.goal ? 'Feast time!' : `Carrying ${carried}`)),
+    el('div', { className: 'stink', 'data-level': stink === 0 ? 'none' : stink < 5 ? 'some' : 'lots' },
+      el('strong', {}, `Stink: ${stink}`),
+      carried > stink && el('span', {}, `Magic is hiding ${carried - stink}`),
+      el('span', {}, advice)));
+}
+
 function changeLines(scene) {
+  const lines = heroChanges(scene);
+  if (scene.delivered) lines.push(`You put ${scene.delivered} ${scene.delivered === 1 ? 'piece' : 'pieces'} of food on the Food Stone`);
+  return lines;
+}
+
+function heroChanges(scene) {
   return scene.heroUpdates.flatMap((u) => {
     const name = state.heroes.find((h) => h.id === u.id)?.name ?? u.id;
     const lines = [];
@@ -113,13 +142,15 @@ function heroTurn(hero) {
     saveDraft();
     const fresh = heroTurn(hero);
     box.replaceWith(fresh);
+    renderMeter();
     fresh.querySelector(focus)?.focus();
   };
   const items = () => d.items ?? [...hero.items];
-  const newItem = el('input', { type: 'text', maxLength: 100, className: 'new-item', 'aria-label': `New item for ${hero.name}`, placeholder: 'Found something?' });
-  const addItem = () => {
-    if (!newItem.value.trim()) return;
-    d.items = [...items(), newItem.value.trim()];
+  const newItem = el('input', { type: 'text', maxLength: 90, className: 'new-item', 'aria-label': `New item for ${hero.name}`, placeholder: 'Found something?' });
+  const addItem = (prefix = '') => {
+    const name = newItem.value.trim();
+    if (!name) return newItem.focus();
+    d.items = [...items(), isFood(name) ? name : prefix + name];
     redraw('.new-item');
   };
   newItem.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addItem(); } });
@@ -139,7 +170,8 @@ function heroTurn(hero) {
       ...items().map((item, i) => el('span', { className: 'item' }, item,
         el('button', { type: 'button', 'aria-label': `Remove ${item}`, onclick: () => { d.items = items().filter((_, x) => x !== i); redraw('.new-item'); } }, '×'))),
       newItem,
-      el('button', { type: 'button', onclick: addItem }, 'Add item')));
+      el('button', { type: 'button', onclick: () => addItem() }, 'Add item'),
+      state.food && el('button', { type: 'button', onclick: () => addItem('Food: ') }, 'Add food')));
   return box;
 }
 
@@ -191,6 +223,90 @@ function renderTurn() {
     el('button', { type: 'submit', className: 'send' }, 'Send our turn')));
 }
 
+function renderMaps() {
+  const maps = state.maps ?? [];
+  fill('view-maps', ...(maps.length ? maps.map((m) => {
+    const src = `/maps/${m.id}.png?v=${m.version}`;
+    return el('figure', {},
+      el('figcaption', {}, el('h2', {}, m.title), el('a', { className: 'button', href: src, download: `${m.id}.png` }, 'Download for Tableslayer')),
+      el('img', { src, alt: `Map: ${m.title}` }));
+  }) : [el('p', {}, 'No maps yet. Ask the DM to draw one.')]));
+}
+
+const SVG = 'http://www.w3.org/2000/svg';
+function svg(tag, props, ...children) {
+  const node = document.createElementNS(SVG, tag);
+  for (const [key, value] of Object.entries(props)) node.setAttribute(key, value);
+  node.append(...children);
+  return node;
+}
+
+// One side of a jigsaw piece from a to b. sign: 0 flat, 1 a knob to the left of travel, -1 a hole.
+function jigsawSide([ax, ay], [bx, by], sign) {
+  if (!sign) return `L${bx} ${by}`;
+  const at = (along, out) => `${ax + (bx - ax) * along + (by - ay) * out * sign} ${ay + (by - ay) * along - (bx - ax) * out * sign}`;
+  return `L${at(0.4, 0)}C${at(0.46, 0.06)} ${at(0.32, 0.2)} ${at(0.5, 0.2)}C${at(0.68, 0.2)} ${at(0.54, 0.06)} ${at(0.6, 0)}L${bx} ${by}`;
+}
+
+function jigsaw(p) {
+  const perRow = 3;
+  const slot = 1.45;
+  const pieces = p.order.map((piece, place) => {
+    const c = piece % p.cols;
+    const r = Math.floor(piece / p.cols);
+    // Neighbours share one number with opposite signs, which is why the pieces fit.
+    const top = r ? -p.down[r - 1][c] : 0;
+    const right = c < p.cols - 1 ? p.across[r][c] : 0;
+    const bottom = r < p.rows - 1 ? p.down[r][c] : 0;
+    const left = c ? -p.across[r][c - 1] : 0;
+    const d = `M0 0${jigsawSide([0, 0], [1, 0], top)}${jigsawSide([1, 0], [1, 1], right)}${jigsawSide([1, 1], [0, 1], bottom)}${jigsawSide([0, 1], [0, 0], left)}Z`;
+    const id = `cut-${p.id}-${piece}`;
+    return svg('g', { class: 'piece', 'data-piece': piece, transform: `translate(${(place % perRow) * slot + 0.225} ${Math.floor(place / perRow) * slot + 0.225})` },
+      svg('clipPath', { id }, svg('path', { d })),
+      svg('g', { 'clip-path': `url(#${id})` }, svg('image', { href: `/puzzles/${p.id}.png?v=${p.version}`, x: -c, y: -r, width: p.cols, height: p.rows, preserveAspectRatio: 'none' })),
+      svg('path', { d, fill: 'none', stroke: '#1b2629', 'stroke-width': 0.012 }));
+  });
+  return svg('svg', { class: 'jigsaw', role: 'img', 'aria-label': 'Mixed-up jigsaw pieces to cut out', viewBox: `0 0 ${perRow * slot} ${Math.ceil(pieces.length / perRow) * slot}` }, ...pieces);
+}
+
+const PUZZLES = {
+  wordsearch: (p) => [
+    el('table', { className: 'grid' }, el('tbody', {}, ...p.grid.map((row) => el('tr', {}, ...[...row].map((c) => el('td', {}, c)))))),
+    el('ul', { className: 'words' }, ...p.words.map((w) => el('li', {}, w))),
+    p.secretClue && el('p', { className: 'secret-clue' }, el('strong', {}, 'One more word is hiding! '), p.secretClue),
+  ],
+  tiles: (p) => [
+    el('ol', { className: 'tiles' }, ...p.words.map((w) => el('li', {},
+      el('p', {}, w.clue),
+      el('div', { className: 'row' }, ...[...w.letters].map((c) => el('span', { className: 'tile' }, c))),
+      el('div', { className: 'row' }, ...[...w.letters].map(() => el('span', { className: 'slot' })))))),
+    el('p', { className: 'hint' }, 'Cut out the tiles and slide them into the boxes, or just write the letters in.'),
+  ],
+  jigsaw: (p) => [jigsaw(p), el('p', { className: 'hint' }, 'Cut out the pieces and put the picture together.')],
+};
+
+function renderPuzzles() {
+  const puzzles = state.puzzles ?? [];
+  fill('view-puzzles', ...(puzzles.length ? puzzles.map((p) => {
+    const card = el('article', { className: 'puzzle', 'data-puzzle': p.id },
+      el('h2', {}, p.title),
+      el('button', { type: 'button', className: 'print', onclick: () => printOne(card) }, 'Print this puzzle'),
+      el('p', {}, p.intro),
+      ...PUZZLES[p.type](p));
+    return card;
+  }) : [el('p', {}, 'No puzzles yet. They turn up during the story.')]));
+}
+
+function printOne(card) {
+  card.classList.add('printing');
+  document.body.classList.add('print-one');
+  print();
+}
+addEventListener('afterprint', () => {
+  document.body.classList.remove('print-one');
+  document.querySelector('.printing')?.classList.remove('printing');
+});
+
 function renderHeroes() {
   fill('view-heroes',
     el('button', { type: 'button', className: 'print', onclick: () => print() }, 'Print the sheets'),
@@ -212,12 +328,18 @@ function render() {
   if (!state.campaign) {
     fill('scene', el('h2', {}, 'No story yet'), el('p', {}, 'Ask the DM to start a new campaign. It will appear here.'));
     fill('turn');
+    fill('meter');
+    fill('view-maps', el('p', {}, 'Maps will appear here.'));
+    fill('view-puzzles', el('p', {}, 'Puzzles will appear here.'));
     fill('view-heroes', el('p', {}, 'Your heroes will appear here.'));
     return;
   }
   $('campaign-title').textContent = state.campaign.title;
   renderScene();
   renderTurn();
+  renderMeter();
+  renderMaps();
+  renderPuzzles();
   renderHeroes();
 }
 

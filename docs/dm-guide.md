@@ -59,6 +59,44 @@ Each hero needs 2 to 4 moves and each scene 2 to 4 ideas. Unknown fields are ref
 6. Run `scripts/backup.sh` to save everything to GitHub. If it fails, say so.
 7. Reply in one spoiler-free line, such as "The next scene is up."
 
+## Food and stink
+Food is an item starting with "Food:", such as "Food: mouse". Each piece is 1 stink. When travelling with food, a d20 must beat double the stink, and at 10 stink or more they are always sniffed out.
+
+- Set it up once: `echo '{ "goal": 20 }' | node scripts/dm.js food`
+- At the Food Stone, add `"deliverFood": ["red-paw", "sand-storm"]` to the scene. It empties those heroes' food and adds it to the total. Do not also remove the food yourself.
+- Magic that hides stink: add `"stinkShield": 3` to the scene, 999 to hide it all, or 0 when it wears off.
+- Players add food they find in their turn. Only add food the scene itself gives them.
+
+## Maps
+
+    node scripts/dm.js map home-camp < map.json       # --force replaces a map
+
+```json
+{
+  "title": "Home camp",
+  "rows": ["TTTTTTTT", "T..,,..~", "T..,,.~~", "TTTTTTs~"],
+  "objects": [{ "type": "den", "x": 2, "y": 2, "size": 2, "turn": 0 }],
+  "labels": [{ "text": "Warriors' Den", "x": 2, "y": 3, "size": 1 }],
+  "secrets": [{ "text": "Only the DM sees this", "x": 5, "y": 2 }]
+}
+```
+
+- One letter is one square: `.` grass, `,` path, `s` sand, `k` cave floor, `#` rock, `~` water, `T` tree, `P` pine. 32 by 18 fills a widescreen table.
+- Objects: den, ledge, foodstone, runestone, cave, tent, boat, dock, fire, berries, pond, mushrooms, yarn, crate, log, cross, paw. `x` and `y` are in squares from the top left, and `size` is the width in squares.
+- Anything drawn is visible to the players. Put hidden things in `secrets`, which go to `dm/maps/`.
+- `node scripts/dm.js maze 31 17 some-seed` prints a maze to use as `rows`. Both numbers must be odd.
+- For a sketch or photo, look at it, turn it into rows, and check the PNG before telling the family.
+
+## Puzzles
+
+    node scripts/dm.js puzzle herb-hunt < puzzle.json
+
+Aim for 8 and 11: one the younger can do alone, one that needs both. Answers go to `dm/puzzles/`, so check there when a turn includes an answer, and keep them out of chat.
+
+- Word search: `{ "type": "wordsearch", "title": "", "intro": "", "size": 11, "hard": false, "words": ["MOSS"], "secret": { "word": "TULIP", "clue": "" } }`. Capital letters, 3 to 14 words. `hard` adds backwards words.
+- Letter tiles: `{ "type": "tiles", "title": "", "intro": "", "words": [{ "word": "FROG", "clue": "" }] }`. The words can make a message.
+- Jigsaw: `{ "type": "jigsaw", "title": "", "intro": "", "cols": 4, "rows": 3, "picture": { a map without secrets } }`. The picture must be the same shape, such as 16 by 12 squares for 4 by 3 pieces.
+
 ## Coming back another day
 `status` shows where things were up to. `list` shows all campaigns and `use <name>` switches. Start with a short, spoiler-free "last time..." recap.
 

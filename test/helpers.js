@@ -21,6 +21,7 @@ const hero = (id, name, colour) => ({
 export const campaign = () => ({
   title: 'The Candy Volcano',
   overview: 'Something is making the volcano burp toffee.',
+  food: { goal: 5 },
   heroes: [hero('pip', 'Pip', '#b3541e'), hero('luma', 'Luma', '#6a4fb3'), hero('brock', 'Brock', '#1f7a5c')],
   scene: {
     title: 'Smoke on the hill',
@@ -96,3 +97,24 @@ export const turn = (over = {}) => ({
   heroes: ['pip', 'luma', 'brock'].map((id) => ({ id, did: `${id} runs`, rolls: [{ die: 20, result: 14 }], hearts: 10, items: ['Rope', 'Jam sandwich'] })),
   ...over,
 });
+
+export const MAP_SECRET = 'A DOG SLEEPS HERE';
+export const map = () => ({
+  title: 'Home camp',
+  rows: ['TTTTTTTT', 'T..,,..~', 'T.ks#.~~', 'TTPTTTs~'],
+  objects: [{ type: 'den', x: 2, y: 1.6 }],
+  labels: [{ text: "Warriors' <Den>", x: 3, y: 2 }],
+  secrets: [{ text: MAP_SECRET, x: 5, y: 2 }],
+});
+export const wordSearch = () => ({
+  type: 'wordsearch', title: 'Herb hunt', intro: 'Find the herbs.',
+  words: ['CATMINT', 'THYME', 'MOSS', 'FENNEL', 'DAISY', 'CLOVER'], secret: { word: 'HONEY', clue: 'Bees make it.' },
+});
+export const tiles = () => ({
+  type: 'tiles', title: 'Muddled message', intro: 'Fix it.',
+  words: [{ word: 'LOOK', clue: 'Use your eyes' }, { word: 'UNDER', clue: 'Not over' }, { word: 'LEDGE', clue: 'A rocky shelf' }],
+});
+export const jigsaw = () => {
+  const { secrets, ...picture } = map();
+  return { type: 'jigsaw', title: 'Torn picture', intro: 'What is it?', cols: 4, rows: 2, picture };
+};
