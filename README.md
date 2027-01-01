@@ -3,10 +3,10 @@
 A family D&D table companion: a live DM to chat with, a story screen, a map for the table, character sheets, puzzles and voices.
 
     npm install                                      # once
-    npm start                                        # then open http://localhost:4242, and /table on the table's screen
+    npm start                                        # then open http://localhost:4242 for the home screen, and /table on the table's screen
     npm test && npm run test:e2e                     # tests (end-to-end needs Chrome)
     scripts/smoke.sh --target http://localhost:4242  # check a running copy
-    scripts/backup.sh                                # save campaigns to GitHub
+    scripts/backup.sh                                # save campaigns and characters to GitHub
 
 The DM needs [Claude Code](https://code.claude.com) installed and logged in. The voices download themselves the first time one is used (about 300 MB).
 

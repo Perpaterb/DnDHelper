@@ -1,0 +1,42 @@
+{
+  "id": "sand-storm",
+  "name": "Sand Storm",
+  "kind": "Cat",
+  "role": "sneaky scout",
+  "about": "She is so quiet that her own friends lose her. She cannot resist anything shiny.",
+  "colour": "#96690f",
+  "abilities": {
+    "strength": 0,
+    "dexterity": 3,
+    "constitution": 1,
+    "intelligence": 1,
+    "wisdom": 2,
+    "charisma": -1
+  },
+  "maxHearts": 6,
+  "armour": 14,
+  "moves": [
+    {
+      "name": "Silent Paws",
+      "what": "Sneak past enemies, or creep up on dinner.",
+      "roll": "Roll a d20 and add 5."
+    },
+    {
+      "name": "Surprise Pounce",
+      "what": "Leap out of hiding at an enemy.",
+      "roll": "Roll a d20 and add 5. If it hits, roll a d6 and add 3 for damage. If they did not see you, roll two d6."
+    },
+    {
+      "name": "Sand Swirl",
+      "what": "Kick up a cloud of sand so your friends can get away. Once per adventure day.",
+      "roll": "Roll a d20 and add 3."
+    }
+  ],
+  "items": [
+    "Empty food sack",
+    "Sand-coloured cloak"
+  ],
+  "lives": 9,
+  "boxesSat": 0,
+  "diary": []
+}

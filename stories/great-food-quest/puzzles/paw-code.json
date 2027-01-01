@@ -1,0 +1,77 @@
+{
+  "type": "code",
+  "title": "The paw-print code",
+  "intro": "A tricky one! Somebody has left a secret message scratched on the forest tunnel, and it is all in paw prints.",
+  "words": [
+    [
+      7,
+      6,
+      29
+    ],
+    [
+      8,
+      18,
+      16,
+      12
+    ],
+    [
+      12,
+      23,
+      25
+    ],
+    [
+      8,
+      18,
+      16,
+      16
+    ],
+    [
+      7,
+      26,
+      28,
+      12,
+      29
+    ],
+    [
+      30,
+      23,
+      26
+    ],
+    [
+      28
+    ],
+    [
+      5,
+      7,
+      18,
+      15,
+      21
+    ]
+  ],
+  "given": {
+    "7": "T",
+    "18": "I",
+    "23": "O",
+    "28": "A"
+  },
+  "used": [
+    5,
+    6,
+    7,
+    8,
+    12,
+    15,
+    16,
+    18,
+    21,
+    23,
+    25,
+    26,
+    28,
+    29,
+    30
+  ],
+  "clue": "How to make friends with something big and woofy.",
+  "version": 1,
+  "addedAt": "2027-01-01T09:27:33.642Z"
+}

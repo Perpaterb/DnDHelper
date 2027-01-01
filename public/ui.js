@@ -29,3 +29,16 @@ export async function post(url, body = {}) {
   const answer = await res.json().catch(() => ({}));
   return { ...answer, ok: res.ok };
 }
+
+// The buttons along the top, each showing its own part of the page.
+export function tabs() {
+  const buttons = document.querySelectorAll('nav button');
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const b of buttons) {
+        b.setAttribute('aria-pressed', String(b === button));
+        $(`view-${b.dataset.view}`).hidden = b !== button;
+      }
+    });
+  }
+}

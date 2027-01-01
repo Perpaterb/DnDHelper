@@ -1,0 +1,29 @@
+{
+  "type": "tiles",
+  "title": "The sea captain's scrambled note",
+  "intro": "A tricky one! A soggy note washed up in a bottle, and its letters have slid all over the place. Unscramble each word, then read the message from top to bottom.",
+  "words": [
+    {
+      "word": "WHISPER",
+      "clue": "Quieter than talking, louder than thinking"
+    },
+    {
+      "word": "FRIENDSHIP",
+      "clue": "You can't buy it, but you can make it, keep it or break it"
+    },
+    {
+      "word": "THROUGH",
+      "clue": "In one side and out the other"
+    },
+    {
+      "word": "THUNDER",
+      "clue": "It always arrives after its brighter, faster twin"
+    }
+  ],
+  "answer": [
+    "WHISPER",
+    "FRIENDSHIP",
+    "THROUGH",
+    "THUNDER"
+  ]
+}

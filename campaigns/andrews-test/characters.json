@@ -1,0 +1,45 @@
+[
+  {
+    "id": "narrator",
+    "name": "Narrator",
+    "about": "Tells the story and everything that is not somebody talking.",
+    "knows": [],
+    "voice": "bf_emma"
+  },
+  {
+    "id": "thistlewhisk",
+    "name": "Thistlewhisk",
+    "about": "Leader of your clan, who gives speeches from the High Ledge.",
+    "knows": [
+      "Wants 20 pieces of food on the Food Stone for the greatest feast ever"
+    ],
+    "voice": "bm_george"
+  },
+  {
+    "id": "crumb-the-kitten",
+    "name": "Crumb the kitten",
+    "about": "A very small kitten with a very big interest in food.",
+    "knows": [
+      "Says he did not lick the last sardine, and that it tasted horrible"
+    ],
+    "voice": "am_puck"
+  },
+  {
+    "id": "nettle",
+    "name": "Nettle",
+    "about": "The clan's medicine cat.",
+    "knows": [
+      "Says every piece of food you carry makes you stinkier, until you drop it at the Food Stone"
+    ],
+    "voice": "bf_isabella"
+  },
+  {
+    "id": "the-rune-stone",
+    "name": "The rune stone",
+    "about": "An old stone by the forest tunnel that has started to glow.",
+    "knows": [
+      "Asks a riddle about finding the safe way to go"
+    ],
+    "voice": "bm_lewis"
+  }
+]

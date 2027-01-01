@@ -1,0 +1,116 @@
+{
+  "title": "The maze forest",
+  "rows": [
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "T.T.........T.......T.........T",
+    "T.T.TTTTTTT.T.T.TTT.TTT.TTTTT.T",
+    "T.T.T.T.....T.T...T.....T.....T",
+    "T.T.T.T.T.TTTTTTT.TTTTTTT.TTTTT",
+    "T.T.T.............T.....T.T...T",
+    "T.T.TTTTTTTTTTT.TTT.T.PTT.TTT.T",
+    "T.T.....T.....T.....T.T...T...T",
+    "T.TTTTT.T.TTTTT.PTTTT.T.TTT.T.T",
+    "..T.....T.T.....T...T.T.T...T..",
+    "T.P.PTT.P.T.TTTTT.TTT.T.T.TTT.P",
+    "T.T...T.....T.....T...T.T.T...T",
+    "T.T.T.T.PTPTT.T.TTT.T.P.T.T.PTT",
+    "T.T.T.T.T.....T...T.T.......T.T",
+    "T.T.P.T.TTTTTTTTT.T.TTTTPTP.T.T",
+    "T.....T...........T...........T",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+  ],
+  "objects": [
+    {
+      "type": "berries",
+      "x": 1.5,
+      "y": 1.5,
+      "size": 0.85
+    },
+    {
+      "type": "pond",
+      "x": 23.5,
+      "y": 5.5,
+      "size": 0.85
+    },
+    {
+      "type": "tent",
+      "x": 5.5,
+      "y": 3.5,
+      "size": 1.15
+    },
+    {
+      "type": "mushrooms",
+      "x": 21.5,
+      "y": 1.5,
+      "size": 0.85
+    },
+    {
+      "type": "berries",
+      "x": 13.5,
+      "y": 3.5,
+      "size": 0.85
+    },
+    {
+      "type": "yarn",
+      "x": 9.5,
+      "y": 13.5,
+      "size": 0.85
+    },
+    {
+      "type": "pond",
+      "x": 13.5,
+      "y": 7.5,
+      "size": 0.85
+    },
+    {
+      "type": "berries",
+      "x": 19.5,
+      "y": 9.5,
+      "size": 0.85
+    },
+    {
+      "type": "crate",
+      "x": 29.5,
+      "y": 13.5,
+      "size": 0.85
+    },
+    {
+      "type": "log",
+      "x": 27.5,
+      "y": 5.5,
+      "size": 0.85
+    }
+  ],
+  "labels": [
+    {
+      "text": "Home",
+      "x": 1.1,
+      "y": 9.65,
+      "size": 0.9
+    },
+    {
+      "text": "Deep forest",
+      "x": 29.95,
+      "y": 9.62,
+      "size": 0.6
+    }
+  ],
+  "secrets": [
+    {
+      "text": "Bramble Patrol, two cats. Sneak 14 to pass.",
+      "x": 6.5,
+      "y": 9.5
+    },
+    {
+      "text": "A wild dog asleep on a stick.",
+      "x": 16.5,
+      "y": 7.5
+    },
+    {
+      "text": "The Bagger, humming, with her carry bag.",
+      "x": 22.5,
+      "y": 13.5
+    }
+  ],
+  "hidden": true
+}

@@ -1,0 +1,24 @@
+{
+  "type": "tiles",
+  "title": "Crumb's muddled message",
+  "intro": "Crumb knocked over the letter tiles, and now the message makes no sense. Put the letters back in order, then read the three words from top to bottom.",
+  "words": [
+    {
+      "word": "LOOK",
+      "clue": "What you do with your eyes"
+    },
+    {
+      "word": "UNDER",
+      "clue": "The opposite of over"
+    },
+    {
+      "word": "LEDGE",
+      "clue": "A rocky shelf. Your clan has a high one!"
+    }
+  ],
+  "answer": [
+    "LOOK",
+    "UNDER",
+    "LEDGE"
+  ]
+}

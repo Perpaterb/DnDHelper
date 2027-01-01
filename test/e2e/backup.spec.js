@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-test('US-009: a backup sends campaigns, and only campaigns, to the remote', () => {
+test('US-009: a backup sends campaigns, and only game progress, to the remote', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dnd-backup-'));
   const work = path.join(dir, 'work');
   const remote = path.join(dir, 'remote.git');
@@ -22,9 +22,11 @@ test('US-009: a backup sends campaigns, and only campaigns, to the remote', () =
     fs.copyFileSync(path.join(import.meta.dirname, '../../scripts/backup.sh'), path.join(work, 'scripts/backup.sh'));
     fs.writeFileSync(path.join(work, 'campaigns/candy/heroes.json'), '[]');
     fs.writeFileSync(path.join(work, 'campaigns/candy/dm/story-so-far.md'), 'notes');
+    fs.mkdirSync(path.join(work, 'characters'));
+    fs.writeFileSync(path.join(work, 'characters/pip.json'), '{}');
     fs.writeFileSync(path.join(work, 'unfinished.txt'), 'x');
     expect(backup().status).toBe(0);
-    expect(saved()).toEqual(['campaigns/candy/dm/story-so-far.md', 'campaigns/candy/heroes.json']);
+    expect(saved()).toEqual(['campaigns/candy/dm/story-so-far.md', 'campaigns/candy/heroes.json', 'characters/pip.json']);
 
     // A failed push is reported, and the next backup catches up.
     fs.renameSync(remote, `${remote}.away`);

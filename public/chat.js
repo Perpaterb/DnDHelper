@@ -1,11 +1,10 @@
 // The chat with the DM, down the right of the Story page.
 import { $, el, fill, newId, post } from './ui.js';
+import { dayOf } from './sheet.js';
 import { speakButton } from './speak.js';
 
 export const PHASES = { home: 'At home', exploring: 'Exploring', talking: 'Talking', fight: 'Fight!' };
 const TIME = new Intl.DateTimeFormat('en-AU', { hour: 'numeric', minute: '2-digit' });
-const DAY = new Intl.DateTimeFormat('en-AU', { day: '2-digit', month: 'short', year: 'numeric' });
-export const dayOf = (at) => DAY.format(new Date(at));
 export const timeOf = (at) => TIME.format(new Date(at));
 
 export const chat = { talking: null, total: 0, messages: [], play: { phase: null, order: [], turn: null, rolls: [] }, dm: { status: 'off', problem: null, soFar: [] } };
@@ -16,7 +15,8 @@ let note = '';
 let backup = null;
 
 const heroes = () => getState()?.heroes ?? [];
-const hero = (id) => heroes().find((h) => h.id === id);
+// Someone who came along for a day is still in the chat after going home.
+const hero = (id) => [...heroes(), ...(getState()?.former ?? [])].find((h) => h.id === id);
 const nameOf = (id) => hero(id)?.name ?? id;
 
 // Kept in this browser until it is sent.
@@ -107,19 +107,16 @@ async function start(body) {
   hurry();
 }
 
-// The buttons that bring the DM to the table.
+// The button that brings the DM to the table.
 function startPanel() {
   const state = getState();
   const { status, problem } = chat.dm;
   const current = state?.campaign;
-  const others = (state?.campaigns ?? []).filter((c) => c.slug !== current?.slug);
   const go = (label, body, className = '') => el('button', { type: 'button', className, disabled: busy, onclick: () => start(body) }, label);
   return el('div', { className: 'start' },
     status === 'stopped' && el('p', { role: 'alert', className: 'problem' }, `The DM had to stop: ${problem} Nothing you said is lost.`),
     current && go(status === 'stopped' ? 'Bring the DM back' : `Continue ${current.title}`, { campaign: current.slug }, 'send'),
-    state?.planning && go('Carry on planning our new campaign', { fresh: true }, 'send'),
-    ...others.map((c) => go(`Continue ${c.title}`, { campaign: c.slug })),
-    !state?.planning && go('Start a new campaign', { fresh: true }));
+    !current && el('a', { className: 'button', href: '/' }, 'Choose a campaign'));
 }
 
 function rollBoxes() {
@@ -178,7 +175,7 @@ let drawn = '';
 
 // The bottom of the chat. Redrawn only when it has to be, so nobody is thrown out of a box.
 export function drawControls() {
-  const now = JSON.stringify([running(), chat.dm.problem, chat.talking, chat.play.rolls, heroes().map((h) => [h.id, h.name]), busy && !running(), getState()?.campaigns, getState()?.planning]);
+  const now = JSON.stringify([running(), chat.dm.problem, chat.talking, chat.play.rolls, heroes().map((h) => [h.id, h.name]), busy && !running(), getState()?.campaign]);
   if (now !== drawn || !$('controls').childElementCount) {
     drawn = now;
     const focused = document.activeElement?.id === 'words' ? [$('words').selectionStart, $('words').selectionEnd] : null;
@@ -186,7 +183,7 @@ export function drawControls() {
       rollBoxes(),
       heroes().length > 0 && whoPicker(),
       el('textarea', {
-        id: 'words', rows: 3, maxLength: 4000, value: draft().text, 'aria-label': 'What do you do?', placeholder: heroes().length ? 'What do you do, or say?' : 'Tell the DM your ideas',
+        id: 'words', rows: 3, maxLength: 4000, value: draft().text, 'aria-label': 'What do you do?', placeholder: 'What do you do, or say?',
         oninput: (e) => keep({ text: e.target.value }),
         onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.form.requestSubmit(); } },
       }),

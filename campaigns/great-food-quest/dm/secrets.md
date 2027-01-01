@@ -1,6 +1,6 @@
 # DM secrets: no peeking!
 
-Tone: funny, cosy, a little adventurous. Not super scary. Cats have nine lives, so nobody dies for good. The plan bends to whatever the kids do.
+Tone: funny, cosy, a little adventurous. Not super scary. Cats have nine lives, and the last one is only ever at risk after a clear warning. The plan bends to whatever the kids do.
 
 ## What is really going on
 - Food is scarce because the **Bramble Patrol** (enemy cats) has been grabbing everything first. Their own Food Stone cracked and sank in a flood, and they have hungry kittens too. They are too proud to ask for help.

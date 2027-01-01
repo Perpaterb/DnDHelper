@@ -20,7 +20,8 @@ const rawGet = (path) => new Promise((resolve, reject) => {
 
 test('with no campaign the state says so', async () => {
   const state = await table.state();
-  assert.deepEqual([state.campaign, state.campaigns, state.planning], [null, [], false]);
+  assert.equal(state.campaign, null);
+  assert.deepEqual(await table.home(), { campaigns: [], characters: [] });
   assert.equal((await table.send(message())).status, 409);
 });
 
@@ -96,12 +97,14 @@ test('US-005: hearts stop at zero and at the maximum', async () => {
   assert.deepEqual(heroes.map((h) => h.hearts), [0, 10, 10]);
 });
 
-test('US-002: heroes need 2 to 4 moves and all six abilities', () => {
-  for (const change of [(h) => { h.moves.pop(); }, (h) => { delete h.abilities.wisdom; }, (h) => { h.armour = 0; }]) {
-    const c = campaign();
-    change(c.heroes[0]);
-    assert.equal(table.dm(['new', 'candy'], c).ok, false);
+test('US-002: characters need 2 to 6 moves and all six abilities', () => {
+  const bad = [(h) => { h.moves.pop(); }, (h) => { h.moves = Array(7).fill(h.moves[0]); }, (h) => { delete h.abilities.wisdom; }, (h) => { h.armour = 0; }, (h) => { h.items.push('Food: pie'); }, (h) => { h.secret = 'x'; }];
+  for (const change of bad) {
+    const [pip] = campaign().heroes;
+    change(pip);
+    assert.equal(table.dm(['character'], pip).ok, false);
   }
+  assert.ok(table.dm(['character'], campaign().heroes[0]).ok);
 });
 
 test('US-008: secrets are never served, and stray secret fields are refused', async () => {
@@ -114,8 +117,14 @@ test('US-008: secrets are never served, and stray secret fields are refused', as
   }
 });
 
-test('a campaign name cannot escape the campaigns folder', () => {
-  assert.equal(table.dm(['new', '../oops'], campaign()).ok, false);
+test('names cannot escape their folders', async () => {
+  table.createCampaign();
+  assert.equal(table.dm(['story', '../oops'], campaign().story).ok, false);
+  assert.equal(table.dm(['campaign', '../oops', 'candy-volcano', 'pip', '--test']).ok, false);
+  assert.equal(table.dm(['campaign', 'oops', '../campaigns/candy', 'pip', '--test']).ok, false);
+  assert.equal(table.dm(['campaign', 'oops', 'candy-volcano', '../campaigns/active', '--test']).ok, false);
+  assert.equal(table.dm(['character'], { ...campaign().heroes[0], id: '../oops' }).ok, false);
+  assert.equal((await table.post('/api/open', { campaign: '../oops' })).status, 400);
 });
 
 // Looks in all eight directions, without using the puzzle maker's own search.
@@ -216,8 +225,7 @@ test('US-011: delivering food empties the chosen sacks, adds up, and magic hides
 });
 
 test('US-011: a campaign without a food goal works, and can gain one', async () => {
-  const { food, ...plain } = campaign();
-  assert.ok(table.dm(['new', 'candy'], plain).ok);
+  table.createCampaign({ food: null });
   assert.equal((await table.state()).food, null);
   assert.equal(table.dm(['scene', '--force'], { ...scene2(), deliverFood: ['pip'] }).ok, false);
   assert.ok(table.dm(['food'], { goal: 20 }).ok);
@@ -337,7 +345,7 @@ test('US-013: the DM and the players moving at once lose nothing', async () => {
   assert.deepEqual(codes, [0, 0, 0, 0, 0, 0, 0]);
   const now = JSON.parse(table.dm(['table', 'status']).out);
   assert.equal(now.creatures.length, 4);
-  assert.equal(fs.existsSync(path.join(table.dir, 'candy/dm/table.json.lock')), false);
+  assert.equal(fs.existsSync(path.join(table.dir, 'table.lock')), false);
 });
 
 const pipNow = async () => (await table.state()).heroes[0];
@@ -355,17 +363,42 @@ test('US-015: at zero hearts a cat loses one life, drops its food and wakes at t
   assert.deepEqual([at.x, at.y], [1, 1]);
 });
 
-test('US-015: the story can cost a life too, and on the last life a cat is knocked out and can be helped up', async () => {
+test('US-015: the story can cost a life too', async () => {
   table.createCats();
-  const hurt = (over) => ({ ...scene2(), heroUpdates: [{ id: 'pip', ...over }] });
-  assert.ok(table.dm(['scene'], hurt({ hearts: -99 })).ok);
+  assert.ok(table.dm(['scene'], { ...scene2(), heroUpdates: [{ id: 'pip', hearts: -99 }] }).ok);
   assert.deepEqual([(await pipNow()).lives, (await pipNow()).hearts], [8, 6]);
   assert.deepEqual((await table.state()).scenes[1].lostLives, [{ id: 'pip', lives: 8, food: 0 }]);
-  assert.ok(table.dm(['scene', '--force'], hurt({ lives: -7 })).ok);
-  assert.ok(table.dm(['scene', '--force'], hurt({ hearts: -99 })).ok);
-  assert.deepEqual([(await pipNow()).lives, (await pipNow()).hearts], [1, 0]);
-  assert.ok(table.dm(['scene', '--force'], hurt({ hearts: 3 })).ok);
-  assert.deepEqual([(await pipNow()).lives, (await pipNow()).hearts], [1, 3]);
+});
+
+test('US-015: a last life is never taken without a farewell, and then it is the Hall of Heroes', async () => {
+  table.createCats();
+  const change = (over) => table.tool('heroes', { updates: [{ id: 'pip', ...over }] });
+  assert.ok(change({ lives: -9 }).ok);
+  assert.equal((await pipNow()).lives, 1, 'magic alone cannot take the last life');
+  const before = await table.state();
+  const refused = change({ hearts: -99 });
+  assert.equal(refused.ok, false);
+  assert.match(refused.text, /clearly warned/);
+  assert.equal(table.tool('scene', { ...scene2(), heroUpdates: [{ id: 'pip', hearts: -99 }] }).ok, false);
+  assert.deepEqual(await table.state(), before, 'nothing happened');
+  assert.ok(table.tool('phase', { phase: 'fight', order: ['pip', 'Goose', 'luma', 'brock'], turn: 'pip' }).ok);
+  assert.ok(change({ hearts: -99, farewell: 'Pip held the bridge.' }).ok);
+  const state = await table.state();
+  assert.deepEqual(state.heroes.map((h) => h.id), ['luma', 'brock']);
+  assert.deepEqual(state.former, [{ id: 'pip', name: 'Pip', colour: '#b3541e', gone: true }]);
+  const { messages, play } = await table.chat();
+  assert.match(messages.at(-1).lines.join(), /Hall of Heroes\. Pip held the bridge\./);
+  assert.deepEqual([play.order, play.turn], [['Goose', 'luma', 'brock'], 'Goose']);
+  const kept = table.character('pip');
+  assert.deepEqual([kept.lives, kept.retired.how, kept.retired.campaign], [0, 'Pip held the bridge.', 'The Candy Volcano']);
+  assert.match(table.dm(['join', 'pip']).err, /Hall of Heroes/);
+  assert.equal(table.dm(['campaign', 'two', 'candy-volcano', 'pip', '--test']).ok, false);
+  // Unless it was a mistake.
+  assert.equal(table.dm(['revive', 'luma']).ok, false);
+  assert.ok(table.dm(['revive', 'pip']).ok);
+  assert.ok(table.dm(['join', 'pip']).ok);
+  const back = (await table.state()).heroes.find((h) => h.id === 'pip');
+  assert.deepEqual([back.lives, back.hearts, (await table.state()).former], [1, 6, []]);
 });
 
 test('US-015: heroes who are not cats have no lives, naps or sleepiness', async () => {

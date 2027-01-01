@@ -40,7 +40,8 @@
     ],
     "lives": 9,
     "sleepy": 0,
-    "boxesSat": 0
+    "boxesSat": 0,
+    "diary": []
   },
   {
     "id": "bushy-beard",
@@ -89,7 +90,8 @@
     ],
     "lives": 9,
     "sleepy": 0,
-    "boxesSat": 0
+    "boxesSat": 0,
+    "diary": []
   },
   {
     "id": "sand-storm",
@@ -132,6 +134,7 @@
     ],
     "lives": 9,
     "sleepy": 0,
-    "boxesSat": 0
+    "boxesSat": 0,
+    "diary": []
   }
 ]

@@ -19,7 +19,10 @@ const port = Number(process.env.PORT ?? 4242);
 
 // A fixed list, so no request can reach any other file, least of all the DM's secrets.
 const pages = {
-  '/': ['index.html', 'text/html; charset=utf-8'],
+  '/': ['home.html', 'text/html; charset=utf-8'],
+  '/home.js': ['home.js', 'text/javascript; charset=utf-8'],
+  '/sheet.js': ['sheet.js', 'text/javascript; charset=utf-8'],
+  '/play': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/ui.js': ['ui.js', 'text/javascript; charset=utf-8'],
   '/chat.js': ['chat.js', 'text/javascript; charset=utf-8'],
@@ -58,14 +61,18 @@ async function readJson(req) {
   }
 }
 
-// { campaign: 'name' } carries one on, and { fresh: true } plans a new one.
+// Opens a campaign for everyone. Only one is played at a time, so the other DM stops, and its
+// place is kept.
+function open(body) {
+  if (store.active() === body?.campaign) return {};
+  store.use(body?.campaign);
+  dm.stop();
+  return {};
+}
+
 function startDm(body) {
-  const fresh = body?.fresh === true;
-  const wanted = fresh ? null : body?.campaign;
-  const same = fresh ? store.planning() : store.active() === wanted;
-  if (same && dm.running) return { started: false };
-  if (fresh) store.plan();
-  else store.use(wanted);
+  if (!store.active() || body?.campaign !== store.active()) throw new StoreError('A different campaign is open now. Have a look at the home screen.', 'conflict');
+  if (dm.running) return { started: false };
   dm.start();
   return { started: true };
 }
@@ -113,6 +120,11 @@ async function handle(req, res) {
     const png = store.picture(picture[1], picture[2]);
     if (png) return send(res, 200, png, { 'Content-Type': 'image/png' });
   }
+  if (req.method === 'GET' && url === '/api/home') {
+    const home = store.home();
+    return send(res, 200, { ...home, campaigns: home.campaigns.map((c) => ({ ...c, running: c.open && dm.running })) });
+  }
+  if (req.method === 'POST' && url === '/api/open') return send(res, 200, open(await readJson(req)));
   if (req.method === 'GET' && url === '/api/chat') {
     const after = Number(new URL(req.url, 'http://localhost').searchParams.get('after') ?? 0);
     return send(res, 200, { ...store.chat(Number.isInteger(after) && after > 0 ? after : 0), dm: dm.view() });

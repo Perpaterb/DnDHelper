@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Story Table</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/home.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Story Table</h1>
+    <nav aria-label="Pages">
+      <button type="button" data-view="campaigns" aria-pressed="true">Campaigns</button>
+      <button type="button" data-view="characters" aria-pressed="false">Characters</button>
+    </nav>
+  </header>
+  <p id="offline" role="status" hidden>Lost touch with the story computer. Trying again.</p>
+  <main>
+    <p class="terminal-note">To create a new campaign, story or character, Andrew needs to talk to Claude in the terminal.</p>
+    <p id="trouble" role="alert" hidden></p>
+    <div id="view-campaigns"></div>
+    <div id="view-characters" hidden></div>
+  </main>
+</body>
+</html>

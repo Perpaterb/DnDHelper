@@ -1,29 +1,11 @@
-import { $, el, fill, post } from './ui.js';
-import { chat, dayOf, drawControls, phaseTags, playersBubble, refreshChat, spoken, startChat, timeOf } from './chat.js';
+import { $, el, fill, post, tabs } from './ui.js';
+import { chat, drawControls, phaseTags, playersBubble, refreshChat, spoken, startChat, timeOf } from './chat.js';
+import { SLEEPY, dayOf, hearts, isCat, livesRow, sheet } from './sheet.js';
 import { speak, speakButton } from './speak.js';
-
-const SIGNS = new Intl.NumberFormat('en-AU', { signDisplay: 'always' });
 
 let state = null;
 let etag = null;
 let viewing = null; // a past scene number, or null for the latest
-
-function hearts(hero) {
-  return hero.hearts === 0
-    ? el('strong', { className: 'knocked-out' }, 'Knocked out! A friend can help you up.')
-    : el('span', {}, `${hero.hearts} of ${hero.maxHearts} hearts`);
-}
-
-// Only cats have lives, get sleepy and take naps.
-const isCat = (hero) => hero.lives !== undefined;
-const livesLeft = (n) => (n === 1 ? 'Last life!' : `${n} lives`);
-const SLEEPY = ['Wide awake', 'A bit sleepy', 'Very sleepy', 'Yawning! The DM takes 2 off every roll until a nap'];
-
-function livesRow(hero) {
-  return el('span', { className: 'lives' },
-    el('span', { 'aria-hidden': 'true' }, '🐾'.repeat(hero.lives), el('span', { className: 'gone' }, '🐾'.repeat(9 - hero.lives))),
-    ` ${livesLeft(hero.lives)}`);
-}
 
 const isFood = (item) => /^food:/i.test(item);
 
@@ -206,23 +188,6 @@ addEventListener('afterprint', () => {
   document.querySelector('.printing')?.classList.remove('printing');
 });
 
-function renderHeroes() {
-  fill('view-heroes',
-    el('button', { type: 'button', className: 'print', onclick: () => print() }, 'Print the sheets'),
-    ...state.heroes.map((h) => el('article', { className: 'sheet', colour: h.colour },
-      el('h2', { className: 'hero-name' }, h.name),
-      el('p', { className: 'who' }, `${h.kind}, ${h.role}`),
-      el('p', {}, h.about),
-      el('p', { className: 'vitals' }, hearts(h), el('span', {}, `Armour ${h.armour}`), isCat(h) && livesRow(h), isCat(h) && el('span', {}, SLEEPY[h.sleepy])),
-      el('h3', {}, 'Abilities'),
-      el('p', { className: 'hint' }, 'Roll a d20 and add this number.'),
-      el('dl', { className: 'abilities' }, ...Object.entries(h.abilities).map(([name, bonus]) => el('div', {}, el('dt', {}, name), el('dd', {}, SIGNS.format(bonus))))),
-      el('h3', {}, 'Special moves'),
-      ...h.moves.map((m) => el('div', { className: 'move' }, el('h4', {}, m.name), el('p', {}, m.what), el('p', { className: 'dice' }, m.roll))),
-      el('h3', {}, 'Items'),
-      el('ul', { className: 'bag' }, ...(h.items.length ? h.items.map((i) => el('li', {}, i)) : [el('li', {}, 'Nothing yet')])))));
-}
-
 // Every time somebody was part of things: in a scene, in the chat, or talked about by either side.
 // Each entry has what the players said, if anything, then what was said back.
 function timeline(who) {
@@ -230,8 +195,9 @@ function timeline(who) {
   // Their own words, and the telling just before and after, which is usually about them.
   const theirs = (parts) => parts.filter((p, i) => p.speaker === who.name
     || (p.speaker === 'Narrator' && (about(p.text) || parts[i - 1]?.speaker === who.name || parts[i + 1]?.speaker === who.name)));
-  const heroesIn = (m) => (m.who.length ? m.who : state.heroes.filter((h) => m.text.toLowerCase().includes(h.name.toLowerCase())).map((h) => h.id));
-  const withNames = (ids) => (ids.length ? ids.map((id) => state.heroes.find((h) => h.id === id)?.name ?? id).join(' and ') : 'everyone');
+  const everPlayed = [...(state.heroes ?? []), ...(state.former ?? [])];
+  const heroesIn = (m) => (m.who.length ? m.who : everPlayed.filter((h) => m.text.toLowerCase().includes(h.name.toLowerCase())).map((h) => h.id));
+  const withNames = (ids) => (ids.length ? ids.map((id) => everPlayed.find((h) => h.id === id)?.name ?? id).join(' and ') : 'everyone');
   const entries = [];
   const sceneEntry = (s) => {
     const parts = theirs(s.blocks);
@@ -285,30 +251,37 @@ function renderCharacters() {
       el('label', { className: 'voice' }, 'Voice', picker),
       fold);
   });
-  fill('view-characters', ...redrawn);
+  const heroes = state.heroes ?? [];
+  const former = state.former ?? [];
+  const parted = (gone) => former.filter((f) => Boolean(f.gone) === gone).map((f) => f.name).join(', ');
+  fill('view-characters',
+    el('h2', { className: 'group' }, 'Our heroes'),
+    heroes.length > 0 && el('button', { type: 'button', className: 'print', onclick: () => print() }, 'Print the sheets'),
+    el('div', { className: 'sheets' }, ...heroes.map((h) => sheet(h))),
+    parted(false) && el('p', { className: 'group' }, `Came along for a while: ${parted(false)}`),
+    parted(true) && el('p', { className: 'group' }, `In the Hall of Heroes: ${parted(true)}`),
+    el('h2', { className: 'group' }, 'People we have met'),
+    ...redrawn);
 }
 
 function render() {
   if (!state.campaign) {
-    $('campaign-title').textContent = state.planning ? 'A new campaign' : 'Story Table';
-    fill('scene', el('h2', {}, state.planning ? 'Planning a new story' : 'No story yet'), el('p', {}, state.planning ? 'Tell the DM your ideas in the chat. Your story will appear here when it is ready.' : 'Start a new campaign with the button. It will appear here.'));
+    fill('scene', el('h2', {}, 'No campaign is open'), el('p', {}, el('a', { href: '/' }, 'Choose one on the home screen'), '.'));
     fill('tags');
     fill('party');
     fill('meter');
     renderCharacters();
     fill('view-maps', el('p', {}, 'Maps will appear here.'));
     fill('view-puzzles', el('p', {}, 'Puzzles will appear here.'));
-    fill('view-heroes', el('p', {}, 'Your heroes will appear here.'));
     return;
   }
-  $('campaign-title').textContent = state.campaign.title;
+  $('campaign-title').textContent = state.campaign.title + (state.campaign.test ? ' (test)' : '');
   renderScene();
   renderTags();
   renderParty();
   renderMeter();
   renderMaps();
   renderPuzzles();
-  renderHeroes();
   renderCharacters();
 }
 
@@ -334,14 +307,7 @@ async function poll() {
   }
 }
 
-for (const button of document.querySelectorAll('nav button')) {
-  button.addEventListener('click', () => {
-    for (const b of document.querySelectorAll('nav button')) {
-      b.setAttribute('aria-pressed', String(b === button));
-      $(`view-${b.dataset.view}`).hidden = b !== button;
-    }
-  });
-}
+tabs();
 
 async function keepPolling() {
   await poll();

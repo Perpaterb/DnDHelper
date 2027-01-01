@@ -99,3 +99,18 @@ Boxes are kept with each board in `dm/table.json`, and `table()` sends only the 
 - Planning a new campaign in the browser is removed, as the terminal does it now.
 - Characters needed a way to grow, which did not exist, so the DM gets tools for that and for the diary.
 
+## US-022: Home screen
+`/` is now the home screen and the game moved to `/play`. `GET /api/home` lists campaigns and characters, and `POST /api/open` opens a campaign and stops a DM running another. The DM's tools are tied to the campaign it was started for, so a late change cannot land in the wrong one. The browser's new campaign button and planning mode were removed.
+Files: `public/home.html`, `public/home.js`, `public/ui.js`, `public/index.html`, `public/app.js`, `public/chat.js`, `public/style.css`, `server.js`, `lib/dm-session.js`, `lib/dm-brief.js`, `scripts/dm-tools.js`, `scripts/smoke.sh`.
+
+## US-023: Characters of our own (and the last life in US-015)
+`characters/<id>.json` holds everything but hearts, sleepiness and food. A campaign keeps working copies in `heroes.json`, and real campaigns write changes through to the character. Where someone is playing is worked out from the campaigns, not stored. New DM tools `grow` and `diary`; new terminal commands `character`, `join`, `leave` and `revive`. Losing a last life is refused without a `farewell`, then the cat leaves the campaign and is marked retired. One lock covers all campaigns, as they share characters. Sheets print moves in two columns and items in three, to stay on one page.
+Files: `lib/library.js`, `lib/store.js`, `lib/cats.js`, `lib/talk.js`, `lib/backup.js`, `scripts/backup.sh`, `scripts/dm.js`, `scripts/dm-tools.js`, `public/sheet.js`, `docs/dm-live.md`, `docs/dm-guide.md`.
+
+## US-024: Replayable stories
+`stories/<name>/` is laid out like a campaign with no heroes. `dm.js story` makes one, `--story=<name>` points map, puzzle and table commands at it, and `dm.js campaign` copies it with boards, boxes and darkness reset.
+Files: `lib/store.js`, `scripts/dm.js`, `stories/great-food-quest/`, `test/shelf.test.js`.
+
+## US-025: Our first two campaigns
+The Great Food Quest was split into a story, three characters and a fresh campaign. Its opening no longer names anyone. `andrews-test` is a test campaign with Bushy Beard.
+Files: `campaigns/`, `characters/`, `stories/`, `test/e2e/game.spec.js`.

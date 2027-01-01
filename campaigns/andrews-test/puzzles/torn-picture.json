@@ -1,0 +1,54 @@
+{
+  "type": "jigsaw",
+  "title": "The torn-up picture",
+  "intro": "Somebody ripped up an old picture and hid the pieces around camp. What does it show?",
+  "cols": 4,
+  "rows": 3,
+  "across": [
+    [
+      1,
+      1,
+      1
+    ],
+    [
+      -1,
+      -1,
+      1
+    ],
+    [
+      1,
+      -1,
+      1
+    ]
+  ],
+  "down": [
+    [
+      -1,
+      -1,
+      -1,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      1
+    ]
+  ],
+  "order": [
+    3,
+    6,
+    4,
+    7,
+    8,
+    11,
+    0,
+    10,
+    5,
+    1,
+    2,
+    9
+  ],
+  "version": 1,
+  "addedAt": "2027-01-01T08:07:06.230Z"
+}

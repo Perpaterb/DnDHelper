@@ -15,7 +15,7 @@
     },
     {
       "speaker": "Thistlewhisk",
-      "text": "Red Paw! Bushy Beard! Sand Storm! Bring back 20 pieces of food, and we shall have the greatest feast ever."
+      "text": "Warriors! Bring back 20 pieces of food, and we shall have the greatest feast ever."
     },
     {
       "speaker": "Narrator",
@@ -40,5 +40,6 @@
     "Follow the sandy path to the sea port",
     "Look around camp for helpful things first"
   ],
-  "heroUpdates": []
+  "heroUpdates": [],
+  "at": "2027-01-01T15:20:10.356Z"
 }

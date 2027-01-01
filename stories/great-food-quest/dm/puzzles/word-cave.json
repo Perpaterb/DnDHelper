@@ -1,0 +1,126 @@
+{
+  "type": "wordsearch",
+  "title": "Professor Mildew's fiendish word cave",
+  "intro": "A tricky one! Professor Mildew only talks to clever cats. Words can run in any of six directions, including backwards. Find all of them, then find one more word that is not on the list.",
+  "size": 15,
+  "hard": true,
+  "words": [
+    "STALACTITE",
+    "LANTERN",
+    "MIDNIGHT",
+    "WHISKERS",
+    "CAVERN",
+    "ECHOES",
+    "TUNNEL",
+    "SHADOW",
+    "CRYSTAL",
+    "GLOWWORM",
+    "PEBBLE",
+    "RIDDLE",
+    "SILENCE"
+  ],
+  "secret": {
+    "word": "FEATHER",
+    "clue": "I am lighter than a mouse, yet the strongest cat cannot throw me far. A bird drops me and never comes back for me. What am I?"
+  },
+  "answer": [
+    {
+      "word": "STALACTITE",
+      "column": 2,
+      "row": 8,
+      "across": 1,
+      "down": 0
+    },
+    {
+      "word": "LANTERN",
+      "column": 3,
+      "row": 5,
+      "across": 0,
+      "down": 1
+    },
+    {
+      "word": "MIDNIGHT",
+      "column": 15,
+      "row": 11,
+      "across": -1,
+      "down": 0
+    },
+    {
+      "word": "WHISKERS",
+      "column": 7,
+      "row": 2,
+      "across": 1,
+      "down": 0
+    },
+    {
+      "word": "CAVERN",
+      "column": 9,
+      "row": 1,
+      "across": -1,
+      "down": 0
+    },
+    {
+      "word": "ECHOES",
+      "column": 2,
+      "row": 14,
+      "across": 1,
+      "down": -1
+    },
+    {
+      "word": "TUNNEL",
+      "column": 15,
+      "row": 10,
+      "across": -1,
+      "down": 0
+    },
+    {
+      "word": "SHADOW",
+      "column": 14,
+      "row": 7,
+      "across": -1,
+      "down": 0
+    },
+    {
+      "word": "CRYSTAL",
+      "column": 9,
+      "row": 15,
+      "across": 1,
+      "down": 0
+    },
+    {
+      "word": "GLOWWORM",
+      "column": 15,
+      "row": 2,
+      "across": 0,
+      "down": 1
+    },
+    {
+      "word": "PEBBLE",
+      "column": 1,
+      "row": 8,
+      "across": 0,
+      "down": 1
+    },
+    {
+      "word": "RIDDLE",
+      "column": 7,
+      "row": 5,
+      "across": 1,
+      "down": 0
+    },
+    {
+      "word": "SILENCE",
+      "column": 2,
+      "row": 1,
+      "across": 0,
+      "down": 1
+    },
+    {
+      "word": "FEATHER",
+      "column": 3,
+      "row": 15,
+      "across": 1,
+      "down": -1
+    }
+  ]
+}

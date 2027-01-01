@@ -2,7 +2,6 @@
 // Everything the live DM can do, as tools spoken over standard input and output (MCP).
 // It can change the game through the same rules as everyone else, and nothing more:
 // there is no tool for reading files, writing files or running programs.
-import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import { CREATURES, DICE, Store, StoreError } from '../lib/store.js';
@@ -10,7 +9,7 @@ import { PHASES } from '../lib/talk.js';
 import { VOICES } from '../lib/voices.js';
 import { parseSquare } from '../lib/table.js';
 
-const store = new Store(process.env.DND_CAMPAIGNS ?? path.join(import.meta.dirname, '..', 'campaigns'));
+const store = new Store(process.env.DND_CAMPAIGNS ?? path.join(import.meta.dirname, '..', 'campaigns'), { active: process.env.DND_ACTIVE });
 
 const str = (description, more = {}) => ({ type: 'string', description, ...more });
 const int = (description) => ({ type: 'integer', description });
@@ -27,6 +26,7 @@ const updates = list(obj({
   addItems: words('Food starts with "Food: ", such as "Food: mouse"'),
   removeItems: words('Spelled exactly as in the bag'),
   deliverFood: { type: 'boolean', description: 'True puts all of this hero\'s food on the Food Stone. Do not also remove the food' },
+  farewell: str('Only for a cat losing its LAST life, which ends the character for good. Only after a clear warning that the players chose to ignore. A kind line about how they went, kept in the Hall of Heroes'),
 }, ['id']), 'Only what changes');
 const blocks = list(obj({ speaker: str('Narrator, or who is talking. Never a hero'), text: str('What is told or said') }, ['speaker', 'text']));
 const ideas = words('2 to 4 things they could do');
@@ -85,29 +85,16 @@ const tools = {
     'Write something in your private notes for later sessions: promises, names, jokes, secrets, loose ends, what villains are up to.',
     obj({ note: str('One or two sentences') }, ['note']), (a) => { store.remember(a.note); return 'Noted'; }],
   hairball: ['Make a cat cough up a hairball, when the moment is too good to miss. Usually they happen by themselves.', obj({ hero: str('Hero id') }, ['hero']), (a) => store.makeHairball(a.hero)],
-  new_campaign: [
-    'Create the campaign once the family has agreed the heroes and the idea. Only when planning a new campaign.',
+  grow: [
+    'A rare, permanent reward for finishing something big. One thing at a time. It goes in the diary.',
     obj({
-      id: str('Short folder name, lowercase with dashes'),
-      title: str('Title'),
-      overview: str('Two or three spoiler-free sentences'),
-      heroes: list(obj({
-        id: str('lowercase with dashes'), name: str('Hero name, never a real name'), kind: str('Cat, goblin, robot...'), role: str(''), about: str('One or two fun sentences'), colour: str('Such as #b3541e'),
-        abilities: obj(Object.fromEntries(['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma'].map((k) => [k, int('Bonus, -1 to 3')])), ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma']),
-        hearts: int('About 10. Cats with nine lives get 5 to 7'), maxHearts: int('Same as hearts'), armour: int('About 11 to 15'), lives: int('Only for cats: 9'),
-        moves: list(obj({ name: str(''), what: str(''), roll: str('Plain words: "Roll a d20 and add 4."') }, ['name', 'what', 'roll']), '2 to 4'), items: words(''),
-      }, ['id', 'name', 'kind', 'role', 'about', 'colour', 'abilities', 'hearts', 'maxHearts', 'armour', 'moves', 'items'])),
-      scene: obj({ title: str(''), blocks, ideas }, ['title', 'blocks', 'ideas'], 'The opening scene'),
-      foodGoal: int('Only if the quest is about collecting food'),
-      secrets: str('Your private plan: villains, twists, places, rewards. The players never see it'),
-    }, ['id', 'title', 'overview', 'heroes', 'scene', 'secrets']),
-    ({ id, secrets, foodGoal, ...campaign }) => {
-      if (!store.planning()) throw new StoreError('a campaign is already being played');
-      if (typeof secrets !== 'string' || !secrets.trim()) throw new StoreError('secrets are needed');
-      store.create(id, { ...campaign, ...(foodGoal && { food: { goal: foodGoal } }) });
-      fs.writeFileSync(path.join(store.dir(id), 'dm', 'secrets.md'), `${secrets.trim()}\n`);
-      return 'The campaign is showing. Say hello from the first scene, and set the phase.';
-    }],
+      id: str('Hero id'), why: str('What they did to earn it, for the diary'),
+      ability: str('This ability goes up by 1', { enum: ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma'] }),
+      heart: { type: 'boolean', description: 'One more heart, for good' },
+      life: { type: 'boolean', description: 'A cat gets a lost life back. Very rare' },
+      move: obj({ name: str('A new move, or one they have, to improve it'), what: str(''), roll: str('Plain words: "Roll a d20 and add 4."') }, ['name', 'what', 'roll']),
+    }, ['id', 'why']), (a) => store.grow(a)],
+  diary: ['Write in a hero\'s diary, which the players read and keep for ever. Big moments only.', obj({ id: str('Hero id'), entry: str('One or two sentences, such as "Befriended the grumpy goose with a sardine."') }, ['id', 'entry']), (a) => { store.writeDiary(a); return 'Written'; }],
 };
 
 const answers = {
