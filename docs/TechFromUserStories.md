@@ -89,3 +89,13 @@ Boxes are kept with each board in `dm/table.json`, and `table()` sends only the 
 
 ## US-021: Characters tab
 `characters.json`, in the order people were met. `dmSays` and `publishScene` add anyone who speaks for the first time, and the `character` tool adds what the heroes learn. The DM cannot change the voice of someone already met. `timeline` in `public/app.js` builds each history from the scenes and the chat: their own words, the telling next to them or naming them, and what the players said first.
+
+## Review of US-022 to US-025 before building
+- US-005 and US-015 said nobody is ever lost for good. That clashed with the new permanent last life, so both were reworded. Heroes who are not cats keep the old rule.
+- "A clear warning first" cannot be proven by a test. What can be: the app refuses to take a last life until the DM says the warning was given, and a mistake can be undone from the terminal.
+- Two real campaigns changing one character would muddle it, so a character can only be in one. Test campaigns work on a copy.
+- Hearts, sleepiness and food belong to the campaign. Everything else belongs to the character.
+- A story is laid out exactly like a campaign without heroes, so one set of map, puzzle and table commands works for both.
+- Planning a new campaign in the browser is removed, as the terminal does it now.
+- Characters needed a way to grow, which did not exist, so the DM gets tools for that and for the diary.
+
