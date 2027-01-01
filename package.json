@@ -1,0 +1,20 @@
+{
+  "name": "dnd-helper",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A family D&D table companion: story screen, character sheets and turn entry",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dm": "node scripts/dm.js",
+    "test": "node --test test/*.test.js",
+    "test:e2e": "playwright test",
+    "stories": "node scripts/story-coverage.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
