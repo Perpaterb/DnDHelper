@@ -1,0 +1,7 @@
+node_modules/
+campaigns/
+test-results/
+playwright-report/
+.claude/
+CLAUDE.md
+.env
