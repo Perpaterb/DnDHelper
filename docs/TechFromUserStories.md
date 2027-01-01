@@ -30,7 +30,7 @@ Form in `public/app.js`, draft kept in the browser's localStorage. `submitTurn` 
 `scripts/dm.js status` shows the turn. `scripts/dm.js scene` publishes the next scene and applies heart and item changes, limited to zero and the hero's maximum.
 
 ## US-006: Read aloud
-Not started.
+In progress.
 
 ## US-007: Maps for Tableslayer
 `lib/map.js` draws rows of letters plus objects and labels as SVG, and Chrome turns it into a PNG at 80 pixels a square. `lib/maze.js` makes mazes, and `lib/random.js` keeps drawings repeatable. `validateMap` in `lib/store.js` separates secrets from the drawing, so the drawing code never receives them. Commands: `map` and `maze` in `scripts/dm.js`. Uploading to Tableslayer is by hand, as no API is documented.
@@ -67,3 +67,11 @@ Boxes are kept with each board in `dm/table.json`, and `table()` sends only the 
 
 ## US-018: Hairballs
 `rollHairball` in `lib/cats.js`, called when a turn is sent and when a player moves a cat. Kept by scene number in `dm/hairballs.json`, and the page is told who but not whether it is strange. `DND_HAIRBALLS` (0 to 1) sets the chance for tests. Command: `hairball` in `scripts/dm.js`.
+
+## Review of US-019 to US-021 and US-006 before building
+- The chat replaces the turn form, so US-004, US-011, US-015, US-016 and US-018 were reworded and their boxes opened again until the new way is tested.
+- US-009 used to promise a backup on every "updated". That clashed with backing up only when asked, so it was replaced.
+- One keyboard serves several players, so the DM cannot tell who is speaking. The message box has a picker for the hero, and hero names in the message count too. The characters' timeline depends on this.
+- "The DM never shows secrets" cannot be fully proven. What can be: the DM has no way to read or write files itself, and only text addressed to the players is shown. Whether it hints too much is judged by playing.
+- A scene used to last one turn. Now many messages share one, so a hairball is rolled for each message with a smaller chance.
+- Order: the chat and phases first, because the characters' timeline is made from the chat, and voices last.

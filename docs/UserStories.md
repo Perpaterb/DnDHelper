@@ -6,7 +6,7 @@ Ticked means built and verified. Anything that could not be verified stays untic
 **Who it is for:** one parent and two kids (8 and 11), playing around a table with a built-in screen running Tableslayer.
 **What matters most:** fun, and the kids steering the story.
 
-Build order: US-001 to US-005 are the first playable version, then US-007, US-010, US-011, then US-012 to US-014, then US-015 to US-018, then US-006. US-008 and US-009 apply throughout.
+Build order: US-001 to US-005 are the first playable version, then US-007, US-010, US-011, then US-012 to US-014, then US-015 to US-018, then US-019, US-020, US-021 and US-006. US-008 and US-009 apply throughout.
 
 ## US-001: Create a campaign together
 As a family, we want to invent the campaign by chatting with the DM, so that it is our world.
@@ -26,16 +26,17 @@ As a player, I want to see what is happening, so that I can decide what to do.
 - [x] Updates without a manual refresh
 - [x] Past scenes can be reread
 
-## US-004: Submit a turn
-As a player, I want to enter what we did and rolled, so that the DM can continue the story.
-- [x] Each hero has a box for what they did, dice rolled and the result
-- [x] Hearts and items can be adjusted
-- [x] Submitting twice does not create two turns
-- [x] A half-typed turn survives a refresh
+## US-004: Say what we do
+As a player, I want to say what we do and what we rolled, so that the DM can continue the story.
+This was a form with boxes for each hero. The chat in US-019 replaced it.
+- [ ] One box for what anyone does, in any words
+- [ ] Say who is acting, or that it is everyone
+- [ ] Sending twice does not say it twice
+- [ ] A half-typed message survives a refresh
 
 ## US-005: Continue the story
-As a family, we want to say "updated" and have the story move on.
-- [x] The DM uses the submitted actions and rolls
+As a family, we want the story to move on from what we say and roll.
+- [ ] The DM uses what we said and rolled
 - [ ] Hearts, items and story facts stay consistent between sessions
   - Partial: hearts and items are tested. Story facts rely on the DM's notes, so this needs real play.
 - [x] Hearts changed by the story are already applied, and the screen says so, so nobody subtracts twice
@@ -45,9 +46,11 @@ As a family, we want to say "updated" and have the story move on.
 
 ## US-006: Read aloud
 As the parent, I want the computer to read the story, so that I can share the DM job and still play.
-- [ ] Play, pause and replay buttons for narration and dialogue
-- [ ] Different voices for the narrator and main characters
-- [ ] Runs locally on this computer
+- [ ] A speaker button on each DM message, scene part, character and puzzle clue, which also stops it
+- [ ] The narrator and each character speak in their own voice
+- [ ] Players have no speaker button, because players voice themselves
+- [ ] Nothing reads itself out. Someone has to press the button
+- [ ] Runs on this computer, without the internet once set up
 
 ## US-007: Maps for Tableslayer
 As a family, we want our map ideas turned into images for the table.
@@ -64,10 +67,11 @@ As the parent, I want the secrets kept from me, so that I can be surprised as we
 
 ## US-009: Everything backed up
 As a family, we want the app, campaigns and progress always saved on GitHub, so that we never lose our story.
+Building work is always backed up. Game progress made by the live DM is backed up when the family asks.
 - [x] One command saves all campaign files, including the DM's notes, to GitHub
 - [x] A failed backup is reported, and the next one catches up
-- [ ] It happens on every "updated" and after every scene
-  - A step in the DM guide. Needs real play to confirm.
+- [ ] Everything said and changed in a game is saved on this computer straight away
+- [ ] A "Back up now" button, showing when it was last done and whether anything is waiting
 
 ## US-010: Printable puzzles
 As the kids, we want real puzzles that belong to the story, so that we can solve them at the table.
@@ -80,7 +84,7 @@ As the kids, we want real puzzles that belong to the story, so that we can solve
 As a player, I want to see our food and our stink, so that we can decide whether to push our luck.
 - [x] Shows food delivered out of the goal, food being carried, and the stink level
 - [x] Says in plain words what to roll when travelling
-- [x] Food can be added in the turn form, and the meter changes straight away
+- [ ] Food found in the story goes in the sack, and the meter changes straight away
 - [x] Delivering food at the Food Stone clears it from the sacks and adds it to the total
 - [x] Magic items can hide some or all of the stink
 
@@ -106,7 +110,7 @@ As a player, I want the unexplored parts hidden, so that the maze is a surprise.
 
 ## US-015: Nine lives
 As a cat, I want nine lives, so that danger feels real but is never the end.
-- [x] Each cat starts with nine lives and fewer hearts, shown on the sheet and the turn form
+- [ ] Each cat starts with nine lives and fewer hearts, shown on the sheet and the story page
 - [x] At zero hearts a cat loses a life, drops its food and is back with full hearts at the map's safe spot
 - [x] On the last life a cat is knocked out instead, and a friend can rescue it
 - [x] The screen says what happened, so nobody works it out twice
@@ -117,7 +121,7 @@ As a cat, I want to sit in boxes and sleep a lot, so that I feel better.
 - [x] Ending a move on a cardboard box fills all hearts, then the box is squashed for good
 - [x] Boxes in unexplored places stay hidden
 - [x] Each scene makes every cat one sleepier, and at 3 the screen says their rolls are 2 less
-- [x] A nap in the turn form clears the sleepiness and gives back 2 hearts
+- [ ] A nap clears the sleepiness and gives back 2 hearts
 - [ ] A risky nap needs a friend on watch, or a roll
   - A storytelling rule in the DM guide. Judge it by playing, not by a test.
 
@@ -129,8 +133,38 @@ As the 11 year old, I want puzzles that really make me think.
 
 ## US-018: Hairballs
 As a cat, I want hairballs to happen at any moment, because that is what cats do.
-- [x] Sending a turn or moving on the table can set one off, at most once per scene
+- [ ] Sending a message or moving on the table can set one off, at most once per scene
 - [x] The story page and the table both announce it
 - [x] Some are strange and some are just gross. Only the DM is told which
 - [ ] A strange one makes something odd happen in the next scene
   - A storytelling rule in the DM guide. Judge it by playing, not by a test.
+
+## US-019: Chat with the DM
+As a family, we want to talk with the DM in the browser, so that the game feels like a conversation.
+- [ ] Continue a campaign, or start a new one, with a button in the browser
+- [ ] The DM knows the story so far, its secret notes, the heroes and the map before it speaks
+- [ ] The scene is on the left and the chat on the right
+- [ ] Replies appear as they are written, and the scene, heroes and table update by themselves
+- [ ] The chat survives a refresh or a restart
+- [ ] If the DM stops, the page says why and how to carry on, and nothing typed is lost
+- [ ] The DM can change only the game, never other files, and cannot run programs
+- [ ] Anything the DM writes that is not addressed to the players is never shown
+
+## US-020: Phases
+As a player, I want the DM to run a fight differently from a wander, so that everyone gets a proper go.
+- [ ] Four phases: at home, exploring, talking and fight, with the current one always showing
+- [ ] In a fight the turn order and whose turn it is always show
+- [ ] The DM asks for a dice roll by name, the page shows a box for the number, and impossible numbers are refused
+- [ ] A cat's turn is finished completely before the next one starts
+  - A storytelling rule in the DM guide. Judge it by playing, not by a test.
+- [ ] When exploring or at home the DM asks the whole party
+  - As above.
+
+## US-021: Characters tab
+As a player, I want to look up everyone we have met, so that I remember who they are and what they said.
+- [ ] The narrator is listed first, then everyone we have met, in the order we met them
+- [ ] Someone new is added by themselves, the first time they speak
+- [ ] Each shows only what the heroes have found out
+- [ ] Each has a voice that can be changed, and says "Hello" when it is
+- [ ] Each has a drop-down timeline of every conversation: when, with which hero, what the players said and what was said back
+- [ ] In the timeline, information is read in the narrator's voice and speech in the character's own
