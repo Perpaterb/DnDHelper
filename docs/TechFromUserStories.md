@@ -46,3 +46,12 @@ The server can only serve a fixed list of files, and scenes with unknown fields 
 
 ## US-011: Food and stink meter
 Food is any item starting with "Food:". Goal, total delivered and stink shield live in `campaign.json`. Scenes can deliver food and change the shield (`publishScene` in `lib/store.js`). The meter in `public/app.js` counts the turn being typed. Command: `food` in `scripts/dm.js`.
+
+## US-012: Live table screen
+`public/table.html`, `table.js` and `table.css`, served at `/table`. The page asks `GET /api/table` once a second. Positions are kept in `dm/table.json`, so they survive a restart and a change of map. `npm start` now restarts the server when its code changes.
+
+## US-013: Move around the map
+`lib/table.js` names squares. `moveHero` in `lib/store.js` finds a walking path and refuses trees, rock and water. Players use `POST /api/move` by dragging, or tapping a cat and then a square. The DM uses `table move` in `scripts/dm.js`, with `--jump` when the story allows swimming or climbing. A lock file makes the server and the DM command take turns. `public/app.js` redraws only the maps when nothing else changed, so typing is not interrupted.
+
+## US-014: Explore in the dark
+Maps published with `"hidden": true` start dark. `sight` in `lib/table.js` works out what heroes see, up to 5 squares and not through trees or rock. `lib/png.js` blanks unexplored squares on the server, so neither the table nor the Maps page receives them. Unseen creatures are left out of `/api/table`, and a player's hero stops when a new one comes into view. Downloads of hidden maps contain only what has been explored.

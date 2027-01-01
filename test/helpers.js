@@ -106,6 +106,20 @@ export const map = () => ({
   labels: [{ text: "Warriors' <Den>", x: 3, y: 2 }],
   secrets: [{ text: MAP_SECRET, x: 5, y: 2 }],
 });
+// A corridor with a corner, a side room behind trees, and a pond.
+//   columns A to I, rows 1 to 7
+export const forest = () => ({
+  title: 'Dark forest', hidden: true,
+  rows: [
+    'TTTTTTTTT',
+    'T.......T',
+    'TTTTTTT.T',
+    'T..TTTT.T',
+    'T..TTTT.T',
+    'T.....~.T',
+    'TTTTTTTTT',
+  ],
+});
 export const wordSearch = () => ({
   type: 'wordsearch', title: 'Herb hunt', intro: 'Find the herbs.',
   words: ['CATMINT', 'THYME', 'MOSS', 'FENNEL', 'DAISY', 'CLOVER'], secret: { word: 'HONEY', clue: 'Bees make it.' },

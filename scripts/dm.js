@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Store, StoreError, validateMap, validatePuzzle } from '../lib/store.js';
 import { renderMap, toPng } from '../lib/map.js';
+import { parseSquare } from '../lib/table.js';
 import { makeMaze } from '../lib/maze.js';
 import { makePuzzle } from '../lib/puzzles.js';
 
@@ -45,8 +46,29 @@ const commands = {
   map: async () => {
     const input = stdin();
     const map = validateMap(input);
-    store.publish('maps', args[0], { shown: { title: map.title }, secret: input, png: await draw(map, args[0]) }, { force });
+    store.publish('maps', args[0], { shown: { title: map.title, hidden: map.hidden }, secret: input, png: await draw(map, args[0]) }, { force });
     console.log(`Published map ${args[0]}, ${map.width} by ${map.height} pixels`);
+  },
+  table: () => {
+    const words = args.filter((a) => !a.startsWith('--'));
+    const onMap = args.find((a) => a.startsWith('--map='))?.slice(6);
+    const [action, ...rest] = words;
+    const actions = {
+      show: () => store.showMap(rest[0], rest[1]),
+      move: () => {
+        const at = parseSquare(rest[1]);
+        if (!at) throw new StoreError(`no such square: ${rest[1]}`);
+        store.moveHero({ hero: rest[0], ...at }, { jump: args.includes('--jump') });
+      },
+      creature: () => store.placeCreature(rest[0], rest[1], rest[2], rest[3], onMap),
+      remove: () => store.removeCreature(rest[0], onMap),
+      reveal: () => store.reveal(rest[0], rest[1] === undefined ? undefined : Number(rest[1])),
+      status: () => {},
+    };
+    if (!Object.hasOwn(actions, action ?? '')) throw new StoreError('usage: table status | show <map> [square] | move <hero> <square> [--jump] | creature <id> <square> [type] [name] [--map=<map>] | remove <id> [--map=<map>] | reveal <square|all> [squares around]');
+    actions[action]();
+    const { heroes, creatures, ...more } = store.tableStatus();
+    console.log(JSON.stringify(action === 'status' ? { heroes, creatures, ...more } : { heroes, inSight: creatures?.filter((c) => c.seen).map((c) => c.name) }, null, 2));
   },
   puzzle: async () => {
     const input = stdin();
@@ -61,7 +83,7 @@ const commands = {
 };
 
 try {
-  if (!Object.hasOwn(commands, command ?? '')) throw new StoreError('usage: dm.js status | list | use <name> | new <name> < campaign.json | scene [--force] < scene.json | food < food.json | maze <cols> <rows> [seed] | map <name> [--force] < map.json | puzzle <name> [--force] < puzzle.json');
+  if (!Object.hasOwn(commands, command ?? '')) throw new StoreError('usage: dm.js status | list | use <name> | new <name> < campaign.json | scene [--force] < scene.json | food < food.json | maze <cols> <rows> [seed] | map <name> [--force] < map.json | puzzle <name> [--force] < puzzle.json | table <action>');
   await commands[command]();
 } catch (e) {
   if (!(e instanceof StoreError)) throw e;

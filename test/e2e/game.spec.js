@@ -1,6 +1,6 @@
 import { test as base, expect } from '@playwright/test';
 import fs from 'node:fs';
-import { Table, SECRET, jigsaw, map, scene2, tiles, wordSearch } from '../helpers.js';
+import { Table, SECRET, forest, jigsaw, map, scene2, tiles, wordSearch } from '../helpers.js';
 
 const test = base.extend({
   table: async ({}, use) => {
@@ -225,4 +225,107 @@ test('US-011: the meter moves as food is typed in, and after a delivery', async 
   await expect(meter).toContainText('Food Stone: 2 of 5');
   await expect(meter).toContainText('Stink: 0');
   await expect(page.locator('.changes li')).toHaveText(['You put 2 pieces of food on the Food Stone']);
+});
+
+const setUpForest = (table) => {
+  table.createCampaign();
+  publish(table, 'map', 'forest', forest());
+  expect(table.dm(['table', 'show', 'forest', 'B2']).ok).toBe(true);
+};
+const cat = (page, id) => page.locator(`[data-token=hero-${id}]`);
+// The middle of a square on the screen, counting columns and rows from zero.
+const spot = async (page, x, y) => {
+  const box = await page.locator('#squares').boundingBox();
+  return [box.x + ((x + 0.5) * box.width) / 9, box.y + ((y + 0.5) * box.height) / 7];
+};
+
+test('US-012: the table screen fills the window, has no menus and updates by itself', async ({ page, table }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto(`${table.url}/table`);
+  await expect(page.getByText('No map on the table yet')).toBeVisible();
+  setUpForest(table);
+  await expect(cat(page, 'pip')).toBeVisible();
+  await expect(page.locator('nav, header, form')).toHaveCount(0);
+  const board = await page.locator('#board').boundingBox();
+  expect(board.height).toBeGreaterThan(890);
+  expect(await page.evaluate(() => [document.documentElement.scrollWidth <= innerWidth, document.documentElement.scrollHeight <= innerHeight])).toEqual([true, true]);
+  const began = Date.now();
+  table.dm(['table', 'move', 'pip', 'H6']);
+  await expect(cat(page, 'pip')).toHaveAttribute('data-square', 'H6');
+  expect(Date.now() - began).toBeLessThan(2000);
+  await page.getByRole('button', { name: 'Full screen' }).click();
+  await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
+  await expect(page.getByRole('button', { name: 'Full screen' })).toBeHidden();
+});
+
+test('US-013: coordinates on every side, drag a cat, or tap it and tap a square', async ({ page, table }) => {
+  setUpForest(table);
+  await page.goto(`${table.url}/table`);
+  await expect(page.locator('#names .column').first()).toHaveText('A');
+  await expect(page.locator('#names .column')).toHaveCount(18);
+  await expect(page.locator('#names .row')).toHaveCount(14);
+  await expect(cat(page, 'luma')).toBeVisible();
+  table.dm(['table', 'move', 'pip', 'B2']);
+  await expect(cat(page, 'pip')).toHaveAttribute('data-square', 'B2');
+  const colours = await page.locator('.hero circle').evaluateAll((all) => all.map((c) => c.getAttribute('fill')));
+  expect(new Set(colours).size).toBe(3);
+
+  await page.mouse.move(...await spot(page, 1, 1));
+  await page.mouse.down();
+  await page.mouse.move(...await spot(page, 4, 1), { steps: 6 });
+  await page.mouse.up();
+  await expect(cat(page, 'pip')).toHaveAttribute('data-square', 'E2');
+
+  await page.waitForTimeout(700); // let the walk finish before tapping the cat
+  await page.mouse.click(...await spot(page, 4, 1));
+  await expect(page.getByRole('status')).toContainText('tap where to go');
+  await page.mouse.click(...await spot(page, 5, 1));
+  await expect(cat(page, 'pip')).toHaveAttribute('data-square', 'F2');
+
+  await page.waitForTimeout(700);
+  await page.mouse.click(...await spot(page, 5, 1));
+  await page.mouse.click(...await spot(page, 5, 2));
+  await expect(page.getByRole('status')).toContainText('cannot walk there');
+  await expect(cat(page, 'pip')).toHaveAttribute('data-square', 'F2');
+});
+
+test('US-013: a phone shows squares big enough for a finger', async ({ page, table }) => {
+  setUpForest(table);
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto(`${table.url}/table`);
+  await expect(cat(page, 'pip')).toBeVisible();
+  expect((await cat(page, 'pip').boundingBox()).width).toBeGreaterThanOrEqual(42);
+});
+
+test('US-014: a creature appears when a cat can see it, and the Maps page follows along', async ({ page, table }) => {
+  table.createCampaign();
+  publish(table, 'map', 'forest', forest());
+  await page.goto(table.url);
+  await page.getByRole('button', { name: 'Maps' }).click();
+  await expect(page.getByText('Nobody has explored here yet.')).toBeVisible();
+  expect(table.dm(['table', 'creature', 'rex', 'H6', 'dog', 'Sleepy dog', '--map=forest']).ok).toBe(true);
+  expect(table.dm(['table', 'show', 'forest', 'B2']).ok).toBe(true);
+  await expect(page.getByRole('img', { name: 'Map: Dark forest' })).toBeVisible();
+
+  await page.goto(`${table.url}/table`);
+  await expect(cat(page, 'pip')).toBeVisible();
+  await expect(page.locator('.creature')).toHaveCount(0);
+  table.dm(['table', 'move', 'pip', 'H2']);
+  await expect(page.locator('.creature')).toHaveText('Sleepy dog');
+  await expect(page.getByRole('status')).toContainText('Look out! Sleepy dog!');
+});
+
+test('US-014: moving on the map does not interrupt someone typing their turn', async ({ page, table }) => {
+  setUpForest(table);
+  await page.goto(table.url);
+  const box = pip(page).getByLabel('What did Pip do?');
+  await box.click();
+  await page.keyboard.type('Creeps al');
+  const updated = page.waitForResponse(async (r) => r.url().endsWith('/api/state') && r.status() === 200);
+  table.dm(['table', 'move', 'pip', 'H6']);
+  await updated;
+  await page.waitForTimeout(300);
+  await expect(box).toBeFocused();
+  await page.keyboard.type('ong');
+  await expect(box).toHaveValue('Creeps along');
 });

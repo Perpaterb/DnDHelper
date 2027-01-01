@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Table map</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/table.css">
+  <script type="module" src="/table.js"></script>
+</head>
+<body>
+  <div id="board" hidden>
+    <img id="picture" alt="">
+    <div id="squares"></div>
+    <div id="names" aria-hidden="true"></div>
+    <div id="tokens"></div>
+  </div>
+  <p id="empty" hidden>No map on the table yet. Ask the DM to put one out.</p>
+  <p id="say" role="status"></p>
+  <button type="button" id="full">Full screen</button>
+</body>
+</html>

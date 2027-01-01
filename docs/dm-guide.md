@@ -87,6 +87,19 @@ Food is an item starting with "Food:", such as "Food: mouse". Each piece is 1 st
 - `node scripts/dm.js maze 31 17 some-seed` prints a maze to use as `rows`. Both numbers must be odd.
 - For a sketch or photo, look at it, turn it into rows, and check the PNG before telling the family.
 
+## The table
+The table's screen shows `/table`. Everyone names squares by letter and number, such as F7.
+
+- `node scripts/dm.js table show maze-forest B10` puts a map out with the heroes around a square. Without a square they stay where they last were on that map.
+- `table status` shows everything: squares, places, secrets and unseen creatures. Look here before moving anyone, and again on every "updated", because players also move themselves.
+- `table move red-paw F7` walks there. Add `--jump` for swimming, climbing or flying.
+- `table creature guard F12 cat "Patrol cat"` adds or moves a creature. Types: cat, dog, human, bird, mystery. Add `--map=maze-forest` to set up a map that is not out yet. `table remove guard` takes it away.
+- `table reveal F7 2` uncovers squares around F7, and `table reveal all` uncovers the map, perhaps as a reward for finding a real map.
+- Add `"hidden": true` to a map to start it dark.
+- Creatures show only while a hero can see them, and a player's move stops when a new one comes into view. Say what happens next: do not wait for them to walk into it.
+
+When the family says where they *intend* to go ("we want to sneak to K10"), check `table status` for what is in the way, ask for any roll, then move them as far as it allows.
+
 ## Puzzles
 
     node scripts/dm.js puzzle herb-hunt < puzzle.json

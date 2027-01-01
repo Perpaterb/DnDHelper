@@ -226,6 +226,7 @@ function renderTurn() {
 function renderMaps() {
   const maps = state.maps ?? [];
   fill('view-maps', ...(maps.length ? maps.map((m) => {
+    if (m.explored === false) return el('figure', {}, el('h2', {}, m.title), el('p', {}, 'Nobody has explored here yet.'));
     const src = `/maps/${m.id}.png?v=${m.version}`;
     return el('figure', {},
       el('figcaption', {}, el('h2', {}, m.title), el('a', { className: 'button', href: src, download: `${m.id}.png` }, 'Download for Tableslayer')),
@@ -324,6 +325,9 @@ function renderHeroes() {
       el('ul', { className: 'bag' }, ...(h.items.length ? h.items.map((i) => el('li', {}, i)) : [el('li', {}, 'Nothing yet')])))));
 }
 
+// Moving a hero changes the maps but not the story, and must not disturb someone who is typing.
+const storyOnly = (s) => JSON.stringify({ ...s, maps: null });
+
 function render() {
   if (!state.campaign) {
     fill('scene', el('h2', {}, 'No story yet'), el('p', {}, 'Ask the DM to start a new campaign. It will appear here.'));
@@ -351,9 +355,11 @@ async function poll() {
       const next = await res.json();
       etag = res.headers.get('ETag');
       const moved = next.scenes?.length !== state?.scenes?.length || next.campaign?.slug !== state?.campaign?.slug;
+      const mapsOnly = state?.campaign && storyOnly(state) === storyOnly(next);
       state = next;
       if (moved) { viewing = null; message = ''; }
-      render();
+      if (mapsOnly) renderMaps();
+      else render();
     }
     $('offline').hidden = true;
   } catch {

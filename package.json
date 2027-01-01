@@ -5,10 +5,10 @@
   "description": "A family D&D table companion: story screen, character sheets and turn entry",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.15"
   },
   "scripts": {
-    "start": "node server.js",
+    "start": "node --watch-preserve-output --watch server.js",
     "dm": "node scripts/dm.js",
     "test": "node --test test/*.test.js",
     "test:e2e": "playwright test",

@@ -21,8 +21,9 @@ button, select { min-height: 44px; cursor: pointer; }
 button:hover { background: var(--soft); }
 :focus-visible { outline: 3px solid #1f6fd1; outline-offset: 2px; }
 nav { display: flex; flex-wrap: wrap; gap: .5rem; }
-nav button { color: #fff; background: transparent; }
-nav button:hover { background: #2d4049; }
+nav button, nav a { color: #fff; background: transparent; }
+nav a { display: grid; align-items: center; min-height: 44px; padding: .5rem .75rem; border: 2px solid #84938f; border-radius: 8px; text-decoration: none; }
+nav button:hover, nav a:hover { background: #2d4049; }
 nav button[aria-pressed="true"] { background: var(--lantern); border-color: var(--lantern); color: var(--night); font-weight: bold; }
 #offline { margin: 0; padding: .6rem 1rem; background: #7d2020; color: #fff; text-align: center; }
 main { padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem; }

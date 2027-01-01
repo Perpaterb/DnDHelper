@@ -14,6 +14,9 @@ const pages = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
+  '/table': ['table.html', 'text/html; charset=utf-8'],
+  '/table.js': ['table.js', 'text/javascript; charset=utf-8'],
+  '/table.css': ['table.css', 'text/css; charset=utf-8'],
 };
 
 function send(res, status, body, headers = {}) {
@@ -50,8 +53,8 @@ async function handle(req, res) {
     const [file, type] = pages[url];
     return send(res, 200, fs.readFileSync(path.join(here, 'public', file)), { 'Content-Type': type });
   }
-  if (req.method === 'GET' && url === '/api/state') {
-    const body = JSON.stringify(store.state());
+  if (req.method === 'GET' && ['/api/state', '/api/table'].includes(url)) {
+    const body = JSON.stringify(url === '/api/state' ? store.state() : store.table());
     const etag = `"${createHash('sha1').update(body).digest('hex')}"`;
     if (req.headers['if-none-match'] === etag) return send(res, 304, '', { ETag: etag });
     return send(res, 200, body, { ETag: etag });
@@ -63,6 +66,9 @@ async function handle(req, res) {
   }
   if (req.method === 'POST' && url === '/api/turn') {
     return send(res, 200, store.submitTurn(await readJson(req)));
+  }
+  if (req.method === 'POST' && url === '/api/move') {
+    return send(res, 200, store.moveHero(await readJson(req), { player: true }));
   }
   return send(res, 404, { error: 'Not found' });
 }
@@ -80,6 +86,7 @@ const server = http.createServer((req, res) => {
 server.listen(port, '0.0.0.0', () => {
   const actual = server.address().port;
   console.log(`Story screen: http://localhost:${actual}`);
+  console.log(`Table screen: http://localhost:${actual}/table`);
   for (const list of Object.values(os.networkInterfaces())) {
     for (const a of list) {
       if (a.family === 'IPv4' && !a.internal && /^(192\.168|10)\./.test(a.address)) console.log(`On other devices: http://${a.address}:${actual}`);
