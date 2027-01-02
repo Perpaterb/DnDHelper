@@ -492,7 +492,7 @@ test('US-020: phases, turns and dice boxes', async ({ page, table }) => {
   if (shots) await page.screenshot({ path: `${shots}/fight.png` });
   table.script([{ tool: ['phase', { phase: 'fight', turn: 'pip' }] }, '[Narrator] Dodged! Pip, what do you do?']);
   await page.getByRole('button', { name: 'Send' }).click();
-  await expect(page.locator('.bubble.players').last()).toHaveText('LumaLuma rolled 17 on a d20');
+  await expect(page.locator('#log .bubble.players').last()).toHaveText('LumaLuma rolled 17 on a d20');
   await expect(page.locator('#tags')).toContainText("Pip's turn");
   await expect(roll).toHaveCount(0);
   expect(table.heard().filter((h) => h.said).at(-1).said).toContain('Luma rolled 17 on a d20');

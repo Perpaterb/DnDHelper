@@ -131,3 +131,12 @@ Files: `lib/store.js`, `lib/dm-brief.js`, `server.js`, `scripts/dm.js`, `scripts
 `npm start` now runs `scripts/start.js`, which restarts the server when it stops by itself and gives up after 5 quick failures. `npm run dev` is the old way, which restarts on code changes but stays down after a crash. Docker was considered and left out: it would not help the network, and the DM needs this computer's Claude Code login.
 `withLeadIn` in `lib/voice.js` builds 1.2 seconds of inaudible hiss into the front of every sound file, and the `X-Lead-In` header says how many bytes it is. `public/speak.js` cuts it out of a sound that follows straight after another, so there are no long gaps between sentences.
 Files: `public/ui.js`, `public/app.js`, `public/chat.js`, `public/home.js`, `public/table.js`, `public/speak.js`, `lib/voice.js`, `server.js`, `scripts/start.js`, `package.json`, `README.md`, `test/start.test.js`, `test/e2e/game.spec.js`.
+
+## US-028: Talk instead of type
+`public/talk.js` records with the browser, turns the sound into 16 kHz samples and posts them to `/api/listen`. `lib/listen.js` ignores silence and puts names right, and `lib/listen-worker.js` runs Whisper (small.en, about 250 MB in `.voices/`) in its own process. `lib/helper.js` is the part shared with the voices: one program, a queue, and a restart if it dies.
+Browsers only lend the microphone to secure pages, and the game is plain http on the home network. Rather than certificates and their warnings, each browser is told once to trust our address, with the flag `unsafely-treat-insecure-origin-as-secure`. The page explains how. If this computer's address changes, it has to be done again.
+Files: `public/talk.js`, `public/chat.js`, `public/style.css`, `server.js`, `lib/helper.js`, `lib/listen.js`, `lib/listen-worker.js`, `lib/voice.js`, `lib/voice-worker.js`, `scripts/smoke.sh`, `test/fake-listen-worker.js`, `test/talk.test.js`, `test/e2e/talk.spec.js`.
+
+## US-029: All the dice, for everyone
+The boxes already took any dice, but the DM's guide only spoke of the d20, and told the DM to choose creatures' results. The new `roll` tool uses `crypto.randomInt`, writes each roll in the chat and tells the DM about 20s and 1s. `docs/dm-live.md` now covers damage dice, creatures' hearts, criticals and when to use the other dice. Creatures never take more than 3 hearts at once, as cats have few.
+Files: `lib/store.js`, `lib/talk.js`, `scripts/dm-tools.js`, `docs/dm-live.md`, `test/talk.test.js`, `test/e2e/talk.spec.js`.

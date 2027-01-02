@@ -73,6 +73,9 @@ textarea { width: 100%; resize: vertical; }
 .problem, #say-note { color: #8d1c1c; font-weight: bold; }
 #say-note { margin: 0; }
 #say-note:empty { display: none; }
+.send-row { display: flex; gap: .5rem; }
+.send-row .send { flex: 1; }
+#talk[aria-pressed=true] { background: #8d1c1c; border-color: #8d1c1c; color: #fff; }
 #controls form { gap: .6rem; }
 #who { display: flex; flex-wrap: wrap; gap: .4rem; }
 .pick { border-color: var(--hero); }

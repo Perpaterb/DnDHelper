@@ -45,9 +45,16 @@ const tools = {
     obj({ phase: str('', { enum: PHASES }), order: words('Fight only: hero ids and creature names, in turn order'), turn: str('Fight only: whose turn it is now') }, ['phase']),
     (a) => store.setPhase(a)],
   ask_rolls: [
-    'Show a box for each dice roll you are waiting for. Then stop and wait for the players to roll real dice.',
-    obj({ rolls: list(obj({ hero: str('Hero id'), die: { type: 'integer', enum: DICE }, why: str('Finishes the sentence "Roll a d20 ...", such as "to sneak past the goose"') }, ['hero', 'die', 'why'])) }, ['rolls']),
+    'Show a box for each dice roll you are waiting for. They own every kind: d4, d6, d8, d10, d12, d20 and d100. For two dice, ask for two rolls. Then stop and wait for the players to roll real dice.',
+    obj({ rolls: list(obj({ hero: str('Hero id'), die: { type: 'integer', enum: DICE }, why: str('Finishes the sentence "Roll a d20 ...", such as "to sneak past the goose" or "for damage"') }, ['hero', 'die', 'why'])) }, ['rolls']),
     (a) => { store.askRolls(a.rolls); return 'The boxes are showing'; }],
+  roll: [
+    'Roll your own dice for creatures: attacks, damage, sneaking, spotting, luck. Really random, and the players see each roll in the chat. Use it BEFORE telling what the creature manages to do, and stick to the result.',
+    obj({
+      rolls: list(obj({ who: str('The creature, as the players know it. Never a hero'), die: { type: 'integer', enum: DICE }, add: int('Its bonus, such as 2'), why: str('Finishes "Burr rolled 12 on a d20 ...", such as "to grab Red Paw"') }, ['who', 'die', 'why'])),
+      secret: { type: 'boolean', description: 'True hides the roll from the players. Only when seeing it would spoil something, such as a creature they have not noticed' },
+    }, ['rolls']),
+    (a) => store.rollForCreatures(a)],
   character: [
     'Keep the Characters tab up to date. Use it BEFORE someone new first speaks, and when the heroes find something out. Players read this, so only what they already know.',
     obj({ name: str('As the heroes know them'), about: str('One line: who they are, as far as the heroes can tell'), learned: words('New facts the heroes have just found out'), voice: str('For someone new: a voice nobody else has that suits them. The family can change it', { enum: VOICES.map((v) => v.id) }) }, ['name']),

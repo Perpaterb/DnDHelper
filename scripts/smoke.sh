@@ -23,6 +23,13 @@ checks() {
   expect 'story state loads' 200 '{"campaign":' "$target/api/state"
   expect 'chat loads' 200 '"dm":{"status":' "$target/api/chat"
   expect 'the narrator has a voice' 200 'RIFF' -X POST -H 'Content-Type: application/json' -d '{"speaker":"Narrator","text":"Hello!"}' "$target/api/speak"
+  # The narrator says something, and it is turned back into words. 24000 samples a second become 16000.
+  local said; said=$(mktemp)
+  curl -s -m 30 -X POST -H 'Content-Type: application/json' -d '{"speaker":"Narrator","text":"We follow the path to the river."}' "$target/api/speak" |
+    node -e 'const c=[];process.stdin.on("data",(d)=>c.push(d)).on("end",()=>{const b=Buffer.concat(c).subarray(44),n=Math.floor(b.length/3),o=Buffer.alloc(n*2);for(let i=0;i<n;i++){const at=Math.floor(i*1.5);o.writeInt16LE(b.readInt16LE(at*2),i*2)}process.stdout.write(o)})' > "$said"
+  expect 'speech is turned into words' 200 'river' -X POST -H 'Content-Type: application/octet-stream' --data-binary "@$said" "$target/api/listen"
+  rm -f "$said"
+  expect 'microphone script loads' 200 '/api/listen' "$target/talk.js"
   expect 'table screen loads' 200 'id="board"' "$target/table"
   expect 'table script loads' 200 '/api/move' "$target/table.js"
   expect 'table state loads' 200 '"map":' "$target/api/table"
