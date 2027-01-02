@@ -110,7 +110,12 @@ test('US-006: only characters have voices, and each has its own', async () => {
   const speak = (speaker, text) => table.post('/api/speak', { speaker, text });
   const sound = await speak('Old Tam', 'Not again!');
   assert.equal(sound.headers.get('content-type'), 'audio/wav');
-  assert.equal(Buffer.from(await sound.arrayBuffer()).toString('latin1', 0, 4), 'RIFF');
+  const wav = Buffer.from(await sound.arrayBuffer());
+  assert.equal(wav.toString('latin1', 0, 4), 'RIFF');
+  // 1.2 seconds in front of the stand-in voice's one second, at 24000 two-byte samples a second.
+  assert.equal(wav.readUInt32LE(40), 105600, 'the quiet moment is in the file');
+  assert.equal(wav.length, 44 + 105600);
+  assert.equal(sound.headers.get('x-lead-in'), '57600');
   await (await speak('Narrator', 'Rumble.')).arrayBuffer();
   await (await speak('Narrator', 'Rumble.')).arrayBuffer();
   const spoken = table.spoken();
