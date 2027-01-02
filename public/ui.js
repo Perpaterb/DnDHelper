@@ -19,10 +19,13 @@ export const fill = (id, ...children) => $(id).replaceChildren(...shown(children
 
 export const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 
+// Wi-Fi can lose a request without saying so. Giving up and asking again beats waiting forever.
+export const ask = (url, options = {}) => fetch(url, { ...options, signal: AbortSignal.timeout(6000) });
+
 export async function post(url, body = {}) {
   let res;
   try {
-    res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    res = await ask(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   } catch {
     return { ok: false, error: 'Could not reach the story computer. What you typed is safe, so try again.' };
   }

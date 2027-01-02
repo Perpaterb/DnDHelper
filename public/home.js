@@ -1,5 +1,5 @@
 // The front door: every campaign, and every character.
-import { $, el, fill, post, tabs } from './ui.js';
+import { $, ask, el, fill, post, tabs } from './ui.js';
 import { dayOf, sheet } from './sheet.js';
 
 let drawn = '';
@@ -48,7 +48,7 @@ function draw({ campaigns, characters }) {
 
 async function poll() {
   try {
-    const res = await fetch('/api/home');
+    const res = await ask('/api/home');
     if (!res.ok) throw new Error('bad answer');
     const text = await res.text();
     if (text !== drawn) draw(JSON.parse(text));

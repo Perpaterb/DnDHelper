@@ -717,3 +717,45 @@ test('US-026: two campaigns share a world, and the DM of each hears about the ot
   expect(briefing).toContain('Pip fell in the toffee river');
   await expect(page.getByRole('heading', { name: 'Smoke on the hill' })).toBeVisible(); // their own place in the story
 });
+
+test('US-027: a request lost on the Wi-Fi does not freeze any screen', async ({ page, table }) => {
+  table.createCampaign();
+  await sitDown(page, table);
+  const other = await page.context().newPage();
+  await other.goto(`${table.url}/table`);
+  // The next request for each goes missing: no answer and no error.
+  let lost = 0;
+  const lose = async (where, url) => where.route(url, () => { lost += 1; }, { times: 1 });
+  await lose(page, '**/api/state');
+  await lose(page, '**/api/chat?*');
+  await lose(other, '**/api/table');
+  await expect.poll(() => lost).toBe(3);
+  const again = (where, part) => where.waitForResponse((r) => r.url().includes(part), { timeout: 12_000 });
+  await Promise.all([again(page, '/api/state'), again(page, '/api/chat'), again(other, '/api/table')]);
+  await expect(page.locator('#offline')).toBeHidden();
+});
+
+test('US-006: a quiet moment goes in front, so a sleepy speaker does not miss the first words', async ({ page, table }) => {
+  table.createCampaign();
+  await page.addInitScript(() => {
+    window.played = [];
+    const make = URL.createObjectURL;
+    URL.createObjectURL = (blob) => { window.played.push(blob); return make.call(URL, blob); };
+  });
+  await sitDown(page, table);
+  const scene = page.getByRole('button', { name: 'Read the whole scene aloud' });
+  await scene.click();
+  await expect.poll(() => page.evaluate(() => window.played.length), { timeout: 8000 }).toBe(2);
+  const sounds = await page.evaluate(() => Promise.all(window.played.map(async (blob) => {
+    const data = await blob.arrayBuffer();
+    const view = new DataView(data);
+    let loudest = 0;
+    for (let at = 44; at < data.byteLength; at += 2) loudest = Math.max(loudest, Math.abs(view.getInt16(at, true)));
+    const { duration } = await new AudioContext().decodeAudioData(data.slice(0));
+    return { duration, loudest, sizes: view.getUint32(40, true) === data.byteLength - 44 && view.getUint32(4, true) === data.byteLength - 8 };
+  })));
+  // The stand-in voice makes one second of sound. Only the first needs the speaker woken.
+  expect(sounds[0].duration).toBeCloseTo(2.2, 1);
+  expect(sounds[1].duration).toBeCloseTo(1, 1);
+  for (const s of sounds) { expect(s.sizes).toBe(true); expect(s.loudest).toBeLessThan(10); }
+});

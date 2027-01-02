@@ -8,7 +8,8 @@
     "node": ">=20.15"
   },
   "scripts": {
-    "start": "node --watch-preserve-output --watch server.js",
+    "start": "node scripts/start.js",
+    "dev": "node --watch-preserve-output --watch server.js",
     "dm": "node scripts/dm.js",
     "test": "node --test --test-concurrency=4 test/*.test.js",
     "test:e2e": "playwright test",
