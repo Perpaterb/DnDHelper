@@ -17,6 +17,27 @@ export function pieces({ speaker, text }) {
   return joined.map((words) => ({ speaker, text: words }));
 }
 
+const SPEECH = '(says?|said|asks?|asked|repl(y|ies|ied)|shouts?|shouted|whispers?|whispered|cries|cried|adds?|added|mutters?|muttered|announces?|announced)';
+
+// For anyone only listening: the narrator says who is about to talk, unless that is already clear.
+export function introduce(parts) {
+  return parts.flatMap((part, i) => {
+    const { speaker, text } = part;
+    const before = parts[i - 1];
+    if (speaker === 'Narrator' || before?.speaker === speaker) return [part];
+    const lead = before?.speaker === 'Narrator' ? before.text.trim().split(/(?<=[.!?])\s+/).at(-1) : '';
+    const name = speaker.split(' ')[0].replace(/[^\p{L}\p{N}]/gu, '.');
+    // "Then Burr whispers.", but not "You asked Burr about lunch."
+    if (lead.endsWith(':') || new RegExp(`\\b${name}(\\s+[\\w']+){0,4}\\s+${SPEECH}\\b`, 'i').test(lead)) return [part];
+    const first = /^[^.!?]*[.!?]*/.exec(text.trim())[0];
+    let how = 'says';
+    if (first.includes('?')) how = 'asks';
+    else if (first.endsWith('!') && /\b\p{Lu}{3,}\b/u.test(first)) how = 'shouts';
+    else if (before && before.speaker !== 'Narrator') how = 'replies';
+    return [{ speaker: 'Narrator', text: `${speaker} ${how}:` }, part];
+  });
+}
+
 // Every sound comes with a quiet moment in front, to wake a speaker that has dozed off.
 // Straight after another sound it would only be a gap, so it is cut out (from after the 44 byte header).
 const DOZE = 500; // milliseconds without sound before a speaker may need waking again
@@ -62,11 +83,19 @@ export async function speak(parts) {
   try {
     const all = parts.flatMap(pieces);
     let quietSince = -Infinity;
-    let next = all.length && fetchSound(all[0]);
+    // Two are made ahead, because "Burr says" is over before a long answer can be made.
+    const making = [];
+    const make = (i) => {
+      if (i >= all.length || making[i]) return;
+      making[i] = fetchSound(all[i]);
+      making[i].catch(() => {}); // reported when its turn comes
+    };
+    make(0);
     for (let i = 0; i < all.length; i++) {
-      const made = await next;
-      next = i + 1 < all.length ? fetchSound(all[i + 1]) : null;
-      next?.catch(() => {}); // reported when its turn comes
+      const made = await making[i];
+      making[i] = true; // played, so its sound need not be kept
+      make(i + 1);
+      make(i + 2);
       if (stopped.signal.aborted) return;
       const src = URL.createObjectURL(new Blob([performance.now() - quietSince > DOZE ? made.sound : withoutLeadIn(made)], { type: 'audio/wav' }));
       audio.src = src;
@@ -97,8 +126,9 @@ function trouble(words) {
 
 // parts: [{ speaker, text }], read one after the other, each in their own voice.
 export function speakButton(parts, label = 'Read this aloud') {
-  const button = el('button', { type: 'button', className: 'speak', onclick: () => (playing?.key === button.dataset.says ? stopSpeaking() : speak(parts)) });
-  button.dataset.says = key(parts);
+  const said = introduce(parts);
+  const button = el('button', { type: 'button', className: 'speak', onclick: () => (playing?.key === button.dataset.says ? stopSpeaking() : speak(said)) });
+  button.dataset.says = key(said);
   button.dataset.label = label;
   show(button);
   return button;

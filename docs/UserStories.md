@@ -51,6 +51,7 @@ As the parent, I want the computer to read the story, so that I can share the DM
 - [x] Players have no speaker button, because players voice themselves
 - [x] Nothing reads itself out. Someone has to press the button
 - [x] Runs on this computer, without the internet once set up
+- [x] The narrator says who is about to talk ("Burr asks:"), unless it is already clear. It is only heard, not written
 - [x] A quiet moment goes before the first words, so a speaker that has dozed off has time to wake
   - 1.2 seconds. Whether that is long enough for our own speakers needs a listen.
 
