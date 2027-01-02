@@ -44,5 +44,16 @@
   ],
   "lives": 9,
   "boxesSat": 0,
-  "diary": []
+  "diary": [
+    {
+      "at": "2027-01-02T07:07:18.043Z",
+      "campaign": "The Great Food Quest",
+      "text": "Lost a battle with a rude fish that hid in his beard, then wriggled under a prickly bush on his back and came out with a bunch of berries."
+    },
+    {
+      "at": "2027-01-02T08:01:39.283Z",
+      "campaign": "The Great Food Quest",
+      "text": "Dangled his beard in a forest pond as bait and caught a cheeky bubble-blowing fish. Beard 1, fish 1!"
+    }
+  ]
 }

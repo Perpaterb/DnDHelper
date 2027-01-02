@@ -4,7 +4,7 @@
   "story": "The Great Food Quest",
   "food": {
     "goal": 20,
-    "delivered": 0,
+    "delivered": 4,
     "stinkShield": 0
   }
 }

@@ -1,0 +1,37 @@
+{
+  "title": "Into the maze forest",
+  "blocks": [
+    {
+      "speaker": "Narrator",
+      "text": "Plop, plop, squish, squish! Two fish and two bunches of berries land on the Food Stone. The stone gives a warm glow, and the fishy stink floats away."
+    },
+    {
+      "speaker": "Thistlewhisk",
+      "text": "Four pieces already! By my whiskers and toes, I knew I picked the right cats. Into the forest with you, then. Stay together, tread softly, and come home for supper. Preferably WITH supper."
+    },
+    {
+      "speaker": "Crumb the kitten",
+      "text": "Bye, River Clan! Bye, Mr Floof!"
+    },
+    {
+      "speaker": "Narrator",
+      "text": "You duck through the leafy tunnel, and the sounds of camp fade away. Tall, dark trees close in on both sides. Somewhere far off, a twig snaps. In his wonky bag, Mr Floof begins to hum."
+    }
+  ],
+  "ideas": [
+    "Look for a pine tree",
+    "Listen to Mr Floof",
+    "Send Sand Storm ahead to scout",
+    "Draw a map as you go"
+  ],
+  "heroUpdates": [],
+  "deliverFood": [
+    "red-paw",
+    "bushy-beard",
+    "sand-storm"
+  ],
+  "news": "Red Paw, Bushy Beard and Sand Storm of River Clan put their first four pieces of food on the Food Stone, then set off into the maze forest with a humming hairball.",
+  "delivered": 4,
+  "lostLives": [],
+  "at": "2027-01-02T07:23:05.756Z"
+}

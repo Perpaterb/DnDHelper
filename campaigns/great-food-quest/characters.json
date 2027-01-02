@@ -11,7 +11,8 @@
     "name": "Thistlewhisk",
     "about": "Leader of your clan, who gives speeches from the High Ledge.",
     "knows": [
-      "Wants 20 pieces of food on the Food Stone for the greatest feast ever"
+      "Wants 20 pieces of food on the Food Stone for the greatest feast ever",
+      "Leads River Clan, named by Red Paw, Bushy Beard and Sand Storm"
     ],
     "voice": "bm_george"
   },
@@ -29,7 +30,12 @@
     "name": "Nettle",
     "about": "The clan's medicine cat.",
     "knows": [
-      "Says every piece of food you carry makes you stinkier, until you drop it at the Food Stone"
+      "Says every piece of food you carry makes you stinkier, until you drop it at the Food Stone",
+      "Red Paw sorted out her jumbled herb list",
+      "Gave Red Paw a honey cough drop as a thank you",
+      "Says the red berries near the Leader's Den are safe to eat and count as food",
+      "Would love one bunch of the berries for a potion",
+      "Brewed Sand Storm a Berry Fresh potion in return for a bunch of berries"
     ],
     "voice": "bf_isabella"
   },
@@ -38,8 +44,45 @@
     "name": "The rune stone",
     "about": "An old stone by the forest tunnel that has started to glow.",
     "knows": [
-      "Asks a riddle about finding the safe way to go"
+      "Asks a riddle about finding the safe way to go",
+      "Its riddle's answer is a pine tree",
+      "Pine trees show the safe way through the maze forest"
     ],
     "voice": "bm_lewis"
+  },
+  {
+    "id": "burr",
+    "name": "Burr",
+    "about": "A big, grumbly cat of the Bramble Patrol, guarding the forest path",
+    "knows": [
+      "Is very hungry",
+      "Takes orders from someone called Captain Scratch",
+      "Says he doesn't believe in ghosts, but ran away from one very fast",
+      "Says Captain Scratch's favourite saying is \"By my whiskers and toes!\""
+    ],
+    "voice": "am_fenrir",
+    "metAt": "2027-01-02T07:32:35.646Z"
+  },
+  {
+    "id": "thorn",
+    "name": "Thorn",
+    "about": "A skinny, fidgety cat of the Bramble Patrol, guarding the path with Burr",
+    "knows": [
+      "Is scared of ghosts",
+      "Ran away from Sand Storm's humming ghost, riding on Burr's head"
+    ],
+    "voice": "am_echo",
+    "metAt": "2027-01-02T07:32:40.959Z"
+  },
+  {
+    "id": "granny-lint",
+    "name": "Granny Lint",
+    "about": "A tiny, very old cat covered in fluff, who makes peppermint tea in the maze forest",
+    "knows": [
+      "Lives in a tent close by",
+      "Talks back to front"
+    ],
+    "voice": "bf_alice",
+    "metAt": "2027-01-02T08:06:48.226Z"
   }
 ]

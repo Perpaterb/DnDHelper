@@ -36,12 +36,30 @@
     ],
     "items": [
       "Empty food sack",
-      "Strong vine rope"
+      "Strong vine rope",
+      "Honey cough drop (gives back 4 hearts, once)",
+      "Dr Apple the knocking hairball (rides in Mr Floof's bag)"
     ],
     "lives": 9,
-    "sleepy": 0,
+    "sleepy": 1,
     "boxesSat": 0,
-    "diary": []
+    "diary": [
+      {
+        "at": "2027-01-02T06:55:43.222Z",
+        "campaign": "The Great Food Quest",
+        "text": "Found every herb in Nettle's jumbled list, and the secret word HONEY. Won a honey cough drop!"
+      },
+      {
+        "at": "2027-01-02T07:52:10.613Z",
+        "campaign": "The Great Food Quest",
+        "text": "Did the grandest fake faint in the forest and helped scare off the Bramble Patrol without a single scratch."
+      },
+      {
+        "at": "2027-01-02T08:06:51.287Z",
+        "campaign": "The Great Food Quest",
+        "text": "Coughed up a very polite hairball that knocks on things, and named him Dr Apple."
+      }
+    ]
   },
   {
     "id": "bushy-beard",
@@ -86,12 +104,24 @@
     "items": [
       "Empty food sack",
       "Bow and arrows",
-      "Blank map and charcoal"
+      "Blank map and charcoal",
+      "Food: bubble-blowing fish"
     ],
     "lives": 9,
-    "sleepy": 0,
+    "sleepy": 1,
     "boxesSat": 0,
-    "diary": []
+    "diary": [
+      {
+        "at": "2027-01-02T07:07:18.043Z",
+        "campaign": "The Great Food Quest",
+        "text": "Lost a battle with a rude fish that hid in his beard, then wriggled under a prickly bush on his back and came out with a bunch of berries."
+      },
+      {
+        "at": "2027-01-02T08:01:39.283Z",
+        "campaign": "The Great Food Quest",
+        "text": "Dangled his beard in a forest pond as bait and caught a cheeky bubble-blowing fish. Beard 1, fish 1!"
+      }
+    ]
   },
   {
     "id": "sand-storm",
@@ -130,11 +160,32 @@
     ],
     "items": [
       "Empty food sack",
-      "Sand-coloured cloak"
+      "Sand-coloured cloak",
+      "Berry Fresh potion (hides 3 stink for one trip)",
+      "Mr Floof the humming hairball",
+      "Wonky yarn bag for Mr Floof",
+      "Bramble collar (looks and smells like the Bramble Patrol)",
+      "Food: speckled fish"
     ],
     "lives": 9,
-    "sleepy": 0,
+    "sleepy": 1,
     "boxesSat": 0,
-    "diary": []
+    "diary": [
+      {
+        "at": "2027-01-02T06:45:25.399Z",
+        "campaign": "The Great Food Quest",
+        "text": "Crept up to the glowing rune stone and, with help from River Clan, solved its riddle: a pine tree!"
+      },
+      {
+        "at": "2027-01-02T07:18:08.377Z",
+        "campaign": "The Great Food Quest",
+        "text": "Coughed up a humming hairball and named him Mr Floof. Got wrapped up like a yarn sausage while making his wonky little bag."
+      },
+      {
+        "at": "2027-01-02T07:48:46.018Z",
+        "campaign": "The Great Food Quest",
+        "text": "Tripped over her own cloak while sneaking up on the Bramble Patrol, and got mistaken for a humming ghost!"
+      }
+    ]
   }
 ]

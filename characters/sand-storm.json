@@ -34,9 +34,29 @@
   ],
   "items": [
     "Empty food sack",
-    "Sand-coloured cloak"
+    "Sand-coloured cloak",
+    "Berry Fresh potion (hides 3 stink for one trip)",
+    "Mr Floof the humming hairball",
+    "Wonky yarn bag for Mr Floof",
+    "Bramble collar (looks and smells like the Bramble Patrol)"
   ],
   "lives": 9,
   "boxesSat": 0,
-  "diary": []
+  "diary": [
+    {
+      "at": "2027-01-02T06:45:25.399Z",
+      "campaign": "The Great Food Quest",
+      "text": "Crept up to the glowing rune stone and, with help from River Clan, solved its riddle: a pine tree!"
+    },
+    {
+      "at": "2027-01-02T07:18:08.377Z",
+      "campaign": "The Great Food Quest",
+      "text": "Coughed up a humming hairball and named him Mr Floof. Got wrapped up like a yarn sausage while making his wonky little bag."
+    },
+    {
+      "at": "2027-01-02T07:48:46.018Z",
+      "campaign": "The Great Food Quest",
+      "text": "Tripped over her own cloak while sneaking up on the Bramble Patrol, and got mistaken for a humming ghost!"
+    }
+  ]
 }

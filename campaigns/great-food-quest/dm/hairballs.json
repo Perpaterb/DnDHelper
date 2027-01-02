@@ -1,0 +1,16 @@
+{
+  "1": {
+    "hero": "sand-storm",
+    "strange": true,
+    "map": "home-camp",
+    "x": 2,
+    "y": 8
+  },
+  "2": {
+    "hero": "red-paw",
+    "strange": true,
+    "map": "maze-forest",
+    "x": 10,
+    "y": 7
+  }
+}
