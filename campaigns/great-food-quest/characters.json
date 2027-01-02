@@ -80,7 +80,9 @@
     "about": "A tiny, very old cat covered in fluff, who makes peppermint tea in the maze forest",
     "knows": [
       "Lives in a tent close by",
-      "Talks back to front"
+      "Talks back to front",
+      "She will swap one of her useful things for a shiny speckled fish",
+      "She has a Never-Smell Sack, a Yarn of Returning and a Whisker Compass"
     ],
     "voice": "bf_alice",
     "metAt": "2027-01-02T08:06:48.226Z"

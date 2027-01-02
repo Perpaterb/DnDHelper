@@ -68,3 +68,7 @@
 - 02 Jan 2027: Red Paw coughed up a strange hairball by the hedge at I8: it bounces by itself and knocks politely on things (knock, knock, knock). No name yet. Waiting on his two d20s: smash the hedge (plus 5, 10 or more), then hide (plus 0, 10 or more).
 
 - 02 Jan 2027: Red Paw's hairball is Dr Apple, who knocks politely and shares the wonky bag with Mr Floof (Sand Storm carries it). Red Paw smashed a hole in the hedge at I8, so heroes can now pass between J8 and H8 (use jump to move through). Granny Lint, a tiny old cat, met them at H8 and is inviting them to tea at her tent at F4. She sells things for shiny objects and talks like Yoda.
+
+- 02 Jan 2027: Granny Lint agreed that Sand Storm's shiny speckled fish buys ONE thing: Never-Smell Sack (holds 3 food with no stink), Yarn of Returning (always finds home) or Whisker Compass (whiskers point towards food). Other things cost something else shiny. Waiting for River Clan to choose, and for Sand Storm to agree, as it is her fish.
+
+- 02 Jan 2027: Sand Storm swapped her speckled fish for the Never-Smell Sack: the first 3 food the party carries make no stink, on every trip. Set stinkShield 3 in the next scene (6 if the Berry Fresh potion is used too). The party now holds 1 food, Bushy Beard's bubble-blowing fish. Granny Lint's invitation to tea at F4 is still open, and she has not yet shared what she knows.
