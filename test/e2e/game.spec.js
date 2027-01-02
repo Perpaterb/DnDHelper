@@ -535,7 +535,7 @@ test('US-021: the Characters tab, with voices and a timeline of what was said', 
   }
   const { characters } = await table.state();
   const voice = (id) => characters.find((c) => c.id === id).voice;
-  expect(table.spoken().slice(before)).toEqual([{ voice: voice('goose'), text: 'HONK! My pond!' }, { voice: voice('narrator'), text: 'She flaps about.' }]);
+  expect(table.spoken().slice(before)).toEqual([{ voice: voice('narrator'), text: 'Goose shouts:' }, { voice: voice('goose'), text: 'HONK! My pond!' }, { voice: voice('narrator'), text: 'She flaps about.' }]);
   await goose.getByLabel('Voice for Goose').selectOption('am_santa');
   await expect.poll(() => table.spoken().at(-1)).toEqual({ voice: 'am_santa', text: 'Hello!' });
   await page.locator('[data-character=narrator]').getByLabel('Voice for Narrator').selectOption('bm_lewis');
@@ -745,7 +745,7 @@ test('US-006: a quiet moment goes in front, so a sleepy speaker does not miss th
   await sitDown(page, table);
   const scene = page.getByRole('button', { name: 'Read the whole scene aloud' });
   await scene.click();
-  await expect.poll(() => page.evaluate(() => window.played.length), { timeout: 8000 }).toBe(2);
+  await expect.poll(() => page.evaluate(() => window.played.length), { timeout: 8000 }).toBe(3);
   const sounds = await page.evaluate(() => Promise.all(window.played.map(async (blob) => {
     const data = await blob.arrayBuffer();
     const view = new DataView(data);
@@ -756,6 +756,27 @@ test('US-006: a quiet moment goes in front, so a sleepy speaker does not miss th
   })));
   // The stand-in voice makes one second of sound. Only the first needs the speaker woken.
   expect(sounds[0].duration).toBeCloseTo(2.2, 1);
-  expect(sounds[1].duration).toBeCloseTo(1, 1);
+  for (const s of sounds.slice(1)) expect(s.duration).toBeCloseTo(1, 1);
   for (const s of sounds) { expect(s.sizes).toBe(true); expect(s.loudest).toBeLessThan(10); }
+});
+
+test('US-006: the narrator says who is about to talk', async ({ page, table }) => {
+  table.createCampaign();
+  const turn = ['[Narrator] Two cats block the path.', '[Burr] Who goes there?', '[Thorn] Maybe nobody.', '[Thorn] I hope so.', '[Burr] GHOST!',
+    '[Narrator] Old Tam shuffles up and says:', '[Old Tam] Evening all.', '[Narrator] Then Burr whispers.', '[Burr] Run.', '[Narrator] You asked a cat called Thorn.', '[Thorn] Right.'].join('\n');
+  table.script(['[Narrator] Hello.'], [turn]);
+  await sitDown(page, table);
+  await say(page, 'Pip waves');
+  const bubble = page.locator('.bubble.dm').last();
+  await expect(bubble).toContainText('Right.');
+  await expect(bubble, 'only said, never written').not.toContainText('asks');
+  await bubble.locator('.speak').click();
+  await expect.poll(() => table.spoken().at(-1)?.text, { timeout: 25_000 }).toBe('Right.');
+  const { characters } = await table.state();
+  const who = (voice) => characters.find((c) => c.voice === voice).name;
+  expect(table.spoken().map((s) => `${who(s.voice)}| ${s.text}`)).toEqual([
+    'Narrator| Two cats block the path.', 'Narrator| Burr asks:', 'Burr| Who goes there?', 'Narrator| Thorn replies:', 'Thorn| Maybe nobody.', 'Thorn| I hope so.',
+    'Narrator| Burr shouts:', 'Burr| GHOST!', 'Narrator| Old Tam shuffles up and says:', 'Old Tam| Evening all.', 'Narrator| Then Burr whispers.', 'Burr| Run.',
+    'Narrator| You asked a cat called Thorn.', 'Narrator| Thorn says:', 'Thorn| Right.',
+  ]);
 });
