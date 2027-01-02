@@ -36,7 +36,9 @@
     "Empty food sack",
     "Strong vine rope",
     "Honey cough drop (gives back 4 hearts, once)",
-    "Dr Apple the knocking hairball (rides in Mr Floof's bag)"
+    "Dr Apple the knocking hairball (rides in Mr Floof's bag)",
+    "Four fluffy tiptoe socks",
+    "Prof Lofty the uphill hairball (rides in the nest on Bolt's hat)"
   ],
   "lives": 9,
   "boxesSat": 0,
@@ -55,6 +57,11 @@
       "at": "2027-01-02T08:06:51.287Z",
       "campaign": "The Great Food Quest",
       "text": "Coughed up a very polite hairball that knocks on things, and named him Dr Apple."
+    },
+    {
+      "at": "2027-01-02T08:35:41.472Z",
+      "campaign": "The Great Food Quest",
+      "text": "Woke a huge wild dog by sliding along in fluffy socks, then made friends with him by ripping off a whole branch and throwing it for him to fetch."
     }
   ]
 }

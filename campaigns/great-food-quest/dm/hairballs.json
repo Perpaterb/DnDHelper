@@ -12,5 +12,12 @@
     "map": "maze-forest",
     "x": 10,
     "y": 7
+  },
+  "3": {
+    "hero": "red-paw",
+    "strange": true,
+    "map": "maze-forest",
+    "x": 14,
+    "y": 1
   }
 }

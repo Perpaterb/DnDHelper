@@ -58,7 +58,8 @@
       "Is very hungry",
       "Takes orders from someone called Captain Scratch",
       "Says he doesn't believe in ghosts, but ran away from one very fast",
-      "Says Captain Scratch's favourite saying is \"By my whiskers and toes!\""
+      "Says Captain Scratch's favourite saying is \"By my whiskers and toes!\"",
+      "His clan's Food Stone cracked and sank in a flood, and they have hungry kittens"
     ],
     "voice": "am_fenrir",
     "metAt": "2027-01-02T07:32:35.646Z"
@@ -86,5 +87,34 @@
     ],
     "voice": "bf_alice",
     "metAt": "2027-01-02T08:06:48.226Z"
+  },
+  {
+    "id": "wild-dog",
+    "name": "Wild dog",
+    "about": "A huge, shaggy, sleepy dog who was snoring near the berry path",
+    "knows": [
+      "Woke up when River Clan tried to tiptoe past",
+      "Carries a chewed old stick in his mouth",
+      "Loves sticks more than anything",
+      "Is friends with Red Paw, who threw him the best stick ever",
+      "Shaggy and grey like a storm cloud, with a white lightning-shaped zigzag on his chest, one brown eye, one blue eye, and one ear that is always inside out",
+      "Has a proper name now: Bolt!"
+    ],
+    "voice": "am_santa",
+    "metAt": "2027-01-02T08:29:17.686Z"
+  },
+  {
+    "id": "bolt",
+    "name": "Bolt",
+    "about": "River Clan's huge, shaggy, stick-loving dog friend, who used to be just the wild dog",
+    "knows": [
+      "Named by Bushy Beard and River Clan for his lightning zigzag and his speed",
+      "Stormy grey fur, one brown eye, one blue eye, and one ear that is always inside out",
+      "Best friends with Red Paw, who throws the best sticks",
+      "Knows of another berry bush at T10",
+      "Wears a splendid hat designed by Sand Storm, with a moss pillow, curvy sticks, blue feathers and a nest on top for Prof Lofty"
+    ],
+    "voice": "am_michael",
+    "metAt": "2027-01-02T08:41:17.654Z"
   }
 ]

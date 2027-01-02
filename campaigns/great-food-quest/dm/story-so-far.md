@@ -72,3 +72,23 @@
 - 02 Jan 2027: Granny Lint agreed that Sand Storm's shiny speckled fish buys ONE thing: Never-Smell Sack (holds 3 food with no stink), Yarn of Returning (always finds home) or Whisker Compass (whiskers point towards food). Other things cost something else shiny. Waiting for River Clan to choose, and for Sand Storm to agree, as it is her fish.
 
 - 02 Jan 2027: Sand Storm swapped her speckled fish for the Never-Smell Sack: the first 3 food the party carries make no stink, on every trip. Set stinkShield 3 in the next scene (6 if the Berry Fresh potion is used too). The party now holds 1 food, Bushy Beard's bubble-blowing fish. Granny Lint's invitation to tea at F4 is still open, and she has not yet shared what she knows.
+
+- 02 Jan 2027: River Clan is at tea in Granny Lint's tent (F4). She told them the Bramble Patrol's Food Stone cracked and sank in last spring's flood, and that they have hungry kittens. She has not said anything about Captain Scratch being Thistlewhisk's brother. Her tent is a safe place to nap.
+
+- 02 Jan 2027: Granny Lint marked two food spots on Bushy Beard's map: berries at N4 (from the tent go along row 6 to R6, up to R4, across to P4, up to P2, across to N2, down to N4) and a fish pond at X6, much further. She warned that something big snores near the berry path (the wild dog at Q8, asleep; she did not say what it is). Neither spot has been picked or fished yet.
+
+- 02 Jan 2027: River Clan napped at Granny Lint's and set off for the berries at N4. She gave Red Paw four fluffy tiptoe socks (add 3 when he sneaks). Sand Storm is at P6, Bushy Beard M6, Red Paw L6, waiting on sneak rolls to pass the snoring: 10 or more each. They have only heard the snores, from the gap at P7, and have not seen the dog at Q8.
+
+- 02 Jan 2027: All three sneak rolls failed (9, 7, 7), so the wild dog woke and is at P7 with his chewed stick, half asleep and muddled, not attacking yet. Sand Storm is at Q6 on the berry side; Bushy Beard O6 and Red Paw N6 are on the other. Any stick, trick or kindness can win him over.
+
+- 02 Jan 2027: Red Paw won over the wild dog with a thrown branch. He is a friend for this trip, waits at P7 and wants more throws. The players have been asked to name him. The way to the berries at N4 is clear: R6, R4, P4, P2, N2, N4.
+
+- 02 Jan 2027: The wild dog is now BOLT (use the tag Bolt, creature id wild-dog) and is travelling with River Clan. He told them about a berry bush at T10, now shown on the map. The party is at the N4 berry bush: 4 bunches, each 1 food, low ones easy, best ones up high. None picked yet.
+
+- 02 Jan 2027: At N4 Bushy Beard picked the 2 low bunches. Sand Storm is standing on Bolt to reach the 2 high ones: d20 plus 3, 10 or more gets both; if she fails, Red Paw has a go. Red Paw coughed up a second strange hairball that rolls UPHILL; it is sitting at the top of the berry bush, no name yet.
+
+- 02 Jan 2027: All 4 berry bunches at N4 are picked, so that bush is bare. The party carries 5 food: 3 hidden by the Never-Smell Sack, so stink is 2 and the next stink check needs 5 or more (stink 0 if the Berry Fresh potion is used). The uphill hairball has rolled down onto Red Paw's head and still has no name.
+
+- 02 Jan 2027: Red Paw's uphill hairball is Prof Lofty. River Clan is at the N4 bush making a hat for Bolt (Bushy Beard, plus 3) and a home for Prof Lofty (Red Paw, plus 3) from giant leaves, bendy twigs, moss, feathers and an empty bird's nest. 10 or more is splendid, less is wonky but still works. Waiting on rolls and their design.
+
+- 02 Jan 2027: Bolt's hat is finished and splendid, and Prof Lofty rides in the nest on top as lookout: he bounces when he spots something ahead. The party still has to choose: home to the Food Stone, berries at T10, or the pond at X6, and whether to use the Berry Fresh potion. Stink check (5 or more) is due when they set off, unless they use it.

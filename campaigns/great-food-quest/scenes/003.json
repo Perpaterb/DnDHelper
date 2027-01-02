@@ -1,0 +1,38 @@
+{
+  "title": "Tea with Granny Lint",
+  "blocks": [
+    {
+      "speaker": "Narrator",
+      "text": "Granny Lint's tent is patched together from a hundred lost socks. Inside, it is warm and smells of peppermint. She pours tea into acorn cups, and Red Paw's wet fur begins to steam."
+    },
+    {
+      "speaker": "Granny Lint",
+      "text": "Sit, sit! Not on the biscuits. Hungry, this whole forest is. Know why, do you?"
+    },
+    {
+      "speaker": "Narrator",
+      "text": "She stirs her tea with one whisker, and her voice goes soft."
+    },
+    {
+      "speaker": "Granny Lint",
+      "text": "Bad cats, you think the Bramble Patrol are. Sad cats, I think. Last spring there was a big flood. Their Food Stone cracked, and it sank. They have hungry kittens, just like you do."
+    },
+    {
+      "speaker": "Narrator",
+      "text": "Mr Floof hums one long, quiet hum. Even Dr Apple stops knocking."
+    }
+  ],
+  "ideas": [
+    "Ask Granny Lint about Captain Scratch",
+    "Ask what else is in the forest",
+    "Talk about what to do for the hungry kittens",
+    "Have a cosy nap in the tent"
+  ],
+  "heroUpdates": [],
+  "deliverFood": [],
+  "stinkShield": 3,
+  "news": "Red Paw, Bushy Beard and Sand Storm of River Clan were seen going to tea with a fluffy old cat in the maze forest.",
+  "delivered": 0,
+  "lostLives": [],
+  "at": "2027-01-02T08:21:08.533Z"
+}
