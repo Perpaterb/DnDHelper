@@ -17,19 +17,15 @@ export function pieces({ speaker, text }) {
   return joined.map((words) => ({ speaker, text: words }));
 }
 
-// Speakers doze off when nothing is playing, and miss the first words while they wake up.
-// So a moment of hiss, far too quiet to hear, goes in front. Sounds are 16-bit WAVs with a 44 byte header.
-const WAKE = 1.2; // seconds
+// Every sound comes with a quiet moment in front, to wake a speaker that has dozed off.
+// Straight after another sound it would only be a gap, so it is cut out (from after the 44 byte header).
 const DOZE = 500; // milliseconds without sound before a speaker may need waking again
 
-export function withLeadIn(sound, seconds = WAKE) {
-  const rate = new DataView(sound).getUint32(24, true);
-  const extra = Math.round(rate * seconds) * 2;
-  const out = new Uint8Array(sound.byteLength + extra);
+function withoutLeadIn({ sound, lead }) {
+  const out = new Uint8Array(sound.byteLength - lead);
   out.set(new Uint8Array(sound, 0, 44));
-  out.set(new Uint8Array(sound, 44), 44 + extra);
+  out.set(new Uint8Array(sound, 44 + lead), 44);
   const view = new DataView(out.buffer);
-  for (let at = 44; at < 44 + extra; at += 2) view.setInt16(at, Math.round(Math.random() * 8 - 4), true);
   view.setUint32(4, out.length - 8, true);
   view.setUint32(40, out.length - 44, true);
   return out.buffer;
@@ -61,18 +57,18 @@ export async function speak(parts) {
   const fetchSound = async (piece) => {
     const res = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(piece), signal: stopped.signal });
     if (!res.ok) throw new Error((await res.json()).error);
-    return res.arrayBuffer();
+    return { sound: await res.arrayBuffer(), lead: Number(res.headers.get('X-Lead-In')) };
   };
   try {
     const all = parts.flatMap(pieces);
     let quietSince = -Infinity;
     let next = all.length && fetchSound(all[0]);
     for (let i = 0; i < all.length; i++) {
-      const sound = await next;
+      const made = await next;
       next = i + 1 < all.length ? fetchSound(all[i + 1]) : null;
       next?.catch(() => {}); // reported when its turn comes
       if (stopped.signal.aborted) return;
-      const src = URL.createObjectURL(new Blob([performance.now() - quietSince > DOZE ? withLeadIn(sound) : sound], { type: 'audio/wav' }));
+      const src = URL.createObjectURL(new Blob([performance.now() - quietSince > DOZE ? made.sound : withoutLeadIn(made)], { type: 'audio/wav' }));
       audio.src = src;
       await new Promise((done, fail) => {
         audio.onended = done;

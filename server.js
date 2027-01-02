@@ -5,7 +5,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { Store, StoreError } from './lib/store.js';
 import { DmSession } from './lib/dm-session.js';
-import { Speech } from './lib/voice.js';
+import { Speech, leadIn } from './lib/voice.js';
 
 const here = import.meta.dirname;
 const store = new Store(process.env.DND_CAMPAIGNS ?? path.join(here, 'campaigns'), {
@@ -94,7 +94,7 @@ async function speak(body, res) {
   res.on('close', () => { if (!res.writableFinished) stopped.abort(); });
   try {
     const sound = await speech.say(who.voice, body.text.trim(), stopped.signal);
-    return send(res, 200, sound, { 'Content-Type': 'audio/wav' });
+    return send(res, 200, sound, { 'Content-Type': 'audio/wav', 'X-Lead-In': leadIn(sound) });
   } catch (e) {
     if (stopped.signal.aborted) return undefined;
     console.error('Could not make speech:', e.message);
