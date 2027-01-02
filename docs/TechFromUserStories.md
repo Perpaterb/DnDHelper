@@ -125,3 +125,9 @@ Files: `campaigns/`, `characters/`, `stories/`, `test/shelf.test.js`, `test/e2e/
 `neighbours()` in `lib/store.js` finds other campaigns of the same story, with their heroes and the last 8 lines of news. `lib/dm-brief.js` puts that in the DM's briefing, and `docs/dm-live.md` says how to use it. `scene` takes `news`, which the page is never sent. The `character` tool refuses heroes from other campaigns. `dm.js campaign ... --opening` gives a campaign its own first scene and extra secrets.
 `POST /api/open` now starts the DM, and `public/chat.js` starts one if the page finds none, such as after a restart. `lib/backup.js` and its button were removed.
 Files: `lib/store.js`, `lib/dm-brief.js`, `server.js`, `scripts/dm.js`, `scripts/dm-tools.js`, `scripts/smoke.sh`, `public/index.html`, `public/chat.js`, `public/home.js`, `public/app.js`, `public/style.css`, `docs/dm-live.md`, `docs/dm-guide.md`, `test/shelf.test.js`, `test/e2e/game.spec.js`.
+
+## US-027: A game that stays up (and the quiet moment in US-006)
+`ask` in `public/ui.js` is `fetch` with a 6 second limit, and every poll and post uses it. Before, one lost request stopped a page asking for good, as the next poll waits for the last. Speech has no limit, because the first use downloads the voices.
+`npm start` now runs `scripts/start.js`, which restarts the server when it stops by itself and gives up after 5 quick failures. `npm run dev` is the old way, which restarts on code changes but stays down after a crash. Docker was considered and left out: it would not help the network, and the DM needs this computer's Claude Code login.
+`withLeadIn` in `public/speak.js` puts 1.2 seconds of inaudible hiss before the first sound, and before any that follows a gap of over half a second.
+Files: `public/ui.js`, `public/app.js`, `public/chat.js`, `public/home.js`, `public/table.js`, `public/speak.js`, `scripts/start.js`, `package.json`, `README.md`, `test/start.test.js`, `test/e2e/game.spec.js`.

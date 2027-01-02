@@ -1,3 +1,5 @@
+import { ask } from './ui.js';
+
 const $ = (id) => document.getElementById(id);
 const EDGE = 26;
 const columnName = (x) => (x >= 26 ? String.fromCharCode(64 + Math.floor(x / 26)) : '') + String.fromCharCode(65 + (x % 26));
@@ -180,7 +182,7 @@ async function move(id, { x, y }) {
   const hero = table.heroes.find((h) => h.id === id);
   if (!hero || (hero.x === x && hero.y === y)) return;
   try {
-    const res = await fetch('/api/move', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ map: table.map.id, hero: id, x, y }) });
+    const res = await ask('/api/move', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ map: table.map.id, hero: id, x, y }) });
     const answer = await res.json();
     if (!res.ok) say(answer.error);
   } catch {
@@ -229,7 +231,7 @@ $('squares').addEventListener('click', async (e) => {
 
 async function poll() {
   try {
-    const res = await fetch('/api/table', { headers: etag ? { 'If-None-Match': etag } : {} });
+    const res = await ask('/api/table', { headers: etag ? { 'If-None-Match': etag } : {} });
     if (res.status === 304) return;
     if (!res.ok) throw new Error('bad answer');
     const before = table;

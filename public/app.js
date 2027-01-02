@@ -1,4 +1,4 @@
-import { $, el, fill, post, tabs } from './ui.js';
+import { $, ask, el, fill, post, tabs } from './ui.js';
 import { chat, drawControls, phaseTags, playersBubble, refreshChat, spoken, startChat, timeOf } from './chat.js';
 import { SLEEPY, dayOf, hearts, isCat, livesRow, sheet } from './sheet.js';
 import { speak, speakButton } from './speak.js';
@@ -287,7 +287,7 @@ function render() {
 
 async function poll() {
   try {
-    const res = await fetch('/api/state', { headers: etag ? { 'If-None-Match': etag } : {} });
+    const res = await ask('/api/state', { headers: etag ? { 'If-None-Match': etag } : {} });
     if (res.status !== 304) {
       if (!res.ok) throw new Error('bad state');
       const next = await res.json();

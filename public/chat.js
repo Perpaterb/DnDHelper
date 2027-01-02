@@ -1,5 +1,5 @@
 // The chat with the DM, down the right of the Story page.
-import { $, el, fill, newId, post } from './ui.js';
+import { $, ask, el, fill, newId, post } from './ui.js';
 import { dayOf } from './sheet.js';
 import { speakButton } from './speak.js';
 
@@ -202,12 +202,12 @@ let polling = Promise.resolve();
 const poll = () => (polling = polling.catch(() => {}).then(fetchChat));
 
 async function fetchChat() {
-  const res = await fetch(`/api/chat?after=${chat.total}`);
+  const res = await ask(`/api/chat?after=${chat.total}`);
   if (!res.ok) throw new Error('bad chat');
   let next = await res.json();
   const before = JSON.stringify([chat.play, chat.talking, chat.total]);
   if (next.talking !== chat.talking || next.total < chat.total) {
-    if (chat.total) next = await (await fetch('/api/chat')).json();
+    if (chat.total) next = await (await ask('/api/chat')).json();
     Object.assign(chat, next);
     redrawLog();
   } else {

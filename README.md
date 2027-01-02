@@ -4,6 +4,7 @@ A family D&D table companion: a live DM to chat with, a story screen, a map for 
 
     npm install                                      # once
     npm start                                        # then open http://localhost:4242 for the home screen, and /table on the table's screen
+    npm run dev                                      # instead of npm start when changing the code: restarts on every change
     npm test && npm run test:e2e                     # tests (end-to-end needs Chrome)
     scripts/smoke.sh --target http://localhost:4242  # check a running copy
     scripts/backup.sh                                # save campaigns and characters to GitHub

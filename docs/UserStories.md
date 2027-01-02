@@ -51,6 +51,8 @@ As the parent, I want the computer to read the story, so that I can share the DM
 - [x] Players have no speaker button, because players voice themselves
 - [x] Nothing reads itself out. Someone has to press the button
 - [x] Runs on this computer, without the internet once set up
+- [x] A quiet moment goes before the first words, so a speaker that has dozed off has time to wake
+  - 1.2 seconds. Whether that is long enough for our own speakers needs a listen.
 
 ## US-007: Maps for Tableslayer
 As a family, we want our map ideas turned into images for the table.
@@ -211,3 +213,11 @@ As a player, I want the world to move around us, so that other heroes playing th
 - [x] Newcomers to a story can have an opening and a mission of their own
 - [ ] The heroes of different campaigns never meet, and news never spoils anything
   - A storytelling rule in the DM guide. It held in a trial with the real DM, but judge it by playing.
+
+## US-027: A game that stays up
+As a player, I want the game to keep going when the Wi-Fi hiccups, so that we do not have to stop and restart it.
+- [x] A request that goes missing is given up after 6 seconds and asked again, on every screen
+- [x] If the server crashes it starts again by itself, and the DM picks up where the story was
+- [x] Changing the game's code does not restart a game being played with `npm start`
+- [ ] A whole session goes by without anyone restarting the game
+  - Judge it by playing. The story computer is on both cable and Wi-Fi, and its Wi-Fi keeps dropping, so use the cable address.
