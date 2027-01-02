@@ -218,8 +218,8 @@ test('US-010: a 25-piece jigsaw prints on one page with pieces big enough to cut
   // A4 inside its 14 mm margins is just over 680 pixels wide, at 96 pixels to 25.4 mm.
   await page.setViewportSize({ width: 680, height: 1000 });
   await page.emulateMedia({ media: 'print' });
-  const millimetres = await page.locator('.jigsaw').evaluate((svg) => (svg.getScreenCTM().a * 25.4) / 96);
-  expect(millimetres).toBeGreaterThan(20);
+  const millimetres = await page.locator('.jigsaw.whole').evaluate((svg) => (svg.getScreenCTM().a * 25.4) / 96);
+  expect(millimetres).toBeGreaterThan(33);
 });
 
 test('US-011: the meter moves when food is found, and after a delivery', async ({ page, table }) => {
@@ -779,4 +779,46 @@ test('US-006: the narrator says who is about to talk', async ({ page, table }) =
     'Narrator| Burr shouts:', 'Burr| GHOST!', 'Narrator| Old Tam shuffles up and says:', 'Old Tam| Evening all.', 'Narrator| Then Burr whispers.', 'Burr| Run.',
     'Narrator| You asked a cat called Thorn.', 'Narrator| Thorn says:', 'Thorn| Right.',
   ]);
+});
+
+test('US-010: a jigsaw is mixed up on screen, and prints whole with smooth lines along the same pieces', async ({ page, table }) => {
+  table.createCampaign();
+  publish(table, 'puzzle', 'picture', jigsaw());
+  await page.goto(`${table.url}/play`);
+  await page.getByRole('button', { name: 'Puzzles' }).click();
+  const mixed = page.locator('.jigsaw.mixed');
+  const whole = page.locator('.jigsaw.whole');
+  await expect(mixed).toBeVisible();
+  await expect(whole).toBeHidden();
+  await page.emulateMedia({ media: 'print' });
+  await expect(mixed).toBeHidden();
+  await expect(whole).toBeVisible();
+  await expect(whole.locator('image')).toHaveCount(1);
+  const found = await page.evaluate(() => {
+    const [cols, big] = [4, 1000];
+    const path = (d) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d.replace(/-?\d*\.?\d+(e-?\d+)?/g, (v) => v * big)); return p; };
+    const walk = (p) => { const all = []; for (let at = 0; at <= p.getTotalLength(); at += 10) all.push(p.getPointAtLength(at)); return all; };
+    // One line for each join: 1 across and 3 down.
+    const lines = document.querySelector('.whole path').getAttribute('d').split(/(?=M)/).slice(1).map((d) => walk(path(d)));
+    let sharpest = 0;
+    for (const line of lines) for (let i = 2; i < line.length; i++) {
+      const turn = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+      sharpest = Math.max(sharpest, Math.abs(turn(line[i - 1], line[i]) - turn(line[i - 2], line[i - 1])));
+    }
+    // Every point round a piece is on a cutting line or the edge of the picture.
+    const cuts = lines.flat();
+    let furthest = 0;
+    for (const g of document.querySelectorAll('.piece')) {
+      const n = Number(g.dataset.piece);
+      for (const { x, y } of walk(path(g.querySelector(':scope > path').getAttribute('d')))) {
+        const [X, Y] = [x + (n % cols) * big, y + Math.floor(n / cols) * big];
+        const edge = Math.min(X, Y, 4 * big - X, 2 * big - Y);
+        furthest = Math.max(furthest, Math.min(edge, ...cuts.map((c) => Math.hypot(c.x - X, c.y - Y))));
+      }
+    }
+    return { lines: lines.length, degreesEachStep: (sharpest * 180) / Math.PI, furthest };
+  });
+  expect(found.lines).toBe(4);
+  expect(found.degreesEachStep, 'no corners').toBeLessThan(5);
+  expect(found.furthest, 'thousandths of a piece').toBeLessThan(15);
 });

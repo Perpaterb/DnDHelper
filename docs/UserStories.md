@@ -81,7 +81,9 @@ As the kids, we want real puzzles that belong to the story, so that we can solve
 - [x] Three kinds: word search, letter tiles and a cut-out jigsaw
 - [x] Each puzzle has a Print button and fits on one A4 page
 - [x] Answers never appear in the web UI, so the parent can solve them too
+  - Except a jigsaw's printout, which whoever cuts it out will see
 - [x] Every puzzle can be solved: each word is in the grid exactly once, and the jigsaw pieces fit together
+- [x] A jigsaw prints as the finished picture, with gentle wavy lines to cut along and no knobs. On screen the pieces stay mixed up
 
 ## US-011: Food and stink meter
 As a player, I want to see our food and our stink, so that we can decide whether to push our luck.

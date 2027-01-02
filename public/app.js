@@ -85,18 +85,31 @@ function svg(tag, props, ...children) {
   return node;
 }
 
-// One side of a jigsaw piece from a to b. sign: 0 flat, 1 a knob to the left of travel, -1 a hole.
+// One side of a jigsaw piece from a to b: a gentle wave, easy to cut with scissors.
+// sign: 0 straight, 1 bends to the left of travel, -1 to the right. It is level at both ends, so
+// the sides of neighbouring pieces run on into one smooth line.
 function jigsawSide([ax, ay], [bx, by], sign) {
   if (!sign) return `L${bx} ${by}`;
   const at = (along, out) => `${ax + (bx - ax) * along + (by - ay) * out * sign} ${ay + (by - ay) * along - (bx - ax) * out * sign}`;
-  return `L${at(0.4, 0)}C${at(0.46, 0.06)} ${at(0.32, 0.2)} ${at(0.5, 0.2)}C${at(0.68, 0.2)} ${at(0.54, 0.06)} ${at(0.6, 0)}L${bx} ${by}`;
+  return `C${at(0.25, 0)} ${at(0.25, 0.13)} ${at(0.5, 0.13)}C${at(0.75, 0.13)} ${at(0.75, 0)} ${at(1, 0)}`;
 }
 
+// For printing: the finished picture, with lines right across it to cut along.
+function wholeJigsaw(p) {
+  const count = (n) => Array.from({ length: n }, (_, i) => i);
+  const across = p.down.map((signs, r) => `M0 ${r + 1}${signs.map((sign, c) => jigsawSide([c, r + 1], [c + 1, r + 1], -sign)).join('')}`);
+  const down = count(p.cols - 1).map((c) => `M${c + 1} 0${count(p.rows).map((r) => jigsawSide([c + 1, r], [c + 1, r + 1], p.across[r][c])).join('')}`);
+  const d = `M0 0H${p.cols}V${p.rows}H0Z${across.join('')}${down.join('')}`;
+  const line = (stroke, width) => svg('path', { d, fill: 'none', stroke, 'stroke-width': width });
+  return svg('svg', { class: 'jigsaw whole', role: 'img', 'aria-label': 'The finished picture with lines to cut along', viewBox: `-0.02 -0.02 ${p.cols + 0.04} ${p.rows + 0.04}` },
+    svg('image', { href: `/puzzles/${p.id}.png?v=${p.version}`, width: p.cols, height: p.rows, preserveAspectRatio: 'none' }),
+    line('#fff', 0.04), line('#1b2629', 0.014)); // white behind, so the line shows on dark pictures
+}
+
+// For the screen: the same pieces, mixed up, so nobody sees the picture early.
 function jigsaw(p) {
   const slot = 1.45;
-  // As many across as makes the pieces biggest on an A4 page, where the drawing gets about 180 by 215 mm.
-  const size = (across) => Math.min(180 / across, 215 / Math.ceil(p.order.length / across));
-  const perRow = [3, 4, 5].reduce((best, n) => (size(n) > size(best) ? n : best));
+  const perRow = Math.ceil(Math.sqrt(p.order.length));
   const pieces = p.order.map((piece, place) => {
     const c = piece % p.cols;
     const r = Math.floor(piece / p.cols);
@@ -112,7 +125,7 @@ function jigsaw(p) {
       svg('g', { 'clip-path': `url(#${id})` }, svg('image', { href: `/puzzles/${p.id}.png?v=${p.version}`, x: -c, y: -r, width: p.cols, height: p.rows, preserveAspectRatio: 'none' })),
       svg('path', { d, fill: 'none', stroke: '#1b2629', 'stroke-width': 0.012 }));
   });
-  return svg('svg', { class: 'jigsaw', role: 'img', 'aria-label': 'Mixed-up jigsaw pieces to cut out', viewBox: `0 0 ${perRow * slot} ${Math.ceil(pieces.length / perRow) * slot}` }, ...pieces);
+  return svg('svg', { class: 'jigsaw mixed', role: 'img', 'aria-label': 'Mixed-up jigsaw pieces', viewBox: `0 0 ${perRow * slot} ${Math.ceil(pieces.length / perRow) * slot}` }, ...pieces);
 }
 
 const PUZZLES = {
@@ -128,7 +141,11 @@ const PUZZLES = {
       el('div', { className: 'row' }, ...[...w.letters].map(() => el('span', { className: 'slot' })))))),
     el('p', { className: 'hint' }, 'Cut out the tiles and slide them into the boxes, or just write the letters in.'),
   ],
-  jigsaw: (p) => [jigsaw(p), el('p', { className: 'hint' }, 'Cut out the pieces and put the picture together.')],
+  jigsaw: (p) => [
+    jigsaw(p), wholeJigsaw(p),
+    el('p', { className: 'hint mixed' }, 'Print this for pieces to cut out. The printout shows the finished picture, so whoever cuts it should mix up the pieces before anyone else looks.'),
+    el('p', { className: 'hint whole' }, 'Cut along the lines that go right across first, to make strips. Then cut each strip into pieces, and mix them up.'),
+  ],
   code: (p) => [
     el('div', { className: 'with-speaker' }, el('p', {}, el('strong', {}, 'Clue: '), p.clue), speakButton(narrate(p.clue))),
     el('div', { className: 'code' }, ...p.words.map((word) => el('div', { className: 'code-word' },
