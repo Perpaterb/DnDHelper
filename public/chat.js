@@ -2,6 +2,7 @@
 import { $, ask, el, fill, newId, post } from './ui.js';
 import { dayOf } from './sheet.js';
 import { speakButton } from './speak.js';
+import { talkButton } from './talk.js';
 
 export const PHASES = { home: 'At home', exploring: 'Exploring', talking: 'Talking', fight: 'Fight!' };
 const TIME = new Intl.DateTimeFormat('en-AU', { hour: 'numeric', minute: '2-digit' });
@@ -165,6 +166,18 @@ async function send(event) {
   hurry();
 }
 
+// What was said goes after anything already typed, to be read and fixed before it is sent.
+function talked(words) {
+  const text = [draft().text.trimEnd(), words].filter(Boolean).join(' ').slice(0, 4000);
+  keep({ text });
+  if ($('words')) {
+    $('words').value = text;
+    $('words').focus();
+    $('words').setSelectionRange(text.length, text.length);
+  }
+  say('');
+}
+
 function say(words) {
   note = words;
   if ($('say-note')) $('say-note').textContent = words;
@@ -188,7 +201,7 @@ export function drawControls() {
         onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.form.requestSubmit(); } },
       }),
       el('p', { id: 'say-note', role: 'alert' }),
-      el('button', { id: 'send', type: 'submit', className: 'send' }, 'Send')));
+      el('div', { className: 'send-row' }, talkButton({ words: talked, trouble: say }), el('button', { id: 'send', type: 'submit', className: 'send' }, 'Send'))));
     if (focused) { $('words')?.focus({ preventScroll: true }); $('words')?.setSelectionRange(...focused); }
   }
   if ($('send')) {

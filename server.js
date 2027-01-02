@@ -5,6 +5,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { Store, StoreError } from './lib/store.js';
 import { DmSession } from './lib/dm-session.js';
+import { Listener, RATE } from './lib/listen.js';
 import { Speech, leadIn } from './lib/voice.js';
 
 const here = import.meta.dirname;
@@ -13,6 +14,7 @@ const store = new Store(process.env.DND_CAMPAIGNS ?? path.join(here, 'campaigns'
 });
 const dm = new DmSession(store, { command: process.env.DND_CLAUDE, model: process.env.DND_MODEL });
 const speech = new Speech(process.env.DND_VOICE_WORKER);
+const listener = new Listener(process.env.DND_LISTEN_WORKER);
 const port = Number(process.env.PORT ?? 4242);
 
 // A fixed list, so no request can reach any other file, least of all the DM's secrets.
@@ -25,6 +27,7 @@ const pages = {
   '/ui.js': ['ui.js', 'text/javascript; charset=utf-8'],
   '/chat.js': ['chat.js', 'text/javascript; charset=utf-8'],
   '/speak.js': ['speak.js', 'text/javascript; charset=utf-8'],
+  '/talk.js': ['talk.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
   '/table': ['table.html', 'text/html; charset=utf-8'],
   '/table.js': ['table.js', 'text/javascript; charset=utf-8'],
@@ -42,18 +45,23 @@ function send(res, status, body, headers = {}) {
   res.end(json ? JSON.stringify(body) : body);
 }
 
-async function readJson(req) {
-  // Requiring JSON stops other websites posting messages from a family member's browser.
-  if (!/^application\/json\b/.test(req.headers['content-type'] ?? '')) throw new StoreError('Send JSON');
+async function readBody(req, most, tooBig) {
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > 128 * 1024) throw new StoreError('That message is too big');
+    if (size > most) throw new StoreError(tooBig);
     chunks.push(chunk);
   }
+  return Buffer.concat(chunks);
+}
+
+async function readJson(req) {
+  // Requiring JSON stops other websites posting messages from a family member's browser.
+  if (!/^application\/json\b/.test(req.headers['content-type'] ?? '')) throw new StoreError('Send JSON');
+  const body = await readBody(req, 128 * 1024, 'That message is too big');
   try {
-    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    return JSON.parse(body.toString('utf8'));
   } catch {
     throw new StoreError('That was not valid JSON');
   }
@@ -102,6 +110,23 @@ async function speak(body, res) {
   }
 }
 
+// What somebody said, as words for the chat box. Nothing is sent to the DM or saved.
+async function listen(req, res) {
+  // Like JSON above, this type keeps other websites out.
+  if (req.headers['content-type'] !== 'application/octet-stream') throw new StoreError('Send sound');
+  const sound = await readBody(req, 65 * RATE * 2, 'That was too long. Talk for up to a minute at a time.');
+  const { heroes, characters } = store.state();
+  const stopped = new AbortController();
+  res.on('close', () => { if (!res.writableFinished) stopped.abort(); });
+  try {
+    return send(res, 200, { text: await listener.hear(sound, [...(heroes ?? []), ...(characters ?? [])].map((c) => c.name), stopped.signal) });
+  } catch (e) {
+    if (stopped.signal.aborted) return undefined;
+    console.error('Could not listen:', e.message);
+    return send(res, 503, { error: 'Listening is not working. Check the server terminal. You can still type.' });
+  }
+}
+
 async function handle(req, res) {
   const url = req.url.split('?')[0];
   if (req.method === 'GET' && Object.hasOwn(pages, url)) {
@@ -135,6 +160,7 @@ async function handle(req, res) {
     return send(res, 200, {});
   }
   if (req.method === 'POST' && url === '/api/speak') return speak(await readJson(req), res);
+  if (req.method === 'POST' && url === '/api/listen') return listen(req, res);
   if (req.method === 'POST' && url === '/api/move') {
     return send(res, 200, store.moveHero(await readJson(req), { player: true }));
   }
@@ -147,7 +173,9 @@ const server = http.createServer((req, res) => {
     if (!known) console.error(e);
     if (res.headersSent) return res.end();
     const status = !known ? 500 : e.code === 'conflict' ? 409 : 400;
-    send(res, status, { error: known ? e.message : 'Something went wrong. Check the server terminal.' });
+    // A message turned away half read would block whatever came next on the same connection.
+    const last = req.complete ? {} : { Connection: 'close' };
+    send(res, status, { error: known ? e.message : 'Something went wrong. Check the server terminal.' }, last);
   });
 });
 
@@ -166,6 +194,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {
     dm.stop();
     speech.stop();
+    listener.stop();
     process.exit();
   });
 }

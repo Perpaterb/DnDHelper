@@ -49,6 +49,7 @@ export class Table {
       ...process.env, DND_CAMPAIGNS: this.dir, PORT: '0', DND_HAIRBALLS: '0',
       DND_CLAUDE: path.join(import.meta.dirname, 'fake-claude.js'), DND_SCRIPT: file('script.json'), DND_HEARD: file('heard.jsonl'),
       DND_VOICE_WORKER: path.join(import.meta.dirname, 'fake-voice-worker.js'), DND_SPOKEN: file('spoken.jsonl'),
+      DND_LISTEN_WORKER: path.join(import.meta.dirname, 'fake-listen-worker.js'),
     };
     this.script();
   }

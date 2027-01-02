@@ -224,3 +224,24 @@ As a player, I want the game to keep going when the Wi-Fi hiccups, so that we do
 - [x] Changing the game's code does not restart a game being played with `npm start`
 - [ ] A whole session goes by without anyone restarting the game
   - Judge it by playing. The story computer is on both cable and Wi-Fi, and its Wi-Fi keeps dropping, so use the cable address.
+
+## US-028: Talk instead of type
+As a player, I want to say what my cat does, so that I do not have to type it.
+- [x] A microphone button beside Send: press to start, press again to stop
+- [x] The words go in the box after anything already typed, to be fixed, and nothing is sent until Send is pressed
+- [x] It stops any reading aloud first, so it does not hear the narrator
+- [x] Speech is turned into text on this computer, and the recording is not kept
+- [x] Names from the game are spelled our way, if they have six letters or more
+- [x] If the browser will not lend the microphone, the page says how to fix it, once for each browser
+- [ ] It understands the kids
+  - Judge it by playing. It was tried with computer voices only.
+
+## US-029: All the dice, for everyone
+As a player, I want to use all my dice, and for enemies to roll theirs, so that fights are fair and surprising.
+- [x] The DM can ask for a d4, d6, d8, d10, d12, d20 or d100, several at once
+- [x] The DM rolls real random dice for creatures, and the players see each roll in the chat
+- [x] A 20 is a critical hit and a 1 a critical fail, for creatures as well as heroes
+- [x] The DM cannot roll for a hero
+- [x] A roll that would give something away can be kept secret
+- [ ] The DM uses a good mix of dice, and sticks to what its own dice say
+  - Its guide says to. Judge it by playing.
